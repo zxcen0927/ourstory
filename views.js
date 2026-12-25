@@ -59,7 +59,7 @@ function showcase(){
   const selected=examples[s.example]
   return `<div class="showcase" aria-label="经典样片" role="region" aria-roledescription="轮播">
     ${btn('sample','<span class="reelPhotos">'+examples.map((item,i)=>`<span class="still" data-example="${i}" aria-hidden="${i!==s.example}">
-      ${typeof item.cover==='number'?pic(item.cover):`<img src="assets/${item.cover}.png" alt="" draggable="false">`}
+      ${typeof item.cover==='number'?pic(item.cover):`<img src="assets/${item.cover}.webp" alt="" draggable="false">`}
       ${play()}
       <span class="heroText"><small>把那天，送给你。　/　3 张照片</small><b>${item.title}</b>
       <span class="tags"><em>${item.tag}</em><em>00:12</em></span></span>

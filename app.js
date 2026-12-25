@@ -9,7 +9,7 @@ import {postAction,isStationery,postView,mountPost,repaintPost,photoLimit,revoke
 import {uiType,prepareType} from './typography.js'
 
 import {beforeRender,afterRender,sheetIn} from './motion.js'
-if('serviceWorker' in navigator && location.protocol!=='file:'){
+if('serviceWorker' in navigator && location.protocol!=='file:' && !document.querySelector('meta[name="ourstory-host"]')){
   navigator.serviceWorker.register('./sw.js').catch(()=>console.warn('当前浏览器未启用离线缓存'))
 }
 const $=sel=>document.querySelector(sel)
@@ -345,7 +345,7 @@ async function demo(sample=false,chapter=0){
       ${sample?btn('start:'+template.id,'做同款短片','primary rose'):s.page==='preview'?btn(p?'apply':'use',p?'换成这个模板':'使用模板','primary rose'):''}`,actions,'player')
   const c=$('#modal canvas')
   const lettering=prepareType(template)
-  const atlas=personal?null:await loadImage('assets/photos.png')
+  const atlas=personal?null:await loadImage('assets/photos.webp')
   const images=personal?await Promise.all(x.photos.map(b=>loadImage(source(b)))):x.photos.map(pic=>({image:atlas,pic}))
   await lettering
   if(popup!==actions)return
@@ -423,7 +423,7 @@ async function action(key,offset=0){
     case 'nextCover':return flipBook()
     case 'coverFav':return action('fav:'+featured[s.feature].id)
     case 'find':go('templates');return $('#search').focus()
-    case 'tips':return sheet('小忆的来信','<img class="letter" alt="小忆递出一封信" src="assets/mail17.png"><p>一张照片就能开场。你说一句，我帮你放进分镜。不想回答的地方，留给画面就好。</p>'+btn('chatstart','选张照片聊聊','primary'),{},'letterSheet')
+    case 'tips':return sheet('小忆的来信','<img class="letter" alt="小忆递出一封信" src="assets/mail17.webp"><p>一张照片就能开场。你说一句，我帮你放进分镜。不想回答的地方，留给画面就好。</p>'+btn('chatstart','选张照片聊聊','primary'),{},'letterSheet')
     case 'scene':go('templates');s.filter=v;return render()
     case 'filter':s.filter=v;return render()
     case 'format':s.format=v;return render()

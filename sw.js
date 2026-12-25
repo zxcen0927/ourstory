@@ -21,8 +21,7 @@ const files=[
 ]
 const urls=new Set(files.map(file=>new URL(file,self.registration.scope).href))
 self.addEventListener('install',e=>e.waitUntil((async()=>{
-  // On mobile GitHub Pages, cache on demand rather than fetching every
-  // invitation, font and envelope on the first visit.
+  // Keep offline caching local. Pages uses native browser HTTP caching.
   if(!isPages){
     const cache=await caches.open(cacheName)
     await cache.addAll(files)
@@ -36,6 +35,7 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
   await self.clients.claim()
 })()))
 self.addEventListener('fetch',e=>{
+  if(isPages)return
   const request=e.request
   if(request.method!=='GET'||!urls.has(request.url.split('#')[0]))return
   e.respondWith((async()=>{

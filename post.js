@@ -13,7 +13,15 @@ import {remotePanel,remoteAction} from './post-send.js'
 
 const $=q=>document.querySelector(q)
 const choice=(a,body,cls,on,label)=>btn(a,body,cls,label,'aria-pressed="'+on+'"')
-const art=(i,large=false)=>`<canvas width="${large?960:400}" height="${large?1200:500}" data-post-art="${i}" aria-label="${papers[i][0]}贺卡" style="background-image:url('${paperURL(i)}')"></canvas>`
+function art(i,large=false,personal=false){
+  // Only the stock thumbnails share an image. Personal previews and exports
+  // always use the full artwork and the current project.
+  if(pages&&!large&&!personal){
+    const x=i%5*25,y=Math.floor(i/5)*12.5
+    return `<canvas width="240" height="300" aria-label="${papers[i][0]}贺卡" style="background-image:url('assets/post-shelf.webp');background-size:500% 900%;background-position:${x}% ${y}%"></canvas>`
+  }
+  return `<canvas width="${large?960:400}" height="${large?1200:500}" data-post-art="${i}" aria-label="${papers[i][0]}贺卡" style="background-image:url('${paperURL(i)}')"></canvas>`
+}
 const next=(a,t)=>btn(a,t+icon('ArrowRight',19),'primary post-next')
 const step=n=>`<ol class="post-progress" aria-label="制作进度">${['选用途','挑模板','写心意','装信封'].map((label,i)=>`<li ${n===i?'aria-current="step"':''}>${label}</li>`).join('')}</ol>`
 const face=i=>`<img src="${envURL(i)}" alt="${envelopes[i]}">`
@@ -75,7 +83,7 @@ function choosePaper(p){
       ${ib('postFlip:'+ids[(index+1)%ids.length],'ChevronRight','下一款','post-after')}
     </div>
     <div class="post-choices">${ids.map(k=>choice('postLook:'+k,
-      art(k)+badge(12),'post-choice',i===k,papers[k][0])).join('')}</div>
+      art(k,false,p?.post!=null)+badge(12),'post-choice',i===k,papers[k][0])).join('')}</div>
     <div class="post-bottom">${next('postUse',p?'换成这张':isWedding(i)?'用这张写请柬':'用这张写贺卡')}</div>`
 }
 function capacity(i){return !limitFor(i)?'无需照片':(limitFor(i)===1?'1':'1 – '+limitFor(i))+' 张照片'}

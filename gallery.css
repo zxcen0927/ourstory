@@ -36,7 +36,7 @@
 @media(min-width:760px){
   .home .top{align-self:start}
   .still>img{object-position:74% 54%}
-  .still>img[src$="/scene4.png"]{object-position:86% 54%}
+  .still>img[src$="/scene4.webp"]{object-position:86% 54%}
   .homegrid{align-items:center}
   .reelNav{right:5%;bottom:8%}
   .pull{bottom:-41px}

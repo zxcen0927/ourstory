@@ -110,7 +110,7 @@ let atlas
 export async function proofAssets(i,photos=[]){
   const [paper,images]=await Promise.all([loadImage(paperURL(i)), !limitFor(i)?[]:photos.length ?
     Promise.all(photos.map(loadImage)) :
-    (atlas??=loadImage('assets/photos.png')).then(source=>papers[i][5].map(n=>({source,n}))),preparePostFonts()])
+    (atlas??=loadImage('assets/photos.webp')).then(source=>papers[i][5].map(n=>({source,n}))),preparePostFonts()])
   return {paper,images}
 }
 function wrapText(ctx,message,width){
