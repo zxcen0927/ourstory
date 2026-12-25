@@ -97,7 +97,7 @@
 .works .titleArt .punch,.me .titleArt .punch{fill:currentColor;stroke:currentColor}
 .works .titleArt .projection{fill:var(--punch);stroke:var(--punch)}
 .headingText{position:absolute;inset:0;opacity:0;overflow:hidden;white-space:nowrap}
-.sub h1,.chat .sub h1{position:relative;isolation:isolate;font-weight:800;transform:skewX(-4deg)}
+.sub h1,.chat .sub h1{position:relative;isolation:isolate;font-weight:700}
 .sub h1::before{
   content:"";position:absolute;z-index:-1;pointer-events:none;
   background:var(--swash);right:-.12em;bottom:.025em;height:.25em;width:1.85em;

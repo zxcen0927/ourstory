@@ -71,7 +71,7 @@
   background:var(--smoked);box-shadow:var(--frost-edge);
   -webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost)
 }
-.bookCaption b{font:700 1.35rem/1.27 var(--face-title)}
+.bookCaption b{font:700 1.27rem/1.35 var(--face-reading)}
 .bookDeck .still::after{
   background:linear-gradient(155deg,#dcdaff66,#98c8ed40);opacity:var(--paper,0);
   border-radius:inherit;box-shadow:inset 0 0 0 1.5px #fff9
@@ -125,6 +125,31 @@
 #app .library .libraryRow .heart svg{width:18px;height:18px}
 .quickUse{width:37px;height:33px;flex:none;display:grid;place-items:center;border-radius:24px;background:var(--navy);color:#ffb4d1}
 .quickUse svg{stroke-width:3}
+.printThumb,.printCover{display:block;aspect-ratio:4/5;background-repeat:no-repeat}
+.printThumb[hidden]{display:none}
+.miniPrint:has(.printThumb){display:grid;place-items:center;overflow:visible}
+.miniPrint .printThumb,.recent>.printThumb{
+  height:100%;border-radius:4px;box-shadow:0 1px 3px #24174326,0 3px 6px #31204718
+}
+.recent>.printThumb{height:46px;margin-inline:6px;flex:none}
+.bookDeck .still:has(.printCover){
+  background:radial-gradient(ellipse at 50% 25%,#fff3eb,#d4c9ea 72%,#9589ba)
+}
+.bookDeck .printCover{
+  position:absolute;height:calc(100% - var(--info-height) - 16px);top:8px;left:50%;
+  translate:-50% 0;border-radius:3px;box-shadow:0 2px 3px #2e163d24,0 6px 14px #38205038
+}
+.bookDeck .still:has(.printCover) .bookCaption{background:#352d57db}
+.wrap .preview .cardDeck{aspect-ratio:40/39}
+.cardDeck .cardPrint{padding:0;border-radius:2cqw;background:#f9f4f1;overflow:hidden}
+.cardPrint>.printThumb,.cardPrint>canvas{position:absolute;inset:0;width:100%;height:auto}
+.cardPrint:not(.front)::after{content:'';position:absolute;inset:0;background:#ece6fc5e}
+dialog.sheet.player:has(.zoomPrint){
+  width:min(98%,640px);padding:12px;max-height:96dvh;max-width:100vw;border-radius:22px
+}
+dialog.player:has(.zoomPrint) h2{font:700 1.23rem/1.4 var(--face-reading)}
+dialog.player:has(.zoomPrint)>.line{margin:0 3px 10px}
+dialog.player .movie.zoomPrint{width:min(100%,max(290px,calc(76svh - 115px)));max-height:none;height:auto;aspect-ratio:4/5;border-radius:8px}
 .shelf #results>.pill{margin-bottom:11px}
 @media(max-width:355px){
   .library .bookHead{padding-right:4%;min-height:96px}

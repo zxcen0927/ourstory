@@ -158,6 +158,16 @@ function calendar(ctx,date){
   }
   ctx.restore()
 }
+// fitText preserves the natural width of each glyph. Canvas fillText's
+// maxWidth parameter would squeeze a long name or script title horizontally.
+function fitText(ctx,text,x,y,width){
+  const scale=width/ctx.measureText(text).width
+  if(scale>=1){ctx.fillText(text,x,y);return}
+  const font=ctx.font
+  ctx.font=font.replace(/[\d.]+px/,px=>parseFloat(px)*scale+'px')
+  ctx.fillText(text,x,y)
+  ctx.font=font
+}
 // The Cupid invitation prints the event in the heart and the note on the address label.
 // Other invitations share one area, resizing the lettering and note together.
 function invitation(ctx,p,box,linesHeight){
@@ -185,9 +195,9 @@ function invitation(ctx,p,box,linesHeight){
   ctx.textBaseline='middle'
   ctx.font=latin?'400 '+Math.round((split?27:55)*scale)+'px "OS Script", Georgia, serif':
     '500 '+Math.round((split?24:37)*scale)+'px "OS Serif", serif'
-  titles.forEach((line,j)=>ctx.fillText(line,cx,start+titleLine*scale*(j+.54),width-5))
+  titles.forEach((line,j)=>fitText(ctx,line,cx,start+titleLine*scale*(j+.54),width-5))
   ctx.font='500 '+Math.round(21*scale)+'px Georgia, "OS Serif", serif'
-  details.forEach((line,j)=>ctx.fillText(line,cx,start+(titleLine*titles.length+15+j*30)*scale,width))
+  details.forEach((line,j)=>fitText(ctx,line,cx,start+(titleLine*titles.length+15+j*30)*scale,width))
   return i===36?(box[1]+box[3]-linesHeight)/2:start+height+gap
 }
 function write(ctx,p){
@@ -231,7 +241,7 @@ export function printPost(canvas,p,{paper,images}){
   function script(x,y,size,w,color=ink){
     ctx.font='400 '+size+'px "OS Script", Georgia, serif'
     ctx.fillStyle=color
-    ctx.fillText(caption,x,y,w)
+    fitText(ctx,caption,x,y,w)
   }
   const {frames,captions}=photoLayout(i,images.length)
   for(const frame of frames)paintFrame(ctx,frame,frames,p,images)

@@ -7,6 +7,7 @@ import {encode,photoFile,png,loadImage,drawCard,frame,sceneSources} from './medi
 import {papers} from './post-print.js'
 import {postAction,isStationery,postView,mountPost,repaintPost,photoLimit,revokePost,startFraming,finishFraming} from './post.js'
 import {uiType,prepareType} from './typography.js'
+import {templateById,previewGroup,cardCount,thumbnail,renderPrint} from './library.js'
 
 import {beforeRender,afterRender,sheetIn} from './motion.js'
 if('serviceWorker' in navigator && location.protocol!=='file:' && !document.querySelector('meta[name="ourstory-host"]')){
@@ -72,6 +73,9 @@ function track(d){
 }
 function reset(){s.query='';s.format='全部';s.filter='推荐'}
 function go(page,x=null,idx=null,replace=false){
+  if(!replace&&['templates','history','favorites'].includes(s.page)){
+    history.replaceState({...history.state,shelfScroll:window.scrollY,wrapScroll:$('.wrap')?.scrollTop||0},'')
+  }
   if(['templates','favorites','history'].includes(page))reset()
   if(page==='works')s.work='全部'
   const hash='#/'+page+(x?'/'+x.id:idx!=null?'/new':'')+(idx!=null?'/'+idx:'')
@@ -83,7 +87,7 @@ function route(x){
   if(job){job.abort();job=null}
   const [page,id,idx]=location.hash.slice(2).split('/')
   p=x||s.items.find(x=>x.id===id)
-  t=designs[idx]||designs[p?.template]
+  t=(page==='preview'&&!p?templateById(idx):designs[idx])||designs[p?.template]
   if(page==='papers')s.postSelection=Number.isInteger(+idx)&&+idx>=0&&+idx<papers.length?+idx:0
   const outer=['occasions','catalog','papers','home','templates','create','works','me','history','favorites']
   if(['papers','catalog','occasions'].includes(page)&&p&&(p.post==null||p.output))return go(p.output?'finished':p.step,p,null,true)
@@ -106,7 +110,14 @@ function route(x){
   }
   render(true)
 }
-window.onpopstate=()=>route()
+window.onpopstate=()=>{
+  route()
+  const state=history.state
+  if(state&&['templates','history','favorites'].includes(s.page)){
+    if(state.shelfScroll)window.scrollTo(0,state.shelfScroll)
+    if(state.wrapScroll)$('.wrap').scrollTop=state.wrapScroll
+  }
+}
 function render(top=false,swap=null){
   close()
   const active=document.activeElement
@@ -123,6 +134,7 @@ function render(top=false,swap=null){
   app.innerHTML=post?postView(p):view(p,t)+nav
   if(post)mountPost(p,notify,save,render)
   mountGallery(app)
+  if(s.page==='preview'&&t.kind==='card')showPrint()
   const heading=app.querySelector('h1,[role="heading"]')
   document.title=(s.page==='home'?'OurStory · 把回忆做成礼物':(heading?.textContent.trim()||'故事')+' · OurStory')
   if(heading)heading.tabIndex=-1
@@ -311,7 +323,36 @@ async function share(x){
   sheet('分享文件',`<p>当前环境无法直接分享文件。请先下载，再通过微信或其他应用发送给对方。</p>${btn('download:'+x.id,'保存到本机','primary')}`,{},'share')
 }
 
+// Show the stock thumbnail immediately, then paint only the selected print.
+// Old single-photo projects can also preview their own image while switching.
+function showPrint(){
+  const front=$('#deck .front')
+  $('.preview .specs span').textContent=cardCount(t)
+  if(front.querySelector('canvas'))return
+  const canvas=document.createElement('canvas')
+  canvas.width=960;canvas.height=1200
+  const personal=p?.photos.length?p:null
+  if(personal)front.querySelector('.printThumb').hidden=true
+  front.append(canvas)
+  renderPrint(canvas,t,personal,personal?source(personal.photos[0]):null)
+    .then(()=>{canvas.dataset.ready='true'})
+    .catch(()=>{if(canvas.isConnected){canvas.remove();notify('高清预览暂时无法加载，请稍后再试')}})
+}
+function zoomPrint(){
+  const active=$('#deck .front canvas')
+  sheet(t.name,`<canvas class="movie zoomPrint" width="960" height="1200" aria-label="${esc(t.name)}预览" style="${p?.photos.length?'':thumbnail(t)}"></canvas>`+
+    btn(p?'apply':'use',p?'换成这个模板':'使用模板','primary rose'),{},'player')
+  const canvas=$('#modal canvas')
+  if(active?.dataset.ready){
+    canvas.getContext('2d').drawImage(active,0,0)
+  }else{
+    const personal=p?.photos.length?p:null
+    renderPrint(canvas,t,personal,personal?source(personal.photos[0]):null)
+      .catch(()=>{if(canvas.isConnected)notify('高清预览暂时无法加载，请稍后再试')})
+  }
+}
 async function demo(sample=false,chapter=0){
+  if(!sample&&t.kind==='card')return zoomPrint()
   const example=examples[s.example]
   const template=sample?designs[example.id]:t
   const x=p&&!sample?{...p,template:template.id}:project(template.id)
@@ -322,7 +363,6 @@ async function demo(sample=false,chapter=0){
     x.answers=(sample?example.lines:['有些瞬间，想再看一遍。','一张照片，一段回忆。','把这份故事，送给你。']).map(value=>({value,keep:true}))
     x.photos=sample?example.photos:[template.pic,template.pic,template.pic]
   }
-  const card=x.kind==='card'
   let request,running=false,start,elapsed=chapter*4,draw
   function loop(now){
     if(!running)return
@@ -341,7 +381,7 @@ async function demo(sample=false,chapter=0){
   }
   const actions={toggle,destroy(){running=false;cancelAnimationFrame(request)}}
   sheet(sample?example.title:template.name,
-    `<canvas width="540" height="${card?675:960}" class="movie" aria-label="${esc(sample?example.title:template.name)}预览"></canvas>${card?'':`<div class="line transport"><button id="toggle" data-act="toggle">播放</button><input type="range" min="0" max="12" step="0.01" value="0" aria-label="播放进度"><span>00:00</span></div>`}
+    `<canvas width="540" height="960" class="movie" aria-label="${esc(sample?example.title:template.name)}预览"></canvas><div class="line transport"><button id="toggle" data-act="toggle">播放</button><input type="range" min="0" max="12" step="0.01" value="0" aria-label="播放进度"><span>00:00</span></div>
       ${sample?btn('start:'+template.id,'做同款短片','primary rose'):s.page==='preview'?btn(p?'apply':'use',p?'换成这个模板':'使用模板','primary rose'):''}`,actions,'player')
   const c=$('#modal canvas')
   const lettering=prepareType(template)
@@ -349,7 +389,6 @@ async function demo(sample=false,chapter=0){
   const images=personal?await Promise.all(x.photos.map(b=>loadImage(source(b)))):x.photos.map(pic=>({image:atlas,pic}))
   await lettering
   if(popup!==actions)return
-  if(card){drawCard(c,x,images[personal?0:1]);return}
   const scenes=sceneSources(x,images)
   const range=$('.transport input')
   draw=()=>{
@@ -393,12 +432,13 @@ async function generate(){
 }
 function switchTemplate(id,offset){
   if(t.id===id)return
-  const list=designs.filter(d=>d.kind===t.kind)
-  let step=list.indexOf(designs[id])-list.indexOf(t)
+  const list=previewGroup(t)
+  let step=list.indexOf(templateById(id))-list.indexOf(t)
   if(Math.abs(step)>list.length/2)step-=Math.sign(step)*list.length
-  t=designs[id];track(t)
+  t=templateById(id);track(t)
   history.replaceState(history.state,'','#/preview/'+(p?.id||'new')+'/'+id)
   settleDeck(step,offset,t)
+  if(t.kind==='card')showPrint()
 }
 function settings(){
   sheet('创作设置',row('default','默认照片显示',prefs.fit==='cover'?'铺满画面':'显示完整')+
@@ -425,8 +465,8 @@ async function action(key,offset=0){
     case 'find':go('templates');return $('#search').focus()
     case 'tips':return sheet('小忆的来信','<img class="letter" alt="小忆递出一封信" src="assets/mail17.webp"><p>一张照片就能开场。你说一句，我帮你放进分镜。不想回答的地方，留给画面就好。</p>'+btn('chatstart','选张照片聊聊','primary'),{},'letterSheet')
     case 'scene':go('templates');s.filter=v;return render()
-    case 'filter':s.filter=v;return render()
-    case 'format':s.format=v;return render()
+    case 'filter':s.filter=v;if(v==='贺卡')s.format='全部';return render()
+    case 'format':s.format=v;if(s.filter==='贺卡')s.filter='推荐';return render()
     case 'formats':return sheet('筛选形式',Object.entries({'全部':'全部',...kinds}).map(([k,val])=>choiceRow('format:'+k,val,s.format===k)).join(''),{},'format')
     case 'reset':reset();return render()
     case 'fav':prefs.favs=prefs.favs.includes(n)?prefs.favs.filter(id=>id!==n):[n,...prefs.favs];persist(prefs);return render()
@@ -439,13 +479,18 @@ async function action(key,offset=0){
     case 'imitate':return go('photos',project(examples[s.example].id))
     case 'choose':return switchTemplate(n,0)
     case 'slide':{
-      const list=designs.filter(d=>d.kind===t.kind)
+      const list=previewGroup(t)
       return switchTemplate(list[(list.indexOf(t)+n+list.length)%list.length].id,offset)
     }
     case 'apply':if(p.name===designs[p.template].name)p.name=t.name
       p.template=t.id;save();return go(p.step,p,null,true)
     case 'demo':case 'sample':return demo(a==='sample')
-    case 'use':case 'start':case 'chatstart':return go('photos',project(a==='use'?t.id:n||0))
+    case 'use':case 'start':case 'chatstart':{
+      const design=a==='use'?t:templateById(n||0)
+      if(design.post==null)return go('photos',project(design.id))
+      if(a==='start')track(design)
+      return action('postStart:'+design.post)
+    }
     case 'save':if(await save()){go('works');notify('草稿已保存在本机')}return
     case 'open':return go(x.output?'finished':x.step,x)
     case 'work':s.work=v;return render()

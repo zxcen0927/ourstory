@@ -26,16 +26,13 @@
   font-size:clamp(1.3333rem,6.45cqw,1.8rem)
 }
 .mainhead h1{font:700 var(--page-size)/var(--heading-leading) var(--face-title)}
-.preview h2,.still .heroText b,.tpl .tile>b,.creategrid .tileInfo b{
+.still .heroText b,.tpl .tile>b,.creategrid .tileInfo b{
   font-family:var(--face-title);font-weight:700;font-synthesis:none;
   line-height:var(--heading-leading);letter-spacing:.015em;
   -webkit-text-stroke:.026em
 }
-.preview h2{
-  font-size:var(--page-size);letter-spacing:.025em;-webkit-text-stroke:.032em
-}
+.preview h2{font:700 var(--page-size)/1.3 var(--face-reading);letter-spacing:.015em}
 .still .heroText b{padding-left:.03em}
-.preview h2{-webkit-text-stroke:.012em}
 .catalog.classics .heroTpl .tile>b{font-size:clamp(1.2rem,5.35vw,1.6rem)}
 .catalog .tpl .tile>b{-webkit-text-stroke:.014em}
 

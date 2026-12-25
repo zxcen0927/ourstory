@@ -10,6 +10,7 @@ import {subject,focusThumbnail} from './post-focus.js'
 import {arrangePhotos} from './post-arrange.js'
 import {pages,local} from './post-cloud.js'
 import {remotePanel,remoteAction} from './post-send.js'
+import {thumbnail,templateById,countLabel,samplePost} from './library.js'
 
 const $=q=>document.querySelector(q)
 const choice=(a,body,cls,on,label)=>btn(a,body,cls,label,'aria-pressed="'+on+'"')
@@ -17,8 +18,7 @@ function art(i,large=false,personal=false){
   // Only the stock thumbnails share an image. Personal previews and exports
   // always use the full artwork and the current project.
   if(pages&&!large&&!personal){
-    const x=i%5*25,y=Math.floor(i/5)*12.5
-    return `<canvas width="240" height="300" aria-label="${papers[i][0]}贺卡" style="background-image:url('assets/post-shelf.webp');background-size:500% 900%;background-position:${x}% ${y}%"></canvas>`
+    return `<canvas width="240" height="300" aria-label="${papers[i][0]}贺卡" style="${thumbnail(templateById(1000+i))}"></canvas>`
   }
   return `<canvas width="${large?960:400}" height="${large?1200:500}" data-post-art="${i}" aria-label="${papers[i][0]}贺卡" style="background-image:url('${paperURL(i)}')"></canvas>`
 }
@@ -86,7 +86,7 @@ function choosePaper(p){
       art(k,false,p?.post!=null)+badge(12),'post-choice',i===k,papers[k][0])).join('')}</div>
     <div class="post-bottom">${next('postUse',p?'换成这张':isWedding(i)?'用这张写请柬':'用这张写贺卡')}</div>`
 }
-function capacity(i){return !limitFor(i)?'无需照片':(limitFor(i)===1?'1':'1 – '+limitFor(i))+' 张照片'}
+const capacity=countLabel
 function weddingFields(p){
   const input=(key,label,type='text',length=12)=>`<input type="${type}" data-input="wedding${key}" aria-label="${label}" placeholder="${label}" value="${esc(p['wedding'+key]||'')}" ${type==='text'?'maxlength="'+length+'"':type==='date'?'min="1000-01-01" max="9999-12-31"':''}>`
   return `<fieldset class="post-invite">
@@ -244,10 +244,7 @@ export function mountPost(p,notify,save,render){
   for(const canvas of document.querySelectorAll('[data-post-art]')){
     const i=+canvas.dataset.postArt,editor=s.page==='write'
     const compare=s.page==='papers'&&p?.post!=null
-    const model=editor?p:{...(compare?p:{font:0,fit:'cover'}),post:i,text:greeting(i,compare?p:null)}
-    if(isWedding(i)&&!editor&&!isWedding(p?.post)){
-      Object.assign(model,{weddingOne:'Lin',weddingTwo:'Yu',weddingDate:'2027-05-20',weddingTime:'16:00'})
-    }
+    const model=editor?p:compare?{...p,post:i,text:greeting(i,p)}:samplePost(i)
     const photos=editor||compare?p.photos.slice(0,limitFor(i)).map(source):[]
     proofAssets(i,photos).then(art=>{
       if(!canvas.isConnected)return
@@ -287,8 +284,8 @@ export async function postAction(a,n,p,api){
       s.postSelection=n
       history.replaceState(history.state,'','#/papers/'+(p?.id||'new')+'/'+n)
       return render()
-    case 'postUse':{
-      const i=s.postSelection,group=occasions[groupFor(i)]
+    case 'postStart':case 'postUse':{
+      const i=a==='postStart'?n:s.postSelection,group=occasions[groupFor(i)]
       const use=()=>{
         const x=p||project(group[2])
         x.text=greeting(i,p)

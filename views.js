@@ -1,4 +1,5 @@
-import {designs,styles,scenes,prefs,kinds,question,captions} from './store.js'
+import {library,recommended,templateById,previewGroup,thumbnail,specs,cardType,cardCount,matches} from './library.js'
+import {designs,scenes,prefs,kinds,question,captions} from './store.js'
 import {titleArt,wordmark} from './lettering.js'
 export const s={unsaved:new Set(),items:[],page:'home',query:'',filter:'推荐',format:'全部',work:'全部',example:0,feature:0,expanded:false,origin:'home',editing:false}
 export const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -112,7 +113,7 @@ function home(){
     ${btn('chatstart','<span class="miniPaper"></span>'+yi(5)+tileInfo('聊回忆'),'tile lilac chatTile','聊回忆')}
   </div>
   <div class="chips">${scenes.slice(0,5).map(n=>pill('scene:'+n,n)).join('')}</div>
-  ${d?resume(d):`<div class="recent">${pic(4)}<div><b>许个愿吧</b><small>推荐模板 · 生日贺卡</small></div>${pill('preview:2','看看模板 '+icon('ChevronRight',14))}</div>`}
+  ${d?resume(d):`<div class="recent">${cardMini(designs[2])}<div><b>许个愿吧</b><small>推荐模板 · 生日贺卡</small></div>${pill('preview:2','看看模板 '+icon('ChevronRight',14))}</div>`}
   </section></div>`
 }
 function create(){
@@ -123,12 +124,13 @@ function create(){
     ${btn('go:occasions','<span class="print">'+pic(4)+'</span>'+mail()+tileInfo('电子贺卡','选张卡片，寄出心意','挑选用途'),'tile pink createcard')}
   </section></div>`
 }
-export const featured=[0,1,2,5,3,6].map(id=>designs[id])
+export const featured=[0,1,2,1029,3,1040,1017,6,1038,5].map(templateById)
 const curated=()=>s.page==='templates'&&s.filter==='推荐'&&s.format==='全部'&&!s.query.trim()
-const specs=t=>t.kind==='film'?'纪念短片 · 12 秒':'电子贺卡 · 1 张照片'
+const cardMini=t=>'<span class="printThumb" aria-hidden="true" style="'+thumbnail(t)+'"></span>'
+const coverImage=t=>t.kind==='film'?pic(t.pic):'<span class="printCover" style="'+thumbnail(t)+'"></span>'
 function lookbook(){
   const t=featured[s.feature]
-  const pages=featured.map((item,i)=>`<span class="still" aria-hidden="${i!==s.feature}">${pic(item.pic)}
+  const pages=featured.map((item,i)=>`<span class="still" aria-hidden="${i!==s.feature}">${coverImage(item)}
     <span class="bookCaption"><b>${item.name}</b><small>${specs(item)}</small></span></span>`).join('')
   return `<div class="bookDeck" role="region" aria-label="精选模板" aria-roledescription="轮播">
     ${pages}${btn('cover','','bookCover','预览'+t.name)}
@@ -179,24 +181,26 @@ function libraryHead(){
 function templates(){
   const catalog=s.page==='templates'
   const search=`<div class="search">${icon('Search',19)}<input type="search" id="search" placeholder="搜索模板或风格" aria-label="搜索模板或风格" value="${esc(s.query)}">${ib('formats','SlidersHorizontal','筛选形式','flat')}</div>`
-  const controls=`<div class="chips scroll">${['推荐',...scenes].map(n=>pill('filter:'+n,n,n===s.filter?'solid':'')).join('')}</div>
+  const controls=`<div class="chips scroll">${['推荐','贺卡',...scenes,'表白'].map(n=>pill('filter:'+n,n,n===s.filter?'solid':'')).join('')}</div>
     <div id="results" aria-live="polite" aria-atomic="false">${results()}</div>`
-  if(!catalog)return `<section class="wrap">${header(s.page==='favorites'?'我的收藏':'浏览记录')}${search}${controls}</section>`
+  if(!catalog)return `<section class="wrap library">${header(s.page==='favorites'?'我的收藏':'浏览记录')}${search}${controls}</section>`
   return `<section class="wrap library ${curated()?'':'browsing'}">
     <div class="bookScene"><div class="albumInner">${libraryHead()}${lookbook()}</div></div>
     <div class="shelf"><div class="shelfBar"><h2>模板列表</h2>${search}</div>${controls}</div>
   </section>`
 }
 function templateRow(t){
-  const preview=btn('preview:'+t.id,`<span class="miniPrint">${pic(t.pic)}</span><span><b>${t.name}</b><small>${t.scene} · ${specs(t)}</small></span>`,'rowPreview','预览'+t.name+'，'+specs(t))
+  const desc=(cardType(t)==='婚礼请柬'?'':t.scene+' · ')+specs(t)
+  const preview=btn('preview:'+t.id,`<span class="miniPrint">${t.kind==='card'?cardMini(t):pic(t.pic)}</span><span><b>${t.name}</b><small>${desc}</small></span>`,'rowPreview','预览'+t.name+'，'+desc)
   return `<article class="tpl libraryRow">${preview}${heart(t)}${ib('start:'+t.id,'Plus','使用'+t.name,'quickUse',18)}</article>`
 }
 export function results(){
-  const list=curated()?[6,5,3,2,1,0].map(id=>designs[id]):(s.page==='history'?prefs.history.map(i=>designs[i]):s.page==='favorites'?prefs.favs.map(i=>designs[i]):designs)
-  const filtered=list.filter(t=>(s.filter==='推荐'||t.scene===s.filter)&&(s.format==='全部'||t.kind===s.format)&&[t.name,t.scene,styles[t.style],t.en,kinds[t.kind]].join(' ').toLowerCase().includes(s.query.trim().toLowerCase()))
+  const saved=s.page==='history'?prefs.history:s.page==='favorites'?prefs.favs:null
+  const list=saved?saved.map(templateById).filter(Boolean):curated()?recommended:library
+  const filtered=list.filter(t=>matches(t,s))
   const active=s.format!=='全部'?pill('format:全部',kinds[s.format]+' ×'):''
   if(!list.length)return empty(s.page==='favorites'?'还没有收藏':'还没有浏览记录','喜欢的模板，随时都能回来看看。','go:templates','逛逛模板库')
-  if(s.page==='templates'&&filtered.length)return active+`<div class="libraryRows${curated()?' classics':''}">${filtered.map(templateRow).join('')}</div>`
+  if(filtered.length&&(s.page==='templates'||filtered.some(t=>t.kind==='card')))return active+`<div class="libraryRows${curated()?' classics':''}">${filtered.map(templateRow).join('')}</div>`
   return active+(filtered.length?`<div class="catalog">${filtered.map((t,i)=>{
     const tag=t.kind==='film'?'12 秒':'贺卡',qty=t.kind==='film'?'1–3 张':'1 张'
     const large=i===0, tall=i===1&&filtered.length>2
@@ -206,10 +210,12 @@ export function results(){
   }).join('')}</div>`:empty('没有找到匹配的模板','试试其他关键词或分类。','reset','清除筛选'))
 }
 function preview(t,p){
-  const list=designs.filter(d=>d.kind===t.kind)
+  const list=previewGroup(t),card=t.kind==='card'
   const j=list.indexOf(t)
   const print=n=>{
     const idx=(j+n+list.length)%list.length,d=list[idx]
+    if(card)return '<button type="button" class="print cardPrint'+(n===0?' front':'')+'" data-offset="'+n+'" '+
+      (n===0?'data-act="demo"':'inert')+' aria-label="放大查看'+d.name+'">'+cardMini(d)+'</button>'
     const image=p?.photos.length?photo(p):pic(d.pic)
     return `<button type="button" class="print ${d.style}${n===0?' front':''}" data-offset="${n}"
       ${n===0?'data-act="demo"':'inert'} aria-label="动态预览">
@@ -220,13 +226,13 @@ function preview(t,p){
     </button>`
   }
   return `<section class="wrap">${header('模板预览',heart(t))}
-    <div class="preview"><h2 aria-live="polite">${t.name}</h2><p class="specs">${t.kind==='card'?'电子贺卡　 /　 <span>1 张照片</span>':'12 秒　 /　 静音　 /　 <span>1–3 张照片</span>'}</p>
-    <div class="deck" id="deck" role="group" aria-label="左右滑动切换模板" data-turn="${j}">
+    <div class="preview"><h2 aria-live="polite">${t.name}</h2><p class="specs">${card?cardType(t)+'　 /　 <span>'+cardCount(t)+'</span>':'12 秒　 /　 静音　 /　 <span>1–3 张照片</span>'}</p>
+    <div class="deck${card?' cardDeck':''}" id="deck" role="group" aria-label="左右滑动切换模板" data-turn="${j}">
     ${list.map((_,i)=>print(i-Math.floor(list.length/2))).join('')}
     ${[-1,1].map(n=>btn('slide:'+n,'','deckSide '+(n===1?'right':'left'),n===1?'下一个模板':'上一个模板')).join('')}
     </div><div class="dots">${list.map(d=>btn('choose:'+d.id,'',d.id===t.id?'current':'',d.name,d.id===t.id?'aria-current="true"':'')).join('')}</div>
-    <p>左右滑动换模板，点击画面预览</p></div>
-    ${foot(btn(p?'apply':'use',p?'换成这个模板':'用这款做'+(t.kind==='film'?'短片':'贺卡'),'primary rose'))}</section>`
+    <p>左右滑动换模板，${card?'点击卡面放大':'点击画面预览'}</p></div>
+    ${foot(btn(p?'apply':'use',p?'换成这个模板':card?(cardType(t)==='婚礼请柬'?'用这款做请柬':'用这款做贺卡'):'用这款做短片','primary rose'))}</section>`
 }
 export function field(k,label,val,max,placeholder='',area=false){
   const attr=`aria-label="${esc(label||placeholder)}" data-input="${k}" maxlength="${max}" placeholder="${esc(placeholder)}"`

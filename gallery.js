@@ -109,14 +109,16 @@ function dragDeck(root,offset){
   const angle=(Number(root.dataset.turn)-offset)*360/cards.length
   for(const card of cards){
     Object.assign(card.style,lift(Number(card.dataset.offset),step,Math.abs(offset)))
-    Object.assign(card.querySelector('.vinyl').style,spin(angle))
+    const disc=card.querySelector('.vinyl')
+    if(disc)Object.assign(disc.style,spin(angle))
   }
 }
 function placeCard(card,n,angle){
   card.dataset.offset=n
   card.style.visibility=Math.abs(n)>2?'hidden':'visible'
   Object.assign(card.style,pose(atRest(n)))
-  Object.assign(card.querySelector('.vinyl').style,spin(angle))
+  const disc=card.querySelector('.vinyl')
+  if(disc)Object.assign(disc.style,spin(angle))
   card.classList.toggle('front',!n)
   card.inert=!!n
   if(n)delete card.dataset.act
@@ -162,7 +164,7 @@ function turnDeck(root,step=0,offset=0){
       if(Math.abs(dest)>2)for(const frame of frames)frame.visibility='visible'
       card.animate(frames,duration)
     }
-    disc.animate([spin((from-offset)*arc),spin((from+step)*arc)],{duration,easing:ease})
+    disc?.animate([spin((from-offset)*arc),spin((from+step)*arc)],{duration,easing:ease})
   }
 }
 function setFeature(root,index){
