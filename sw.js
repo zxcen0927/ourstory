@@ -1,5 +1,7 @@
 // Keep only the bundled app files here. Photos, messages and drafts stay in IndexedDB.
-const cacheName='ourstory-shell-v27'
+const isPages=self.location.hostname.endsWith('.github.io')
+const namespace=isPages?'ourstory-pages-'+self.registration.scope:'ourstory-shell-'
+const cacheName=namespace+'v28'
 const files=[
   'post.js','post.css','post-print.js','post-fonts.js','post-file.js','post-qr.js','vendor/qrcode-generator.mjs',
   'post-frames.js','post-focus.js','post-detect.js','post-arrange.js','post-cloud.js','post-send.js',
@@ -19,13 +21,17 @@ const files=[
 ]
 const urls=new Set(files.map(file=>new URL(file,self.registration.scope).href))
 self.addEventListener('install',e=>e.waitUntil((async()=>{
-  const cache=await caches.open(cacheName)
-  await cache.addAll(files)
+  // On mobile GitHub Pages, cache on demand rather than fetching every
+  // invitation, font and envelope on the first visit.
+  if(!isPages){
+    const cache=await caches.open(cacheName)
+    await cache.addAll(files)
+  }
   await self.skipWaiting()
 })()))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
   for(const name of await caches.keys()){
-    if(name.startsWith('ourstory-shell-')&&name!==cacheName)await caches.delete(name)
+    if(name.startsWith(namespace)&&name!==cacheName)await caches.delete(name)
   }
   await self.clients.claim()
 })()))
@@ -40,6 +46,10 @@ self.addEventListener('fetch',e=>{
     }
     try{
       const response=await fetch(request)
+      if(response.status>=500){
+        const saved=await cache.match(request)
+        if(saved)return saved
+      }
       if(response.ok)await cache.put(request,response.clone()).catch(()=>{})
       return response
     }catch(error){

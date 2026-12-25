@@ -6,11 +6,12 @@ export const pages=!!document.querySelector('meta[name="ourstory-host"][content=
 export const local=['localhost','127.0.0.1'].includes(location.hostname)
 export const readURL=()=>pages?new URL('gift.html',document.baseURI).href:site+'gift.html'
 export const gistPattern=/^[a-f0-9]{32}$/
-export function gistID(str){
+export function gistAddress(str){
   try{
     const u=new URL(str.trim())
     if(u.protocol!=='https:'||u.host!=='gist.github.com')return
-    return u.pathname.match(/^\/(?:[a-z0-9-]+\/)?([a-f0-9]{32})\/?$/i)?.[1].toLowerCase()
+    const match=u.pathname.match(/^\/(?:([a-z0-9-]{1,39})\/)?([a-f0-9]{32})\/?$/i)
+    if(match)return {owner:match[1]||'',id:match[2].toLowerCase()}
   }catch{return}
 }
 function encode(bytes){
@@ -49,38 +50,40 @@ export async function packLetter(p){
 
 // GitHub hosts the ciphertext. Neither the complete link nor the key is part
 // of the request to the API, even when the viewer has a signed-in session.
-export async function fetchLetter(id){
+export async function fetchLetter(id,owner=''){
   if(!gistPattern.test(id))throw Error('invalid')
-  const ctrl=new AbortController()
-  const timer=setTimeout(()=>ctrl.abort(),18000)
-  try{
-    const r=await fetch('https://api.github.com/gists/'+id,{
-      credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:ctrl.signal
-    })
-    if(!r.ok)throw Error(r.status===404?'expired':'unavailable')
-    const gist=await r.json()
-    const file=Object.values(gist.files||{}).find(f=>!f.truncated&&f.content?.trim().startsWith(prefix))
-    const content=file?.content?.trim()
-    if(!content||content.length>950000)throw Error('invalid')
-    return content
-  }finally{clearTimeout(timer)}
+  const sources=['https://api.github.com/gists/'+id]
+  if(/^[a-z0-9-]{1,39}$/i.test(owner))sources.unshift('https://gist.githubusercontent.com/'+owner+'/'+id+'/raw')
+  let missing=0
+  for(const url of sources){
+    const ctrl=new AbortController()
+    const timer=setTimeout(()=>ctrl.abort(),12000)
+    try{
+      const r=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:ctrl.signal})
+      if(!r.ok){if(r.status===404)missing++;continue}
+      if(Number(r.headers.get('content-length'))>1300000)continue
+      let content
+      if(url.startsWith('https://api.github.com/')){
+        const gist=await r.json()
+        content=Object.values(gist.files||{}).find(f=>!f.truncated&&f.content?.trim().startsWith(prefix))?.content
+      }else content=await r.text()
+      content=content?.trim()
+      if(content?.startsWith(prefix)&&content.length<=950000)return content
+    }catch{
+      // Use the other GitHub delivery endpoint when this host is unavailable.
+    }finally{clearTimeout(timer)}
+  }
+  throw Error(missing===sources.length?'expired':'unavailable')
 }
 
 export async function readLetter(hash){
-  if(hash==='#demo'){
-    const {printPost,proofAssets}=await import('./post-print.js')
-    const c=document.createElement('canvas')
-    c.width=960;c.height=1200
-    const p={post:38,font:0,to:'',from:'OurStory',text:'海风捎来一封信，\n愿你每天都有好心情。'}
-    printPost(c,p,await proofAssets(p.post))
-    return {card:c.toDataURL(),envelope:'./assets/post-env-12.png'}
-  }
-  const match=hash.match(/^#([0-9a-f]{32})\.([A-Za-z0-9_-]{43})$/)
+  if(hash==='#demo')return {card:'./assets/letter-demo.jpg',envelope:'./assets/post-env-12.png'}
+  const match=hash.match(/^#(?:([a-zA-Z0-9-]{1,39})\.)?([0-9a-f]{32})\.([A-Za-z0-9_-]{43})$/)
   if(!match)throw Error('invalid')
-  const content=await fetchLetter(match[1])
+  const content=await fetchLetter(match[2],match[1])
   try{
     const data=decode(content.slice(prefix.length))
-    const key=await crypto.subtle.importKey('raw',decode(match[2]),'AES-GCM',false,['decrypt'])
+    const key=await crypto.subtle.importKey('raw',decode(match[3]),'AES-GCM',false,['decrypt'])
     const plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12)},key,data.subarray(12)))
     if(plain[0]>15||plain[1]!==255||plain[2]!==216||plain[3]!==255)throw Error()
     return {

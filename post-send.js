@@ -1,5 +1,5 @@
 import {btn,esc,icon} from './views.js'
-import {pages,local,packLetter,readURL,gistID,gistPattern,fetchLetter} from './post-cloud.js'
+import {pages,local,packLetter,readURL,gistAddress,gistPattern,fetchLetter} from './post-cloud.js'
 import {qrData} from './post-qr.js'
 
 const publisher='http://127.0.0.1:4186'
@@ -10,7 +10,7 @@ export function remotePanel(p){
     return `<p>收信人用手机流量也能拆信，无需登录。<br>寄件人需使用 GitHub 保存加密后的贺卡。</p>
       ${btn('postRemote',icon('Share2',18)+(p.letterPending?'继续生成异地链接':'生成异地收信链接'),'primary post-next')}`
   }
-  const url=readURL()+'#'+info.id+'.'+info.key
+  const url=readURL()+'#'+(info.owner?info.owner+'.':'')+info.id+'.'+info.key
   return `<div class="post-qr"><img src="${qrData(url)}" alt="异地收信二维码"><div>
     <b>扫码拆信</b><small>持有完整链接的人都能查看。请只发给收信人。</small>
     ${btn('postManage','管理异地链接')}</div></div>
@@ -31,9 +31,9 @@ export async function remoteAction(a,p,{sheet,save,render,notify,busy,close}){
     return
   }
   const area=document.querySelector('.post-delivery')
-  const store=async id=>{
+  const store=async (id,owner)=>{
     if(!gistPattern.test(id)||!p.letterPending)return
-    p.remoteLetter={id,key:p.letterPending.key}
+    p.remoteLetter={id,owner,key:p.letterPending.key}
     delete p.letterPending
     const stored=await save(p)
     if(area.isConnected)render()
@@ -74,19 +74,20 @@ export async function remoteAction(a,p,{sheet,save,render,notify,busy,close}){
       },
       async finishRemote(){
         const root=document.querySelector('.remote-steps')
-        const status=root.querySelector('small'),id=gistID(root.querySelector('input').value)
-        if(!id){status.textContent='请填写已保存的 gist.github.com 网页地址。';return}
+        const status=root.querySelector('small'),address=gistAddress(root.querySelector('input').value)
+        if(!address){status.textContent='请填写已保存的 gist.github.com 网页地址。';return}
+        const {id,owner}=address
         const finish=root.querySelector('[data-act=finishRemote]')
         finish.disabled=true
         try{
           if(pages){
             status.textContent='正在核对贺卡…'
-            if(await fetchLetter(id)!==content){
+            if(await fetchLetter(id,owner)!==content){
               status.textContent='这份 Gist 与当前贺卡不匹配，请检查复制内容。'
               return
             }
           }
-          if(root.isConnected)await store(id)
+          if(root.isConnected)await store(id,owner)
         }catch{status.textContent='暂时读不到贺卡，请确认已保存 Gist，稍后重试。'}
         finally{finish.disabled=false}
       }
@@ -99,7 +100,7 @@ export async function remoteAction(a,p,{sheet,save,render,notify,busy,close}){
     if(e.data==='ourstory-ready')child.postMessage({content},publisher)
     if(gistPattern.test(e.data?.id||'')){
       window.removeEventListener('message',message)
-      store(e.data.id)
+      store(e.data.id,'zxcen0927')
     }
   }
   sheet('异地分享',`<p>在下一页确认后，会用这台电脑登录的 GitHub 账号保存一份加密的贺卡。完整链接可直接拆信，内容保留至你删除对应的 Gist。</p>

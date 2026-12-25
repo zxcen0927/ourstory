@@ -35,7 +35,7 @@ async function receive(){
   if(!enclosed&&base.endsWith('/gift.html')){
     const {readLetter}=await import('./post-cloud.js')
     cloud=await readLetter(location.hash)
-    if(location.hash!=='#demo')get('save').download='OurStory-贺卡.jpg'
+    get('save').download='OurStory-贺卡.jpg'
   }
   const [card,envelope]=await Promise.all([
     loadImage(cloud?.card || enclosed?.dataset.card || base+'/card.png'),
