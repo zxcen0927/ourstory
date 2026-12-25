@@ -1,0 +1,367 @@
+/* OurStory · frosted folders. The native photo / export surfaces stay untouched. */
+:root{
+  --rim:inset 0 1px 1px #fffe,inset 1px 0 1px #ffffff64,inset -1px -1px 1px #fff7;
+  --sheet-shadow:0 3px 4px -3px #41476528,0 15px 26px -18px #44366963;
+  --paper-edge:0 1px 2px #24214918,0 5px 9px -4px #32244d49;
+  --frost-paper:var(--grain),linear-gradient(163deg,#ffffff94,#ffffff4f 53%,#fff9);
+  --ice:blur(12px) saturate(142%);
+  --folder-profile:url("assets/pocket.svg");
+  --paper-lilac:#f5f4fa
+}
+/* Record grooves, the metallic flash and the lens follow the size of the pocket. */
+.record{
+  display:block;position:absolute;aspect-ratio:1;border-radius:50%;
+  background:
+    radial-gradient(circle,#151628 2%,#f7d0df 2.6% 8%,#eb89b4 9% 16%,#ffbcd7 16.5% 20%,#282632 21% 23%,transparent 24%),
+    repeating-radial-gradient(circle,transparent 0 1.1px,#ddd9ff30 1.6px,transparent 2.4px),
+    conic-gradient(from 15deg,#161623,#5a5b70 10%,#1f1f30 15%,#0f1019 26%,#9794a9 37%,#222231 43%,#14141f 54%,#535265 65%,#11111c 71%,#3d3b50 84%,#0d0e1b 93%,#161623);
+  box-shadow:inset 0 0 0 1px #36333b,0 0 0 1px #fff5,0 2px 4px #342e565c
+}
+.compactCamera{
+  position:absolute;width:67%;aspect-ratio:1.54;transform:rotate(18deg);top:6%;right:1%;border-radius:14%;
+  background:linear-gradient(#fffffe,#c9c6d0 24%,#eee8e3 26% 34%,#958685 35%,#c5a7ac 40%,#8a726e 88%,#ddd6d4 90%,#fff);
+  box-shadow:var(--paper-edge),inset 1px 1px 2px white
+}
+.compactCamera::before,.compactCamera::after,.compactCamera i{content:"";position:absolute}
+.compactCamera::before{
+  border-radius:50%;width:52%;aspect-ratio:1;right:13%;top:21%;
+  background:radial-gradient(circle at 35% 30%,#dfedff 4%,transparent 14%),
+    radial-gradient(circle,#181932 18%,#617493 24%,#1d1e23 36%,#41434b 42%,#18181f 49%,transparent 54%),
+    conic-gradient(#fff,#68626d,#fff,#726c7b,#fff);
+  box-shadow:0 2px 3px #321d4261,inset 0 0 1px 1px #fff9
+}
+.compactCamera::after{background:#343440;left:9%;top:9%;width:19%;height:16%;border-radius:16%;box-shadow:0 0 0 .5px #fff}
+.compactCamera i{width:24%;height:13%;background:linear-gradient(90deg,#87848b,#f8f6f0,#8d8797);top:-11%;right:13%;border-radius:30%}
+.pocket{
+  --mist:#c6baf2;--blur:4px;--fold:16%;
+  position:relative;display:block;isolation:isolate;pointer-events:none;
+  width:min(84%,60px);aspect-ratio:1.12;flex:none;
+  filter:drop-shadow(0 4px 3px #38305d21)
+}
+.pocket-letter{--mist:#f8bdd6}
+.pocket-talk{--mist:#bbcaf3}
+.pocket-album{--mist:#d6c3e9}
+.pocket::before,.frostLip,.snapshot{display:block;position:absolute}
+.pocket::before,.quick .tile::before,.creategrid .tile::before{
+  content:"";inset:var(--fold) 3% 3%;border-radius:9%;
+  mask:var(--folder-profile) left top / 123% 207% no-repeat;
+  transform:scaleX(-1);
+  background:linear-gradient(155deg,#ffffff33,#36264d36),color-mix(in srgb,var(--mist) 72%,#675793);
+  box-shadow:var(--rim)
+}
+.frostLip,.quick .tileInfo,.creategrid .tileInfo{
+  --tab-height:max(112%,clamp(58px,186%,240px));
+  mask:var(--folder-profile) center top / 100% var(--tab-height) no-repeat;
+}
+/* A narrow highlight follows the same stepped rim, even as the caption wraps. */
+.frostLip::before,.quick .tileInfo::before,.creategrid .tileInfo::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:#fffe;
+  mask:linear-gradient(white,white),var(--folder-profile) center 1.4px / 100% var(--tab-height) no-repeat;
+  mask-composite:exclude
+}
+.snapshot{
+  z-index:1;inset:9% 34% 14% 15%;rotate:-15deg;padding:3% 3% 9%;
+  border-radius:9%;background:#fff;box-shadow:var(--paper-edge);overflow:hidden
+}
+.snapshot .pic{border-radius:5%}
+.pocket>.record{width:68%;right:2%;top:4%}
+.pocket>.mail{right:4%;width:56%;bottom:auto;top:21%;transform:rotate(13deg);z-index:1}
+.pocket .mail b{padding:0;font-size:6px}
+.pocket>.yi{position:absolute;inset:0 0 auto;width:100%;height:91%;object-fit:contain}
+.pocket-album .snapshot{z-index:0}
+.frostLip{
+  inset:45% 0 0;z-index:2;border-radius:10% 10% 15% 15% / 13% 13% 24% 24%;
+  background:var(--grain),linear-gradient(162deg,#fff8,transparent 47%,#fff3),
+    linear-gradient(0deg,color-mix(in srgb,var(--mist) 76%,white),color-mix(in srgb,var(--mist) 42%,transparent));
+  -webkit-backdrop-filter:blur(var(--blur)) saturate(144%);backdrop-filter:blur(var(--blur)) saturate(144%);
+  box-shadow:inset 1px 0 1px #fff8,inset -1px -1px 2px #fff7
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .pocket :is(.snapshot,.record,.yi,.compactCamera,.mail){transition:translate .25s}
+  button:hover>.pocket :is(.snapshot,.record,.yi,.compactCamera,.mail){translate:0 -6%}
+}
+/* The title, two rear leaves and a single frosted face share the binding. */
+#app.lightpage.templates{
+  background:linear-gradient(165deg,#d6d0ed,#e6e2f5 49%,var(--paper-lilac) 92%)
+}
+.bookScene::before{
+  background:var(--dust) center 35%/420px auto,
+    radial-gradient(ellipse 96% 112% at 64% 100%,#9282c5,transparent 90%),
+    linear-gradient(125deg,#242143,#453a72)
+}
+.bookScene::after{
+  content:"";position:absolute;pointer-events:none;z-index:-1;inset:74% 7% -9%;
+  background:radial-gradient(ellipse 64% 51% at 48% 47%,#67559757,transparent);
+  filter:blur(17px)
+}
+.bookScene{isolation:isolate}
+.bookHead h1{
+  isolation:isolate;background:none;box-shadow:none;font-size:clamp(1.8rem,9.15cqw,2.95rem);
+  padding:.28em .98em .28em 1.36em;color:#1d1f40
+}
+.bookHead h1::before,.bookDeck::before{
+  background:linear-gradient(150deg,#13112a,#373158);
+  box-shadow:inset .5px 2px 2px #0b0923d9,0 -1.25px 1px #44376699,0 1.2px .5px #fff9,0 0 0 1px #ffffff63
+}
+.bookHead h1::after,.tagGlass{
+  position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:-1
+}
+.bookHead h1::after{
+  content:"";z-index:-2;transform-origin:12% 70%;transform:translate(1px,-4px) rotate(-1.7deg);
+  background:linear-gradient(100deg,#f9dbf71c,#d6d8ff44 65%,#9fdfff38);
+  box-shadow:inset 0 1px #fffd,0 -5px 0 #a7c9fc3d,0 -6px 0 #fff2
+}
+.tagGlass{
+  background:var(--grain),
+    linear-gradient(112deg,#fff5 0%,transparent 25% 60%,#ffe8ee26 76%,transparent 85%),
+    linear-gradient(105deg,#ffc2dcab 3%,#f7cbff94 47%,#b9dcff99);
+  border:1px solid #fff5;
+  -webkit-backdrop-filter:blur(9px) saturate(132%);backdrop-filter:blur(9px) saturate(132%);
+  box-shadow:var(--rim),inset 1px 1px 4px #fff6,inset 0 -3px 6px #f4ade150,
+    0 2px 0 #ffe2fa70,0 4px 0 #a1aae944,0 10px 19px -9px #141032c9
+}
+.bookHead .pill{background:linear-gradient(120deg,#ffffff23,#ffffff0a);box-shadow:inset 0 1px 0 #fff3}
+.ringFace{filter:drop-shadow(1px 2px 1.35px #241c4152)}
+.bookDeck .still{background:#cbd3f7;box-shadow:0 1px 1px #fff6,0 3px 6px #14163825,0 20px 29px -16px #24214dbf}
+.bookDeck .still::after{
+  background:linear-gradient(140deg,#d7d7ff61,#bddcff99 77%,#9fbcfc80);
+  -webkit-backdrop-filter:blur(calc(var(--paper,0)*3px));backdrop-filter:blur(calc(var(--paper,0)*3px));
+  box-shadow:inset 0 0 0 1px #fff7,inset 0 2px 4px #fff6
+}
+.bookDeck .backing::after{background:linear-gradient(150deg,#f2d6ffb0,#c0a9f480)}
+.bookCaption{
+  background:var(--grain),linear-gradient(110deg,#20172d9c,#311a3680 42%,#7b456a26 100%);
+  -webkit-backdrop-filter:blur(13px) saturate(155%);backdrop-filter:blur(13px) saturate(155%);
+  text-shadow:0 1px 3px #18162d80;box-shadow:inset 0 1px 0 #ffffff52,inset 0 -1px 2px #ffffff47
+}
+.bookNext,.bookHeart{
+  background:linear-gradient(140deg,#fffd,#fff8);box-shadow:var(--rim),0 2px 5px #1d1a4033;
+  -webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)
+}
+#app .library .libraryRow{
+  background:var(--frost-paper);box-shadow:var(--rim),0 3px 12px -6px #675c9833
+}
+.shelf .search{background:#ffffff8a;border-color:#fffa}
+.shelf .chips .pill:not(.solid){background:#ffffff7a;color:var(--ink)}
+.quickUse{background:linear-gradient(140deg,#505489,#242345 80%);box-shadow:inset 1px 2px 2px #ffffff2e,0 2px 5px #2a27552b}
+@media(max-width:879px){
+  .library.browsing .bookHead h1::after,.library.browsing .tagGlass{display:none}
+  .library.browsing .bookScene::before{background:var(--dust) center/390px,linear-gradient(107deg,#292545,#544977)}
+  .library.browsing .bookScene::after{display:none}
+}
+@media(min-width:880px){
+  .library.browsing .bookHead h1{background:none;box-shadow:none}
+}
+.largeType .bookHead h1::after,.largeType .bookHead .tagGlass{display:none}
+.largeType .library.browsing .bookHead h1{color:white;padding:0;transform:none}
+/* At large text sizes the caption extends past the photo onto the album backing. */
+.largeType .bookDeck .still{background:linear-gradient(120deg,#383153,#54558e 60%,#934e7e)}
+.library .bookScene{padding-top:max(16px,env(safe-area-inset-top))}
+.library.browsing .bookScene{padding-top:max(8px,env(safe-area-inset-top))}
+@media(max-width:355px){
+  .bookHead h1{font-size:8.7cqw}
+}
+.bookDeck .still[aria-hidden=true]::before{
+  content:"";position:absolute;inset:auto 0 0;height:var(--info-height);z-index:1;
+  background:#1d1d4b38;opacity:var(--paper,0)
+}
+.bookDeck .still .priorCover{z-index:2}
+.bookDeck .still .bookCaption{z-index:3}
+/* A single lavender scale, from the dark studio to the pale paper surfaces. */
+#app.lightpage.works{
+  background:linear-gradient(167deg,#d9d3ef 0%,#ece9f7 39%,var(--paper-lilac) 86%)
+}
+.works .wrap{--left-glow:#f1edff52;--right-glow:#bbb0e34a}
+.works .sectionTitle{
+  position:relative;isolation:isolate;min-height:3.35rem;
+  margin:1.4rem 0 0;gap:8px;padding:.5rem 5% .2rem 7%
+}
+.works .sectionTitle small{color:#514a70;text-align:right;margin-top:.35rem}
+.works .sectionTitle::before,.account .toolGroup::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;transform:scaleX(-1);
+  mask:var(--folder-profile) left top / 130% 215% no-repeat;
+  border-radius:21px
+}
+.works .sectionTitle::before{
+  inset:0 1.6% -26px;mask-size:135% 245%;
+  background:linear-gradient(180deg,#c2bae5,#d5cfef);box-shadow:var(--rim)
+}
+.works .sectionTitle h3{font-size:1.03rem;color:#393360}
+.works .projectList{position:relative}
+@media(min-width:760px){
+  html:not(.largeType) .workFolders:has(>.workFolder+.workFolder){
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px
+  }
+  html:not(.largeType) .workFolder:not(:only-child) .projectList,
+  html:not(.largeType) .workFolder:only-child .projectList:has(>:only-child){
+    grid-template-columns:minmax(0,1fr)
+  }
+  .works .wrap:has(.workFolder:only-child .project:only-child){max-width:790px}
+}
+.largeType .works .sectionTitle{flex-wrap:wrap;gap:4px;padding-block:12px}
+.largeType .works .sectionTitle small{text-align:left}
+.works .chips .pill:not(.solid){background:#fff8}
+.works .project{
+  background:linear-gradient(154deg,#ffffffed,#f9f8ffe8);box-shadow:var(--rim),var(--sheet-shadow);
+  color:var(--ink)
+}
+.works .project.dark{
+  background:var(--dust) 100% 28% / 340px,linear-gradient(126deg,#655b99,#493f77 61%,#352e5b);
+  color:white
+}
+.works .project.lilac small{color:#555975}
+.works .project .circle{background:#fffc;box-shadow:var(--rim),0 3px 7px #31274113}
+.project .open>.pocket{
+  width:31%;max-width:115px;flex:0 0 31%;
+  --blur:6px;--fold:25%
+}
+.project .open>.pocket .snapshot{inset:5% 22% 12% 16%;rotate:-11deg;padding:4%}
+.open>.pocket img.pic{object-fit:cover}
+.open>.pocket .mail{width:40%;top:36%;right:3%}
+.open>.pocket .mail b{padding:0;white-space:nowrap}
+.open>.pocket .record{width:51%;top:12%;right:4%}
+.open>.pocket .frostLip{top:51%}
+.works .empty .pocket{--mist:#e4dfff;--blur:10px;width:184px;margin:30px auto 26px}
+.pocket-waiting .yi{z-index:1;left:22%;width:72%;height:78%;top:-11%;margin:0}
+.pocket-waiting .snapshot{inset:14% 48% 18% 11%}
+.pocket-waiting .frostLip{top:49%}
+#app.me{
+  background:linear-gradient(158deg,#c8bfdf,#e3deef 39%,var(--paper-lilac) 87%)
+}
+#app.me .account .top::before{background:var(--dust) center 30%/310px}
+#app.me .account .top{--art-opacity:.22}
+.accountCard{background:linear-gradient(135deg,#ffffffeb,#fbfaffb8);box-shadow:var(--rim),var(--sheet-shadow)}
+.account .toolGroup{
+  isolation:isolate;background:none;box-shadow:none;
+  filter:drop-shadow(0 6px 10px #4940620c)
+}
+.account .toolGroup::before{
+  inset:0;mask-size:124% max(110%,clamp(215px,188%,348px));
+  background:linear-gradient(215deg,#fff,#ffffffb0);
+  box-shadow:var(--rim)
+}
+.largeType .account .toolGroup::before{mask-position:55% top;mask-size:118% max(110%,330px)}
+.largeType .account .toolGroup{padding-top:23px}
+.account .toolGroup h2::before{display:none}
+.account .toolGroup h2{color:#403862}
+.accountBanner{background:#e8e4f6;box-shadow:0 1px 1px #fff}
+.accountBanner small{color:#605a7c}
+.accountBanner strong{background:#54497e;box-shadow:inset 0 1px 1px #ffffff45,0 2px 5px #46396622}
+.metric span,.accountName small{color:#505675}
+.account .toolGroup+.toolGroup .accountTool svg,.account .inbox{
+  background:linear-gradient(134deg,#fffd,#f9fafe60);box-shadow:var(--rim),0 4px 8px -4px #424a8257
+}
+.accountTool .pocket{--blur:3.6px}
+.toolGroup:first-child .toolGrid{margin-top:11px}
+@media(min-width:760px) and (orientation:portrait){
+  .accountTool .pocket{width:min(78%,6.8svh)}
+}
+@media(max-width:355px),(max-height:730px) and (max-width:759px){
+  .accountTool .pocket{width:min(83%,51px)}
+}
+.largeType .project .open>.pocket{width:min(65%,130px);flex-basis:auto}
+.largeType .accountTool .pocket{width:min(80%,70px)}
+
+/* The two formats use the same sleeve and different light through the film. */
+#app.create{
+  background:var(--dust) 50% 0 / 580px,
+    radial-gradient(ellipse 83% 63% at 90% 40%,#8675bc52,transparent 90%),
+    linear-gradient(160deg,#24203f,#483f72 55%,#30294f)
+}
+#app.create .creategrid,#app.create .creategrid :is(.top,.bottom){background:transparent;box-shadow:none;overflow:visible}
+.create .notch::before,.create .notch::after{display:none}
+#app.create .top{--left-glow:#65569635;--right-glow:#8981b629}
+.creategrid .tile,.quick .tile{
+  --mist:#cdc6ef;--fold:16%;--lip:18px;--blur:14px;
+  position:relative;padding:0;background:none;
+  color:var(--ink);box-shadow:0 16px 23px -16px #2a245448;
+}
+.creategrid .tile::before,.quick .tile::before{
+  position:absolute;border-radius:var(--r);inset:var(--fold) 1.6% 2%;display:block;
+  background:linear-gradient(170deg,#ffffff30,#41356533 68%),color-mix(in srgb,var(--mist) 70%,#5f528d);
+}
+.creategrid .createfilm{--fold:15%;--lip:14%;--mist:#cdc6f1;--blur:16px}
+.creategrid .createfilm .fan{top:7%;left:13%;width:76%;height:77%}
+.createfilm .fan .print:first-child{left:2%;top:10%;width:46%;height:94%;transform:rotate(-14deg)}
+.createfilm .fan .print:nth-child(2){width:54%;height:100%;left:24%;transform:rotate(4deg)}
+.createfilm .fan .print:nth-child(3){left:59%;top:24%;width:42%;transform:rotate(13deg)}
+.createfilm .record{top:5%;right:7.5%;width:45%;transform:rotate(15deg)}
+.creategrid .createcard,.quick .pink{--mist:#e4d1eb;--fold:16%}
+.creategrid .createcard{--lip:12%;--blur:13px}
+.creategrid .createcard .print{width:42%;height:83%;right:44%;top:9%}
+.creategrid .createcard .mail{width:31%;right:16%;bottom:28%;transform:rotate(13deg)}
+.creategrid .tile .tileInfo,.quick .tile .tileInfo{
+  height:calc(var(--band) + var(--lip));padding-top:var(--lip);
+  border-radius:calc(var(--r)*.74) calc(var(--r)*.74) 0 0;
+  background:var(--grain),linear-gradient(138deg,#ffffff61,#fff0 40%,#ffffff27 92%),
+    linear-gradient(175deg,#ffffff42,color-mix(in srgb,var(--mist) 62%,white) 78%,#f5f3ffed);
+  color:var(--ink);text-shadow:none;
+  box-shadow:var(--rim),inset 0 5px 13px #ffffff1a;
+  -webkit-backdrop-filter:blur(var(--blur)) saturate(142%);backdrop-filter:blur(var(--blur)) saturate(142%)
+}
+.creategrid .tileInfo .tileAction,.quick .tileInfo .tiny{
+  background:linear-gradient(126deg,#fff,#fffa 89%);box-shadow:var(--rim),var(--paper-edge)
+}
+.quick .tile{--lip:11%;--blur:9px}
+.quick .film .fan{top:7%;left:11%;height:74%;width:77%}
+.quick .film .fan .print:nth-child(2){width:65%;height:92%;top:13%;left:35%}
+.quick .film>.record{top:5%;width:60%;right:6%}
+.quick .film .fan .tiny{top:32%}
+.quick .chatTile{--mist:#cad0ef}
+.quick .chatTile>.yi{height:86%;top:0}
+.quick .pink .mail{top:20%;height:56%}
+.quick .tile:not(.film) .tileInfo{border-radius:12px 12px 0 0}
+.home .bottom{background:linear-gradient(155deg,#edeaf8,var(--paper-lilac))}
+.home .showcase .heroText{background:var(--grain),linear-gradient(140deg,#22193894,#3222406b 70%,#4e416b55)}
+@media(min-width:760px) and (orientation:landscape){
+
+  html:not(.largeType) .creategrid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+  .creategrid :is(.top,.bottom){margin-block:0}
+  html:not(.largeType) .creategrid .mainhead{width:calc(200% + 2.4vw)}
+  .creategrid .createcard,.creategrid .createfilm{--lip:11%;--band:26%;aspect-ratio:1.11}
+  .create .watermark{mask-image:linear-gradient(transparent,#000 22% 60%,transparent)}
+  .creategrid .createcard .print{top:10%;width:49%;height:76%;right:40%}
+  .creategrid .createcard .mail{width:40%;right:13%;bottom:33%}
+}
+@media(min-width:760px) and (orientation:portrait){
+  .creategrid .createfilm .record{width:37%}
+}
+@media(max-width:759px){
+
+  .create .bottom.notch{padding-top:7px}
+  .create .creategrid .createfilm{aspect-ratio:1.18}
+  .creategrid .createfilm .tileInfo{padding-top:8.5cqw}
+  .creategrid .createcard .tileInfo{padding-top:5.7cqw}
+  .quick .tile:not(.film) .tileInfo{padding-top:2.4cqw}
+  .create .creategrid .createcard{aspect-ratio:1.49}
+  .creategrid .createcard .mail{width:34%;bottom:32%}
+  .creategrid .createcard .print{height:78%;width:44%;right:38%}
+}
+@media(max-width:759px) and (max-height:730px){
+  .create .creategrid .createfilm{aspect-ratio:1.27}
+  .create .creategrid .createcard{aspect-ratio:1.62}
+}
+.largeType .creategrid .tile .tileInfo{padding-top:20px}
+.largeType .creategrid .createcard .mail{bottom:54%;width:min(36%,172px)}
+.largeType .creategrid .createfilm .fan{height:58%}
+.largeType .creategrid .createfilm .record{top:3%}
+.largeType .creategrid .tile .print{max-height:72%}
+@supports not ((backdrop-filter:blur(5px)) or (-webkit-backdrop-filter:blur(5px))){
+  .bookCaption,.home .showcase .heroText{background:#272345c9}
+  .pocket .frostLip,.quick .tile .tileInfo,.creategrid .tile .tileInfo{background:linear-gradient(#ffffffd9,var(--mist))}
+}
+@media(prefers-reduced-transparency:reduce),(forced-colors:active){
+  .pocket .frostLip,.quick .tile .tileInfo,.creategrid .tile .tileInfo,.bookHead .tagGlass,
+  .accountCard,.account .toolGroup::before,#app .library .libraryRow,.bookNext,.bookHeart,.works .project.lilac,.works .project.light{
+    background:#fffbff;-webkit-backdrop-filter:none;backdrop-filter:none
+  }
+  .home .showcase .heroText,.bookCaption{background:#282542;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .bookDeck .still::after{backdrop-filter:none}
+}
+@media(forced-colors:active){
+  .bookHead h1::after,.tagGlass,.account .toolGroup::before,.works .sectionTitle::before{display:none}
+  .frostLip,.quick .tileInfo,.creategrid .tileInfo{mask:none}
+  .frostLip::before,.quick .tileInfo::before,.creategrid .tileInfo::before{display:none}
+  .pocket .frostLip,.tileInfo,.toolGroup,.accountCard,.libraryRow,.project{border:1px solid CanvasText}
+}

@@ -1,0 +1,294 @@
+/* The template album shares the home gallery's drag and turn behaviour. */
+#app.templates .library{
+  padding:0 0 20px;max-width:none;overflow-x:clip;
+  --album-width:clamp(320px,100%,520px);--album-ink:#262a4d;
+}
+.bookScene{
+  position:relative;padding-top:max(10px,env(safe-area-inset-top));
+  container-type:inline-size
+}
+.bookScene::before{
+  content:"";position:absolute;inset:0 0 17% 0;
+  background:var(--dust) center 30% / 460px auto,var(--dusk);
+  border-radius:0 0 36px 36px
+}
+.albumInner{
+  width:min(100%,var(--album-width));margin:auto;position:relative;container-type:inline-size
+}
+.library .bookHead{
+  position:relative;height:clamp(100px,30cqw,148px);padding:0 5.5% 0 6.5%;gap:4px;
+  justify-content:space-between;color:white
+}
+/* Both holes and the wire share one axis. Rotate the tag around the punch,
+   keeping the wire precisely half a header high as the album resizes. */
+.albumInner{--eye:clamp(17px,5.15cqw,25px);--wire-width:clamp(26px,8cqw,38px)}
+.bookHead h1{
+  position:relative;z-index:1;color:#282b50;
+  border-radius:60px;background:var(--peach);
+  display:flex;align-items:center;justify-content:center;
+  padding:.22em .78em .22em 1.2em;
+  font-size:clamp(1.66rem,8.35cqw,2.6rem);
+  transform-origin:var(--eye) 50%;transform:translateY(var(--eye)) rotate(-10deg);
+  box-shadow:inset 0 2px 1px #fff9,0 0 0 2px #fff5,3px -5px #bcb8f6a6,6px -10px #a2dff452
+}
+.bookHead h1::before,.bookDeck::before{
+  content:"";position:absolute;left:var(--eye);translate:-50% -50%;pointer-events:none;
+  width:calc(var(--eye)*.8);aspect-ratio:1;border-radius:50%;background:var(--album-ink)
+}
+.bookHead h1::before{top:50%}
+.bookHead .pill{
+  background:#ffffff1c;color:#fff;border:1px solid #ffffff52;backdrop-filter:blur(12px);
+  padding-inline:12px;gap:5px
+}
+.bookHead .titleArt .punch{fill:#d63972;stroke:#d63972}
+.binding{
+  position:absolute;top:calc(50% + var(--eye));left:calc(6.5% + var(--eye) - var(--wire-width)/2);
+  height:50%;width:var(--wire-width);pointer-events:none
+}
+.binding svg{
+  position:absolute;inset:0;overflow:visible;width:100%;height:100%;fill:none;stroke:none
+}
+.ringBack{z-index:0}
+.ringFace{z-index:3}
+.bookDeck{
+  width:72%;margin-left:6.5%;aspect-ratio:1.16;
+  z-index:2;position:relative;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;
+  --info-height:clamp(61px,17cqw,78px)
+}
+.bookDeck::before{z-index:6;top:var(--eye)}
+.bookCover{position:absolute;inset:0;z-index:5;width:100%;background:transparent;cursor:grab;border-radius:24px;touch-action:pan-y pinch-zoom}
+.bookCover:active,.bookDeck.dragging .bookCover{cursor:grabbing;transform:none}
+.bookDeck .still{
+  pointer-events:none;
+  border-radius:24px;overflow:hidden;isolation:isolate;transform-origin:48% 42%;
+  background:var(--navy);box-shadow:0 3px 8px #1111371e,0 18px 28px -14px #1d1e4e70
+}
+.bookDeck .still>.atlas::before{top:45%}
+.bookCaption{
+  position:absolute;inset:auto 0 0;min-height:var(--info-height);opacity:var(--caption,1);
+  display:flex;flex-direction:column;gap:2px;justify-content:center;text-align:left;
+  padding:7px 66px 7px 17px;color:#fff;
+  background:var(--smoked);box-shadow:var(--frost-edge);
+  -webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost)
+}
+.bookCaption b{font:700 1.35rem/1.27 var(--face-title)}
+.bookDeck .still::after{
+  background:linear-gradient(155deg,#dcdaff66,#98c8ed40);opacity:var(--paper,0);
+  border-radius:inherit;box-shadow:inset 0 0 0 1.5px #fff9
+}
+.bookDeck .backing .bookCaption{visibility:hidden}
+.bookCaption small{color:#fff}
+.bookHeart,.bookNext{display:grid;place-items:center;position:absolute;z-index:7;border-radius:50px}
+.bookHeart{
+  width:44px;height:35px;right:13px;bottom:calc(var(--info-height)/2);translate:0 50%;
+  color:var(--ink);background:white
+}
+.bookHeart[aria-pressed=true]{color:var(--berry)}
+.bookHeart[aria-pressed=true] svg{fill:currentColor}
+.bookNext{
+  right:-21%;top:37%;width:35px;height:35px;
+  background:#fff9;backdrop-filter:blur(12px);box-shadow:var(--tint-edge)
+}
+.bookNext svg{stroke-width:3}
+.bookDeck.dragging :is(.bookNext,.bookHeart){visibility:hidden}
+.library.browsing .bookDeck,.library.browsing .binding{display:none}
+.library.browsing .bookScene::before{bottom:0;border-radius:0 0 25px 25px}
+.library.browsing .bookHead h1{transform:none;font-size:var(--page-size);background:none;box-shadow:none;padding:0;color:white}
+.library.browsing .bookHead h1::before{display:none}
+.library.browsing .bookHead{height:78px}
+.shelf{width:min(100%,540px);margin:22px auto 0;padding:0 4.4%}
+.shelfBar{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.shelfBar h2{font-size:1.13rem;letter-spacing:.015em;white-space:nowrap}
+.shelf .search{height:39px;flex:1;max-width:280px;gap:6px;padding:0 1px 0 11px;background:#fff9;border:1px solid #d8d9e9}
+.shelf .search input{min-width:0;padding:0;font-size:.87rem}
+.shelf .search .flat{flex:none;width:36px;height:36px;border-radius:30px}
+.shelf .chips.scroll{margin:8px 0 10px;gap:7px;padding:1px 0}
+#app .shelf .chips.scroll button{min-height:32px;font-size:.88rem;padding-inline:11px}
+.libraryRows{display:grid;gap:8px}
+#app .library .libraryRow{
+  background:#fff;border-radius:17px;box-shadow:0 2px 9px #38387308;
+  display:flex;align-items:center;gap:4px;min-height:70px;height:auto;padding:0 11px 0 0;
+  min-width:0
+}
+.library .rowPreview{
+  flex:1;align-self:stretch;display:flex;align-items:center;text-align:left;gap:11px;
+  padding:9px 0 9px 10px;border-radius:16px
+}
+.rowPreview b{display:block;font-size:var(--section-size);margin-bottom:2px}
+.rowPreview small{font-size:.8rem;color:#5d637c}
+.miniPrint{overflow:hidden;flex:none;display:block;width:49px;height:49px;border-radius:11px}
+#app .library .libraryRow .heart{
+  position:static;width:36px;height:36px;border-radius:50%;box-shadow:none;flex:none;
+  color:#666b8e
+}
+#app .library .libraryRow .heart.liked{color:var(--berry)}
+#app .library .libraryRow .heart svg{width:18px;height:18px}
+.quickUse{width:37px;height:33px;flex:none;display:grid;place-items:center;border-radius:24px;background:var(--navy);color:#ffb4d1}
+.quickUse svg{stroke-width:3}
+.shelf #results>.pill{margin-bottom:11px}
+@media(max-width:355px){
+  .library .bookHead{padding-right:4%;min-height:96px}
+  .bookHead .pill{font-size:.81rem;padding-inline:9px}
+  .bookHead h1{font-size:1.62rem}
+  .library .rowPreview{gap:8px}
+  .miniPrint{width:41px;height:44px}
+  #app .library .libraryRow{gap:1px;padding-right:8px}
+  .rowPreview small{font-size:.75rem}
+}
+@media(min-width:540px) and (max-width:879px){
+  .shelf{padding:0 22px}
+  .bookScene::before{border-radius:0 0 50px 50px}
+}
+@media(min-width:880px){
+  #app.templates .library{max-width:1160px;padding:26px 3.3vw;display:grid;grid-template-columns:1fr 1.06fr;gap:3.5vw;align-items:start}
+  .shelf{margin:0;padding:0;max-width:none}
+  .bookScene{position:sticky;top:20px;border-radius:36px}
+  .bookScene::before{border-radius:36px}
+  .library.browsing .bookScene::before{border-radius:36px}
+  .library.browsing .bookDeck,.library.browsing .binding{display:grid}
+  .library.browsing .bookHead{height:clamp(100px,30cqw,148px)}
+  .library.browsing .bookHead h1{background:var(--peach);color:var(--navy);padding:.22em .78em .22em 1.2em;transform:translateY(var(--eye)) rotate(-10deg);font-size:clamp(1.66rem,8.35cqw,2.6rem)}
+  .library.browsing .bookHead h1::before{display:block}
+  .shelf .search{max-width:65%}
+}
+@media(prefers-reduced-transparency:reduce){.bookCaption{background:var(--navy);backdrop-filter:none}}
+
+/* Account: identity, real counts, last draft and grouped actions. */
+#app.me{
+  background:var(--mica);color:var(--ink);
+  display:flex;flex-direction:column;min-height:100svh;
+  padding-bottom:calc(16px + var(--safe))
+}
+#app.me .account{
+  width:min(100%,550px);min-height:0;padding:0;margin:0 auto 16px;
+  display:flex;flex-direction:column;align-items:stretch;gap:13px;
+  background:none;overflow:visible
+}
+#app.me .account>:is(.top,.bottom){
+  position:relative;width:100%;max-width:none;padding:0 4.3%!important;margin:0;
+  background:none;border-radius:0;box-shadow:none;color:var(--ink)
+}
+#app.me .account .top{padding-top:max(10px,env(safe-area-inset-top))!important}
+#app.me .account .top::before{
+  content:"";position:absolute;inset:0 0 auto;height:240px;
+  background:var(--sky);opacity:.84;mask-image:linear-gradient(black,transparent)
+}
+#app.me .account .mainhead{height:70px;margin:0 3px 37px;--punch:#ed5689}
+.account .inbox{display:grid;place-items:center;width:39px;height:39px;background:#fff9;border-radius:50%;box-shadow:var(--tint-edge)}
+.accountCard,.toolGroup{
+  position:relative;padding:17px;border-radius:24px;background:#fffe;
+  box-shadow:inset 0 0 0 1px #fff9
+}
+.accountYi{position:absolute;bottom:100%;right:13%;width:28%;translate:0 14%;pointer-events:none}
+.accountYi img.yi{position:static;width:100%;height:auto;max-height:104px;object-fit:contain}
+.accountCard{border-radius:29px 29px 23px 23px}
+#app .account .identity{
+  position:relative;z-index:1;display:flex;align-items:start;gap:13px;
+  border-radius:18px;margin-top:-43px;min-height:0;
+  width:100%;height:auto;padding:0;overflow:visible;background:transparent;
+  box-shadow:none;color:var(--ink);text-align:left
+}
+#app .account .identity .avatar{
+  width:76px;height:76px;flex:none;overflow:hidden;border:4px solid white;
+  font-weight:800;font-size:1.6rem;line-height:1.2
+}
+.accountName{display:block;min-width:0;padding-top:42px}
+.accountName b{display:block;font-size:1.32rem;overflow-wrap:anywhere;text-wrap:balance}
+.accountName small{display:flex;align-items:center;gap:2px;margin-top:4px;color:#656985}
+.stats,.toolGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center}
+.stats{margin:18px -8px}
+.metric,.accountTool{display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center;min-height:48px;border-radius:13px}
+.metric b{font-size:1.27rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.metric span,.accountTool span{font-weight:500;font-size:.87rem}
+.metric span{color:#616783}
+.accountBanner{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;text-align:left;border-radius:15px;background:var(--peach)}
+.accountBanner>.pic{flex:none;width:39px;height:39px;border-radius:10px}
+.accountBanner>span:not(.pic){flex:1;min-width:0}
+.accountBanner b{font-size:.94rem;display:block;overflow-wrap:anywhere;line-height:1.35}
+.accountBanner small{color:#70425d;margin-top:2px;font-size:.76rem}
+.accountBanner strong{color:white;background:#923a69;flex:none;border-radius:33px;padding:8px 12px;font-size:.83rem}
+#app.me .account .bottom{display:grid;gap:13px}
+.toolGroup{padding:20px 17px 23px}
+.toolGroup h2{font-size:1.13rem;position:relative;isolation:isolate;display:inline-block}
+.toolGroup h2::before{content:"";position:absolute;inset:auto -2px 0;height:7px;border-radius:9px;background:#fad0e5;z-index:-1}
+.toolGroup+.toolGroup h2::before{background:#d1cdfc}
+.toolGrid{margin:17px -10px 0}
+.accountTool{gap:8px}
+.accountTool svg{
+  width:41px;height:39px;padding:6px;border-radius:14px;
+  color:var(--ink);stroke-width:1.85;background:var(--peach)
+}
+.accountTool:nth-child(1) svg{background:var(--violet)}
+.accountTool:nth-child(3) svg{background:var(--sky)}
+.accountTool:nth-child(4) svg{background:#ffebc9}
+.toolGroup+.toolGroup .accountTool svg{background:#f4f3fb}
+#app.me nav{position:static;transform:none;margin:auto auto 0}
+@media(max-width:355px),(max-height:730px) and (max-width:759px){
+  #app.me .account .mainhead{height:51px;margin-bottom:30px}
+  .accountCard{padding:12px}
+  #app .account .identity{margin-top:-32px}
+  #app .account .identity .avatar{width:68px;height:68px}
+  .accountName b{font-size:1.13rem}
+  .accountName{padding-top:33px}
+  .accountYi{width:25%;right:16%}
+  .accountBanner{gap:6px;padding:8px}
+  .accountBanner strong{padding:8px}
+  .stats{margin:10px 0}
+  #app.me .account,#app.me .account .bottom{gap:9px}
+  .toolGroup{padding:12px}
+  .toolGrid{margin:10px -8px 0}
+  .accountTool{gap:4px}
+  .metric span,.accountTool span{font-size:.8rem}
+}
+@media(min-width:560px){
+  #app.me{padding-top:3vh}
+  #app.me .account .top::before{border-radius:36px 36px 0 0}
+}
+@media(min-width:760px) and (orientation:portrait){
+  #app.me .account{width:min(82vw,720px);margin-block:auto}
+  #app.me .account .mainhead{height:8vh;margin-bottom:5vh}
+  .accountCard,.toolGroup{padding:clamp(20px,2.4vh,38px)}
+  .toolGrid{margin-top:2.8vh}
+  .accountTool{gap:1.3vh}
+  .accountTool svg{width:5.2vh;height:5.2vh;padding:1vh}
+  .metric span,.accountTool span{font-size:1.04rem}
+  .stats{margin-block:3vh}
+  #app.me .account,#app.me .account .bottom{gap:2vh}
+  #app.me nav{margin:0 auto}
+}
+@media(min-width:850px) and (orientation:landscape){
+  #app.me .account{width:min(93%,1080px);display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:auto;align-items:end}
+  #app.me .account>:is(.top,.bottom){padding-inline:0!important}
+  #app.me .account .top{padding-inline:17px!important}
+  .toolGroup{padding:24px}
+  .toolGrid{margin-top:24px}
+  #app.me nav{margin:25px auto 0}
+}
+.largeType #app.me .account .mainhead{height:auto;margin-bottom:45px}
+.largeType :is(.toolGrid,.stats){grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.largeType #app.me .account{display:flex;align-items:stretch}
+.largeType .accountBanner,.largeType .identity{flex-wrap:wrap}
+.largeType .accountBanner>span:not(.pic){flex:1 0 65%}
+.largeType .accountYi{display:none}
+.largeType #app.templates .library{display:block}
+.largeType .bookScene{position:relative;top:0}
+.largeType .shelf{margin-inline:auto}
+.largeType .library.browsing :is(.binding,.bookHead h1::before){display:none}
+.largeType #app .bookHead{height:auto;flex-wrap:wrap;margin-bottom:10px;gap:14px;padding-block:20px}
+.largeType .bookHead h1{padding:0;box-shadow:none;background:none;color:white;transform:none}
+.largeType .bookHead h1::before,.largeType .binding,.largeType .bookDeck::before{display:none}
+.largeType .bookDeck{width:76%;aspect-ratio:auto;height:13rem;--info-height:7rem}
+.largeType .bookCaption{padding:7px 9px 56px}
+.largeType .bookDeck .still>.atlas{height:calc(100% - var(--info-height) + 8px)}
+.largeType .bookHeart{bottom:27px;right:12px}
+.largeType .bookCaption b{font-size:1rem}
+.largeType .shelfBar{flex-wrap:wrap}
+.largeType .shelf .search{min-width:100%;height:58px}
+.largeType .rowPreview{flex-direction:column;align-items:start}
+.largeType .libraryRow{flex-wrap:wrap}
+.largeType .libraryRow .rowPreview{flex-basis:calc(100% - 100px)}
+@media(forced-colors:active){
+  .bookHead h1{transform:none;background:none;box-shadow:none}
+  .binding,.bookDeck::before,.bookHead h1::before,.watermark{display:none}
+  .bookCaption{background:Canvas;color:CanvasText}
+}

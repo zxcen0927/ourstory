@@ -1,0 +1,344 @@
+/* Shared interaction states and legibility. Keep the frosted layers local. */
+:root{
+  --grey:#545979;
+  --smoked:var(--grain),linear-gradient(110deg,#fff1,transparent 26%,#ffffff0b 64%,transparent 76%),linear-gradient(157deg,#232344cc,#1d1b3bbd 66%,#48346ebf);
+  --milky:var(--grain),linear-gradient(111deg,#fffc,#fffd 48%,#eeeefbd9);
+  --berry:#ac295d;
+  --fieldEdge:#83849d;
+  --ring:#6b3d9d
+}
+#typeMeasure{position:absolute;inset:0 auto auto 0;width:1rem;height:0;visibility:hidden;pointer-events:none}
+:where(button,input,textarea,[tabindex]){scroll-margin-block:12px}
+:where(button,[data-act],input[type=range]){min-block-size:24px;min-inline-size:24px}
+input[type=range]{min-width:32px}
+:where(h1,[role=heading],.reply p)[tabindex="-1"]:focus{outline:none}
+#app button:focus-visible,dialog button:focus-visible,.bubbles:focus-visible,dialog input[type=range]:focus-visible{
+  outline:3px solid var(--ring);outline-offset:1px;box-shadow:0 0 0 5px #fff
+}
+#app .chips.scroll button:focus-visible, #app .tpl .tile:focus-visible, #app .deck button:focus-visible{outline-offset:-4px;box-shadow:inset 0 0 0 6px #fff}
+#app nav button:focus-visible{box-shadow:none;outline-offset:-2px}
+.search:focus-within,.field :is(input,textarea):focus-visible,.chat .composer:focus-within{
+  outline:2px solid var(--ring);outline-offset:1px;box-shadow:none
+}
+.search,.field input,.field textarea,.chat .composer{border-color:var(--fieldEdge)}
+.field :is(input,textarea),.search input,.panel.summary,.shot .copy p,.reply p,.mine button{font-size:1.0667rem}
+.field input{padding-inline:10px}
+.field :is(input,textarea)::placeholder,.search input::placeholder,.chat .composer textarea::placeholder{color:#5a6080;opacity:1}
+.field textarea{display:block;padding-bottom:12px}
+.field small{position:static;text-align:right;margin-top:4px}
+.card .field b:has(+textarea){display:none}
+.card .settings .field{display:grid;gap:0}
+.card .settings .field textarea{min-height:7.5rem}
+#warning:empty{display:none}
+#warning{margin:0}
+.field textarea[aria-invalid=true]{border-color:var(--berry)}
+.primary.rose{background:linear-gradient(172deg,#bd326b,#a7255a 86%,#b32a5c)}
+#app .accent,dialog .accent,.shot .copy b,.liked:not(.sub .liked){color:var(--berry)}
+#app .heart.liked svg{fill:currentColor}
+#app nav button:not([aria-current]) span{color:#707690}
+#app nav button:before{box-shadow:none}
+#app .chips button[aria-pressed=true]:before{content:"";display:inline-block;width:8px;height:4px;transform:translateY(-1px) rotate(-45deg);border:solid currentColor;border-width:0 0 2px 2px;flex:none;margin-right:1px}
+.chips.scroll .pill{flex:1 0 auto;padding-inline:12px}
+.chips.scroll{overscroll-behavior-x:contain;scroll-snap-type:x proximity}
+.chips.scroll button{scroll-snap-align:start}
+.chips:not(.scroll) .pill{flex:1 0 auto}
+#app .fitChoice .chips{gap:5px}
+#app .fitChoice .chips .pill{min-height:37px;padding-inline:10px}
+.chips .pill,.recent .pill{height:auto;min-height:34px;line-height:1.4;padding-block:5px}
+#app .mainhead .pill,.top .mainhead .pill{min-height:36px}
+#app .dots button{width:30px;height:38px}
+.reelNav .reelDot{min-width:24px}
+.showcase .reelNav{padding:0 2px;right:7px}
+.showcase .still .heroText{padding-right:137px}
+@media(min-width:1101px){
+  .showcase .still .heroText{padding-right:204px}
+  .showcase .still .heroText b{font-size:clamp(1.333rem,calc((100cqw - 238px)/8),2.4rem)}
+}
+@media(min-width:760px) and (max-width:1100px){
+  .reelNav .reelArrow{display:none}
+  .showcase .still .heroText{padding-right:138px;padding-left:13px}
+}
+@media(max-width:1100px){
+  .showcase .still .heroText b{font-size:clamp(1rem,calc((100cqw - 158px)/7.25),1.6rem)}
+}
+@media(max-width:375px){
+  .showcase .reelNav{right:4px;border:none;padding:0}
+  .showcase .still .heroText{padding-right:124px;padding-left:8px}
+  .showcase .still .heroText b{font-size:clamp(1rem,calc((100cqw - 147px)/7),1.45rem)}
+  .showcase .still .heroText{padding-left:10px;padding-right:129px}
+}
+.quick .film .tileInfo small,.tile .tileInfo small{opacity:1}
+.film .tileInfo small{white-space:nowrap}
+.profile .bio small,.project.lilac small{color:#34385c}
+.profile .bio h2{overflow-wrap:anywhere;white-space:normal}
+.profile .bio{padding-right:39px}
+.profile .bio>div{flex:1;min-width:0;max-width:none}
+.profile:has(.bio h2){height:auto;min-height:162px}
+@media(min-width:760px){.profile:has(.bio h2){min-height:235px}}
+.projectList,.project,.open,.recent,.project .open>span,.projectList>*{min-width:0}
+.project b,.recent b{white-space:normal;overflow-wrap:anywhere;overflow:visible;line-height:1.42}
+.projectList{grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.projectList{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.open>span:not(.pic){padding-right:0}
+.open b{padding-right:31px}
+.open small{font-size:.8667rem;line-height:1.45}
+.open>.pic{flex-shrink:0}
+#app .open>img.pic{object-fit:contain;background:#f5f2fa}
+.project.dark small{color:#fff}
+.summary .list,.board .list{width:100%}
+.panel.summary{min-height:96px;gap:6px;padding:12px 14px}
+.captionChoice{display:flex;align-items:center;flex:1;gap:13px;min-width:0;text-align:left;padding-block:6px;border-radius:14px}
+.captionChoice>span:last-child{flex:1;min-width:0}
+.choiceMark{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid #777a96;flex:none}
+.captionChoice[aria-pressed=true] .choiceMark{border-color:var(--berry);color:white;background:var(--berry)}
+.choiceMark svg{stroke-width:3}
+.captionChoice small{display:inline-block;font-size:.8rem;margin-left:10px;font-weight:600}
+.captionChoice[aria-pressed=true] small{color:var(--berry)}
+.captionChoice .sentence{display:block;margin-top:7px;overflow-wrap:anywhere}
+.captionChoice:not([aria-pressed=true]) .sentence{color:var(--grey)}
+.captionChoice .yi{width:30px}
+.summary .panel:has([aria-pressed=true]){border-color:#d7cede;background:linear-gradient(117deg,#fff,#fff8fc 65%,#f4f2ff)}
+.countInfo{margin-bottom:0}
+.shot .copy{min-width:0}
+.shot .copy p{overflow-wrap:anywhere}
+.shot .thumb{overflow:hidden}
+.pickgrid{margin:14px 0 22px}
+.pickgrid button{position:relative;background:var(--fog)}
+.pickgrid button[aria-pressed=true]{outline:3px solid var(--berry);outline-offset:1px}
+.pickgrid button span{display:grid;place-items:center;position:absolute;right:4px;bottom:4px;width:24px;height:24px;background:var(--berry);border-radius:50%;color:white;border:2px solid white}
+.pickgrid button img{object-fit:contain}
+.tray .line button,.settings .line>button{min-height:34px}
+.tray .line button{padding:5px 11px;border:1px solid #fff9;border-radius:22px}
+.slot,.slot>div button{min-width:0}
+.slot>div button{min-width:24px}
+.tray .slot>div button{min-height:38px}
+.tray .slot .print small{font-size:.8rem}
+.tray .slot .print{padding-bottom:24px}
+.tray .addSlot small{color:white}
+.settings .line,.board .line{flex-wrap:wrap}
+.tray>small{color:white}
+.chat .sceneSteps .now{background:#705294}
+.chat .sceneRow{color:#47456c}
+.chat .storyTile .bubbles.hasPast:focus-within{mask-image:none}
+.storyTile .bubbles{scroll-padding-block:14px}
+.chat .composer .rose{background:linear-gradient(150deg,#c73a71,#a6225d)}
+#app .sub div button{white-space:nowrap}
+#app .wrap>.list{margin-top:19px}
+dialog .transport button{min-height:38px}
+dialog.player .movie{max-width:100%;object-fit:contain}
+dialog .row b{min-width:0;overflow-wrap:anywhere}
+#app .final h2{overflow-wrap:anywhere}
+#app .final .white{box-shadow:none;color:#fff!important;background:transparent!important;outline:1px solid #ffffff87;min-height:43px}
+#app .final .white:focus-visible{outline:3px solid #fff}
+#app .final .chips .pill{min-height:37px}
+#app .final .chips{row-gap:8px}
+#app .final .chips .pill:active{scale:.97}
+#app .final .chips .pill:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(max-width:759px){
+  .templates.withNav,.works.withNav{display:flex;flex-direction:column;height:100dvh;min-height:0;padding-bottom:calc(12px + var(--safe))}
+  .templates .wrap,.works .wrap{margin:0 auto;width:100%;min-height:0;overflow-y:auto;scroll-padding:14px;flex:1;padding-bottom:22px;scrollbar-width:thin}
+  .templates nav,.works nav{position:static;transform:none;margin:10px auto 0;flex:none}
+  html{scroll-padding-bottom:94px}
+}
+@media(max-width:355px){
+  #app .fitChoice .chips .pill{padding-inline:7px}
+  .settings .pair{gap:8px}
+  .settings .pair .field input{font-size:1rem;padding-inline:7px}
+  .tray{padding-inline:12px}
+  .quick .film .tileInfo{padding-inline:9px}
+  .quick .tile .tileInfo small{font-size:.8rem}
+  #app .line>.chips{gap:4px}
+  .panel.summary{padding-inline:10px}
+  .captionChoice{gap:8px}
+  .profile .bio{gap:6px}
+  .profile .chips{width:78%}
+}
+/* Keep six recommendations and the three distinct photo treatments. */
+#app .catalog .tpl .tags{font-variant-numeric:tabular-nums;font-size:.8rem;display:flex;flex-wrap:wrap;gap:0;line-height:1.42}
+#app .catalog .tpl .tags em{display:inline;font-size:inherit;line-height:inherit;font-weight:400}
+#app .catalog .tpl .tags em+em:before{content:"·";margin-inline:4px}
+#app .catalog .tpl:not(.heroTpl) .photoUnit{display:none}
+#app .catalog .tpl:not(.heroTpl):not(.tall) .tags{color:var(--navy);max-width:54%}
+#app .catalog .tpl .heart{height:32px;width:32px}
+#app .catalog .tpl .heart svg{width:18px;height:18px}
+#app .catalog.classics .tpl:nth-child(n+5) .tile{flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:0 12px 8px;gap:3px}
+#app .catalog.classics .tpl:nth-child(n+5) .tile:after{height:54px}
+#app .catalog.classics .tpl:nth-child(n+5) .tile>b{line-height:1.3;font-size:var(--section-size)}
+#app .catalog.classics .tpl:nth-child(n+5) .tile>.tags{max-width:none}
+#app .catalog.classics .tpl:nth-child(n+5){min-height:134px}
+#app .catalog.classics .tpl:nth-child(-n+4):not(.heroTpl){min-height:113px}
+#app .catalog .tpl:not(.heroTpl,.tall) .tile>b{display:block;max-width:52%;line-height:1.3;font-size:var(--section-size)}
+#app .catalog.classics .heroTpl .tags{bottom:9px}
+#app .catalog.classics .heroTpl .tile>b{bottom:30px}
+#app .catalog .tpl:not(.heroTpl,.tall) .heart{top:7px;left:8px}
+#app .catalog .tpl:not(.heroTpl,.tall):not(.classics .tpl) .tile{padding-top:25px}
+#app .catalog .tall .tags{color:#fff}
+:root:not(.largeType) .catalog:not(.classics) .heroTpl .atlas:before{top:calc(50% - 36px)}
+:root:not(.largeType) .catalog.classics .tpl:nth-child(n+5) .atlas:before{top:calc(50% - 21px)}
+:root:not(.largeType) .catalog.classics .tpl:nth-child(6) .atlas:before{top:43%}
+.shot .copy p{text-wrap:pretty}
+.shot .copy p.isBlank{font-weight:500;color:var(--grey);text-wrap:balance}
+.choiceRow[aria-pressed=true]{color:var(--berry)}
+.choiceRow[aria-pressed=true] span{color:inherit}
+.choiceRow[aria-pressed=false] span{visibility:hidden}
+.choiceRow svg{stroke-width:2.5}
+.storyTile .bubbles .reply p:focus-visible{outline:2px solid var(--ring);outline-offset:-2px}
+.storyTile .bubbles .mine button:focus-visible{outline-offset:-3px!important;outline-color:white!important}
+@media(max-width:355px){
+  #app .catalog .tpl:not(.heroTpl,.tall) .tile>b{font-size:1rem}
+  #app .catalog .tpl:not(.heroTpl,.tall) .tags{font-size:.8rem;line-height:1.3;max-width:56%}
+  #app .catalog .tpl .heart{width:29px;height:29px}
+  #app .catalog .tpl:not(.heroTpl,.tall) .print{right:4%;width:38%;height:68%;top:16%}
+  #app .catalog.classics .tpl:nth-child(n+5) .tile .print{inset:0;width:100%;height:100%}
+  #app .catalog.classics{gap:9px}
+  #app .catalog.classics .tpl:nth-child(n+5){min-height:119px}
+  #app .catalog.classics .tpl:nth-child(-n+4):not(.heroTpl){min-height:100px}
+  :root:not(.largeType) #app.templates .mainhead{height:68px}
+  #app.templates .scroll{margin-block:9px}
+  #app.templates .catalog{margin-top:9px}
+}
+@media(forced-colors:active){
+  .choiceMark,.pickgrid [aria-pressed=true],#app nav [aria-current],button[aria-pressed=true]{outline:2px solid Highlight}
+  .choiceMark svg{stroke:ButtonText}
+}
+/* Large default type needs its own flow around fixed-ratio artwork and controls. */
+.largeType .wrap :is(.line,.mainhead),.largeType .top .mainhead,.largeType .brand,.largeType .recent,.largeType .clipTitle{flex-wrap:wrap;height:auto;row-gap:10px;padding-block:13px}
+.largeType #app .sub{display:flex;flex-wrap:wrap;height:auto;gap:10px;padding-block:14px;justify-content:flex-start}
+.largeType #app .sub h1{order:3;width:100%;text-align:left}
+.largeType #app .sub>div{margin-left:auto}
+.largeType #app .sub button{padding-block:4px;white-space:normal}
+.largeType .sub .circle,.largeType .sub .heart{min-width:42px}
+.largeType .brand strong{flex:1 0 calc(100% - 65px);margin:0;white-space:nowrap}
+.largeType .brand{justify-content:flex-end}
+.largeType .brand .logodisk{margin-right:auto}
+.largeType #app :is(.chips .pill,.mainhead .pill,.recent .pill,.clipTitle button,.settings .pill){height:auto;min-height:44px;padding:8px 12px;max-width:100%;white-space:normal}
+.largeType #app .chips.scroll{flex-wrap:wrap;overflow:visible}
+.largeType #app .chips .pill{flex:1 0 auto}
+.largeType .search{height:auto;padding-block:10px;min-height:2.3rem}
+.largeType #app :is(.homegrid,.creategrid,.megrid){align-items:start;max-height:none}
+.largeType #app .showcase{--band:6.5rem}
+.largeType #app .showcase .hero{min-height:12rem}
+.largeType .reelPhotos .still:not(.backing)>:is(img,.pic){height:calc(100% - var(--band) + 12px);object-position:65% 54%}
+.largeType #app .showcase .heroText{padding:8px 10px 38px;justify-content:center}
+.largeType #app .showcase .heroText b{font-size:1.16rem;line-height:1.25;white-space:normal}
+.largeType #app .showcase .heroText small{display:none}
+.largeType #app .showcase .reelNav{bottom:19px;right:12px}
+.largeType #app .showcase .tags{flex-wrap:wrap}
+.largeType .clipFrames{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}
+.largeType #app .quick,.largeType #app .meLinks{aspect-ratio:auto;grid-template-columns:1fr;grid-template-rows:auto;gap:16px}
+.largeType #app .quick .tile,.largeType #app .meLinks .tile{height:9rem;--band:3.5rem;grid-row:auto}
+.largeType #app .quick .film{--band:4.4rem;height:12rem}
+.largeType .quick .film .tileInfo small{white-space:normal}
+.largeType #app .creategrid .tile{aspect-ratio:auto;height:14rem;--band:7.1rem}
+.largeType #app .creategrid .tileInfo{align-items:flex-start;flex-direction:column;justify-content:center;gap:10px}
+.largeType .creategrid .tileInfo .tileAction{height:auto;min-height:44px;padding:4px 12px}
+.largeType #app .meLinks .tileInfo b,.largeType #app .quick .tileInfo b{font-size:1.1rem}
+.largeType .recent>div{flex-basis:calc(100% - 70px)}
+.largeType .recent .pill{margin-inline:auto}
+.largeType .profile .bio{flex-wrap:wrap}
+.largeType .profile .bio>div{flex-basis:100%}
+.largeType .profile .bio small{max-width:none}
+.largeType .profile .chips{width:100%;max-width:none;flex-direction:column;align-items:start}
+.largeType .profile>.yi{width:72px;height:auto;right:5px}
+.largeType .row{flex-wrap:wrap}
+.largeType #app nav{width:min(96%,640px);padding:6px 4px;gap:0}
+.largeType #app nav button{max-width:110px;min-width:0;font-size:.8rem;padding-block:7px}
+.largeType .wrap:has(footer) footer{position:static;transform:none;margin:24px auto 0;width:100%}
+.largeType .primary{height:auto;padding:12px 10px;min-height:54px;white-space:normal}
+.largeType #app .catalog{grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));grid-auto-rows:auto;gap:16px}
+.largeType #app .catalog .tpl{grid-column:auto;grid-row:auto;aspect-ratio:auto;height:auto;min-height:0;margin:0}
+.largeType #app .catalog .tpl .tile{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;height:auto;min-height:10rem;padding:6.5rem 15px 14px;gap:6px;line-height:1.3;position:relative}
+.largeType #app .catalog .tpl .tile:after{display:none}
+.largeType #app .catalog .tpl .tile>b,.largeType #app .catalog .tpl .tile>.tags{position:static;margin:0;max-width:100%;line-height:1.3;display:flex;flex-wrap:wrap}
+.largeType #app .catalog .tpl .tile>b{font-size:1rem}
+.largeType #app .catalog .tpl .tile>.tags{font-size:.8rem}
+.largeType #app .catalog .tpl .tile>.pic,.largeType #app .catalog .tpl .tile .print{position:absolute;inset:0;height:6rem;width:100%;padding:0;transform:none;box-shadow:none;border-radius:0;z-index:-1}
+.largeType #app .catalog.classics .tpl:nth-child(n+5) .tile{background:#fcfbff}
+.largeType #app .catalog .tpl .tile .pic{border-radius:0}
+.largeType #app .catalog .tpl .heart{width:42px;height:42px}
+.largeType #app .deck .print i{font-size:.78rem;line-height:1.12}
+.largeType #app .deck .edition{display:none}
+.largeType #app .deck .print>.pic{aspect-ratio:auto;height:65%}
+.largeType #app .wrap .preview p{margin-inline:4.7cqw;text-wrap:balance}
+.largeType #app .tray .line{padding:0}
+.largeType #app .slots{display:grid;gap:15px;grid-template-columns:repeat(auto-fit,minmax(min(100%,6.5rem),1fr))}
+.largeType #app .slots>*{width:100%;max-width:250px;margin:auto}
+.largeType #app .slots .print{transform:none;padding:6px 6px 1.5rem}
+.largeType #app .slots .addSlot{aspect-ratio:1.5}
+.largeType #app .slots .slot>div button{min-height:44px}
+.largeType .settings .pair,.largeType dialog .pair{grid-template-columns:1fr}
+.largeType .field textarea,.largeType .card .field textarea{min-height:7.5rem}
+.largeType .storyTile .chips{margin-left:0}
+.largeType .sceneRow{flex-wrap:wrap;gap:8px;margin-top:0}
+.largeType .storyTile .bubbles{max-height:none;overflow:visible;mask-image:none}
+.largeType .storyTile .reply p,.largeType .storyTile .mine button{padding:9px;max-width:100%}
+.largeType .storyTile .reply p{min-width:0}
+.largeType .memoryActions{grid-template-columns:1fr}
+.largeType .memoryAction{flex-direction:row;gap:16px}
+.largeType .chattools{position:static;padding-bottom:8px}
+.largeType .chat .composer textarea{max-height:6em;min-height:2.8em}
+.largeType .chat .chattools .line{padding-block:0}
+.largeType .chat .composer{border-radius:18px}
+.largeType .storyTile{margin-top:22px}
+.largeType .shot,.largeType .panel.summary{align-items:start;flex-wrap:wrap}
+.largeType .shot .copy{flex-basis:100%;order:3}
+.largeType .shot>div{display:flex;margin-left:auto}
+.largeType .shot .circle{width:44px;height:44px}
+.largeType .captionChoice{align-items:start}
+.largeType .choiceMark{margin-top:7px}
+.largeType .open{flex-wrap:wrap}
+.largeType .open>span:not(.pic){flex-basis:100%}
+.largeType .open b{padding:0}
+.largeType .open>.pic{max-width:130px}
+.largeType .transport{flex-wrap:wrap}
+.largeType .transport input{flex-basis:100%;order:3}
+.largeType .wrap .split{min-width:0;grid-template-columns:minmax(0,1fr)}
+.largeType .wrap .split>*{min-width:0}
+.largeType .wrap .split .memory{max-width:550px;margin:auto}
+.largeType .wrap .settings{max-width:100%}
+.largeType .progress{width:100%;max-width:480px}
+@media(min-width:760px) and (max-width:1050px){
+ .largeType #app :is(.homegrid,.megrid,.creategrid){grid-template-columns:minmax(0,1fr);max-width:720px}
+ .largeType #app :is(.homegrid,.megrid,.creategrid)>section{width:100%;max-width:none}
+ .largeType .projectList{grid-template-columns:minmax(0,1fr)}
+}
+@media(min-width:1120px){
+ .largeType .wrap .split{grid-template-columns:1fr 1fr}
+ .largeType #app .catalog{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* Keep a portrait tablet's cover near the header and the actions immediately below. */
+@media(min-width:760px) and (min-height:970px) and (max-aspect-ratio:10/11){
+  #app :is(.homegrid,.creategrid,.megrid){
+    grid-template-columns:minmax(0,1fr);
+    gap:24px;padding:22px 0;width:min(88vw,61svh,906px)
+  }
+  #app .homegrid{gap:46px}
+  html:not(.largeType) :is(.homegrid,.megrid,.creategrid) :is(.brand,.mainhead){height:60px;margin-bottom:16px}
+  .homegrid .showcase{--band:clamp(84px,8svh,114px);margin:0 9.5% 0 1%}
+  .homegrid .hero{height:clamp(270px,30svh,485px)}
+  .homegrid .showcase .still .heroText{padding-left:5%}
+  .homegrid .showcase .still .heroText b{font-size:clamp(1.5rem,2.35svh,2.25rem)}
+  .homegrid .quick{aspect-ratio:2.1}
+  .homegrid .quick .tile:not(.film){--band:clamp(38px,4svh,60px)}
+  .homegrid .quick .film{--band:clamp(62px,6.4svh,94px)}
+  .homegrid .quick .film .tileInfo b{font-size:clamp(1.4rem,2svh,1.87rem)}
+  .homegrid .quick .film .tileInfo small{font-size:1rem}
+  .homegrid .quick .tile:not(.film) .tileInfo b{font-size:1.2rem}
+  .homegrid .bottom>.chips{margin:14px 0}
+  .homegrid .chips .pill{font-size:1rem}
+  .creategrid .createfilm{aspect-ratio:1.56}
+  .creategrid .createcard{aspect-ratio:2.06;--band:33%}
+  .creategrid .createcard .print{width:34%;height:80%;top:10%;right:40%}
+  .creategrid .createcard .mail{width:24%;right:22%;bottom:29%}
+  .megrid .profile{height:clamp(216px,21svh,322px)}
+  .megrid .meLinks{aspect-ratio:2.28}
+  :where(html:not(.largeType)) .megrid .profile>.yi{height:85%;width:31%;bottom:6%;object-fit:contain}
+  :where(html:not(.largeType)) .megrid .profile .chips{width:62%}
+  :where(html:not(.largeType)) .megrid .profile .chips .pill{font-size:1rem}
+  .creategrid .tileInfo b{font-size:1.85rem}
+  :is(.creategrid,.megrid) .tile .tileInfo small{font-size:1.05rem}
+  .creategrid .tileInfo .tileAction{font-size:1.05rem;height:44px;padding-inline:18px}
+  .megrid .meLinks .tile{--band:clamp(66px,6svh,90px)}
+  .megrid .meLinks .tileInfo b{font-size:1.32rem}
+}

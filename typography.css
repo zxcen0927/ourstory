@@ -1,0 +1,79 @@
+/* 750 px @2x → 375 CSS px. The app's 1rem is 15px at default text size.
+   Share these families with the video and greeting-card renderer. */
+:root{
+  --face-fallback:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  --face-reading:"OS Numbers","OS Sans",var(--face-fallback);
+  --face-title:"OS Display",var(--face-reading);
+  --face-stamp:Georgia,"Times New Roman",serif;
+  --face-letter:"OS Serif","Songti SC","STSong",var(--face-reading);
+  --page-size:1.8rem;
+  --title-size:1.6rem;
+  --bar-size:1.2rem;
+  --section-size:1.0667rem;
+  --copy-size:.9333rem;
+  --note-size:.8rem;
+  --heading-leading:1.3;
+  --reading-leading:1.5;
+  --paragraph-gap:1.7em;
+  line-break:strict;
+  word-break:normal;
+  letter-spacing:normal
+}
+
+/* Page lettering and fallback text share a scalable em box. */
+.brand strong{
+  font-weight:900;letter-spacing:-.045em;line-height:1.25;
+  font-size:clamp(1.3333rem,6.45cqw,1.8rem)
+}
+.mainhead h1{font:700 var(--page-size)/var(--heading-leading) var(--face-title)}
+.preview h2,.still .heroText b,.tpl .tile>b,.creategrid .tileInfo b{
+  font-family:var(--face-title);font-weight:700;font-synthesis:none;
+  line-height:var(--heading-leading);letter-spacing:.015em;
+  -webkit-text-stroke:.026em
+}
+.preview h2{
+  font-size:var(--page-size);letter-spacing:.025em;-webkit-text-stroke:.032em
+}
+.still .heroText b{padding-left:.03em}
+.preview h2{-webkit-text-stroke:.012em}
+.catalog.classics .heroTpl .tile>b{font-size:clamp(1.2rem,5.35vw,1.6rem)}
+.catalog .tpl .tile>b{-webkit-text-stroke:.014em}
+
+/* Non-display text keeps upright strokes and normal Chinese spacing. */
+h2{font-size:var(--title-size)}
+h3,.field b{font-weight:650}
+h3{font-size:var(--section-size)}
+.sub h1,.chat .sub h1{font-size:var(--bar-size);letter-spacing:normal;font-weight:700}
+.wrap>.line>h2,.wrap>h2,.progress h2{font-size:1.4667rem}
+dialog h2{font-size:var(--bar-size);font-weight:700}
+.tileInfo b{font-weight:760;letter-spacing:normal;line-height:var(--heading-leading)}
+.primary{font-size:var(--section-size);font-weight:650}
+.pill,.memoryAction{font-weight:550}
+.pill.solid,nav button[aria-current]{font-weight:700}
+nav button{font-size:var(--note-size);font-weight:450}
+p,.tip p,.panel.summary{font-size:var(--copy-size);font-weight:400}
+p,.panel.summary,.captionChoice .sentence,.shot .copy p,.bubbles p,.mine button,
+.field textarea,.chat .composer textarea{line-height:var(--reading-leading)}
+p,.panel.summary,.captionChoice .sentence,.shot .copy p,.bubbles p,.mine button{
+  text-wrap:pretty;overflow-wrap:anywhere
+}
+dialog p+p{margin-block-start:var(--paragraph-gap)}
+small,.tile .tileInfo small{font-size:var(--note-size);line-height:var(--reading-leading)}
+.storyTile .bubbles .mine button,.storyTile .reply p,.captionChoice .sentence{font-weight:400}
+.storyTile .reply p b{font-weight:600;line-height:inherit}
+.chat .composer textarea{min-height:1.5em;max-height:4.5em}
+.still .heroText em,.project small,.tags em,.countInfo,.sceneRow,.transport,#percent,[data-count]{
+  font-variant-numeric:tabular-nums
+}
+.deck .print i{
+  font-size:clamp(1.18rem,6.2cqw,1.88rem);
+  line-height:1.3
+}
+@media(max-width:355px){
+  .wrap>.line>h2{font-size:1.2rem}
+  .chat .sub h1{font-size:1.0667rem}
+}
+@media(min-width:760px){
+  :root{--page-size:2.2667rem;--copy-size:1rem;--section-size:1.2rem}
+  .brand strong{font-size:2.0667rem}
+}

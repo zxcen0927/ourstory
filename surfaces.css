@@ -1,0 +1,423 @@
+/* OurStory • UI materials. Sample IDs refer to the tile atlas.
+   The media canvas, input photos and exported gifts are never tinted. */
+:root{
+  --dust:url("assets/starlight.svg");
+  --grain:url("assets/grain.svg");
+  --dusk:linear-gradient(152deg,#272d51 4%,#222746 57%,#353b65);
+  --mica:linear-gradient(133deg,#faf8f7,#f2f1fa 63%,#f6f6fc);
+  --float:0 2px 3px #2c29420c,0 6px 11px -6px #31355a24,0 17px 22px -15px #44447757;
+  --frost:blur(27px) saturate(165%);
+  --frost-edge:inset 0 1px 0 #ffffff9c,inset 0 3px 9px #ffffff1c,inset 0 -1px 1px #f5e5ff50;
+  --smoked:var(--grain),linear-gradient(116deg,#ffffff24,transparent 28%,#ffffff18 61%,transparent 72%),
+    linear-gradient(165deg,#2a254996,#1c1a347a 61%,#836da26b);
+  --milky:var(--grain),linear-gradient(111deg,#fff9,#fffc 47%,#edeeff8a);
+  --hairline:inset 0 0 0 1px #444a8714;
+  --tint-edge:inset 0 0 0 1px #fff9,inset 1px 1.5px 2px #fffffff0,inset -1px -2px 2px #b6c5ff74;
+  --pressed:inset 1px 2px 4px #595b921e,inset -1px -1px 3px #fff;
+  --star-panel:var(--dust) 59% 13%/380px auto,radial-gradient(ellipse at 86% 20%,#8b80ef85,transparent 48%),linear-gradient(140deg,#474f8d,#242c55 74%);
+  --peach:radial-gradient(ellipse at 10% 0%,#ffebdc88,transparent 70%),linear-gradient(132deg,#ffd9dd,#ffb8d7);
+  --sky:radial-gradient(ellipse at 18% 7%,#cdeefe,transparent 71%),linear-gradient(138deg,#c5e2ff,#beb3f1);
+  --violet:radial-gradient(ellipse at 85% 15%,#d3edffa6,transparent 54%),linear-gradient(143deg,#c8c6ff,#a7aae9);
+}
+#app.lightpage:not(.chat){background:var(--mica)}
+#app.night{background:var(--dusk)}
+@media(max-width:759px){
+  #app:is(.home,.me,.create){background:#f5f5fb}
+  :is(.homegrid,.megrid,.creategrid){background-color:#25294e}
+  :is(.home,.me,.create) .top{background:linear-gradient(152deg,#303459,#25294e 70%)}
+  :is(.home,.me,.create) .bottom{background:linear-gradient(175deg,#fcfafd,#f5f5fb 84%)}
+  .notch:before{background:#25294e}
+}
+@media(min-width:760px){
+  #app:is(.home,.me,.create){background:var(--dusk)}
+  :is(.home,.me) .bottom{background:var(--mica);box-shadow:none}
+  .create .bottom{background:none;box-shadow:none}
+}
+/* 013 + 016 + 098. Let the image stay sharp above the title. */
+.brand{gap:7px}
+.brand strong{margin-left:3px}
+.brand .avatar,.brand .dot{margin-left:0}
+.brand .avatar{box-shadow:0 0 0 1.5px #fff8}
+.brand .circle,.night .sub .circle,.night .sub .heart,.top .mainhead .pill.white{
+  background:linear-gradient(140deg,#ffffff45,#e3e8ff16 73%)!important;
+  color:#fff!important;box-shadow:inset 0 1px 1px #fff8,inset 0 0 0 1px #f2f0ff40
+}
+.brand .circle:hover,.night .sub .circle:hover{background-color:#fff2!important}
+.brand .dot:after{background:#ff86b0;box-shadow:0 0 0 1.5px #41436e}
+.logodisk{box-shadow:none}
+.night .sub .heart.liked{color:#ff93b9!important}
+/* The button stays put while the prints travel beyond its rounded corners. */
+#app.home{overflow-x:clip}
+.showcase{--band:clamp(57px,16vw,69px);isolation:isolate;margin:18px 10.4% 6px 0}
+.showcase .hero,.showcase .hero:hover{
+  background:transparent;box-shadow:none;overflow:visible;translate:none;scale:1;filter:none
+}
+/* Extra space either side of the cover lets the lifted corners clear the stack.
+   Fade the exit only in the gutter, before the neighbouring controls. */
+.reelPhotos{
+  position:absolute;inset:-12.5% -16.66667%;pointer-events:none;overflow:hidden;border-radius:inherit;
+  mask-image:linear-gradient(90deg,transparent,#000 9%,#000 96%,transparent)
+}
+.reelPhotos .still{
+  inset:10% 12.5%;overflow:hidden;border-radius:inherit;isolation:isolate;
+  transform-origin:50% 55%;background:var(--navy);
+  box-shadow:0 2px 4px #090b2f30,0 6px 13px #1314314d,0 15px 22px -12px #090b2faf
+}
+/* The rear prints show the cover itself, without a second set of controls. */
+.still.backing :is(.heroText,.play){visibility:hidden}
+.still>.priorCover{position:absolute;inset:0;pointer-events:none}
+.still>.pic{border-radius:0}
+.still:after{
+  content:"";border-radius:inherit;z-index:4;opacity:var(--paper,0);
+  background:linear-gradient(155deg,#fff1,transparent 65%,#1f254322);
+  box-shadow:inset 0 0 0 2.5px #fff8f0
+}
+.still .heroText,.still .play{opacity:var(--caption,1)}
+.still .heroText,.tileInfo{
+  position:absolute;inset:auto 0 0;display:flex;flex-direction:column;justify-content:center;
+  height:var(--band);padding:0 14px;color:#fff;z-index:2;
+  background:var(--smoked);
+  -webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);
+  box-shadow:var(--frost-edge);text-shadow:0 1px 3px #17182f47
+}
+.still .heroText{
+  padding-right:116px;border-radius:0 0 var(--r) var(--r);
+  -webkit-backdrop-filter:blur(32px) saturate(178%);backdrop-filter:blur(32px) saturate(178%)
+}
+.still .heroText b{font-size:clamp(1.1333rem,5.3vw,1.6rem);margin:0 0 4px;text-shadow:inherit}
+.still .heroText .tags,.tpl.heroTpl .tags{gap:0}
+.still .heroText em,.catalog .heroTpl .tags em{padding:0;background:none;color:#fff;font-weight:450;font-size:0.8rem}
+.still .tags em+em:before,.catalog .heroTpl .tags em+em:before{content:"·";margin-inline:6px}
+.still .heroText small{display:none}
+.reelNav{right:9px;bottom:calc(var(--band)/2);translate:0 50%;background:#25254640;border:1px solid #ffffff57;box-shadow:inset 0 1px 2px #fff2;backdrop-filter:none}
+.reelDot[aria-current=true]:before{background:#fff}
+.frameLink{box-shadow:none}
+@media(max-width:759px){
+  .reelNav .reelArrow{display:none}
+  .still .heroText b{font-size:clamp(1.1333rem,min(5.3vw,6.65cqw),1.6rem)}
+}
+@media(max-width:355px){
+  .showcase{margin-top:10px;margin-bottom:2px}
+  .still .heroText{padding:0 103px 0 11px}
+  .reelNav{right:8px;padding:0 4px}
+  .reelNav .reelDot{width:16px}
+  .reelDot[aria-current=true]:before{width:13px}
+}
+@media(min-width:760px){
+  .showcase{--band:88px;margin:12px 10.4% 0 0}
+  .still .heroText{padding:0 155px 0 5%}
+  .still .heroText b{font-size:clamp(1.4rem,min(2.75vw,6.45cqw),2.6667rem)}
+  .reelNav{right:4%}
+}
+@media(min-width:961px){
+  .showcase{--band:clamp(100px,9.3vw,130px)}
+  .still .heroText{padding-right:177px}
+  .still .heroText small{display:block;font-size:0.8rem;color:#f5f4ff;margin:0 0 4px;letter-spacing:.06em}
+  .still .heroText em{font-size:0.9333rem}
+}
+@media(min-width:961px) and (max-width:1100px){
+  .reelNav{right:2%}
+}
+@media(min-width:760px) and (max-width:960px){
+  .still .heroText{padding-right:123px}
+  .reelNav{padding-inline:2px;right:8px}
+  .reelNav .reelDot{width:15px}
+}
+/* Matte photo covers. Only the lower information strip blurs the actual artwork. */
+.quick .tile,.meLinks .tile,.createfilm,.createcard,.profile{
+  --band:clamp(53px,16vw,70px);
+  background:var(--violet);box-shadow:none;color:var(--navy)
+}
+.quick .film,.meLinks .dark{background:linear-gradient(143deg,#a1a8eb,#747ecd)}
+.quick .pink,.meLinks .pink,.createcard{background:var(--peach)}
+.quick .chatTile,.profile{background:var(--sky)}
+.tray,.project.dark{background:var(--star-panel);box-shadow:none;color:white}
+.tray>small{color:#eeeefe}
+.tileInfo{flex-direction:row;align-items:center;text-align:left;justify-content:space-between;gap:4px;z-index:3}
+.tileInfo b{font-size:clamp(1rem,3.9vw,1.3333rem);line-height:1.25;display:block}
+.tileInfo .tiny,.tileInfo .tileAction{display:flex;align-items:center;justify-content:center;
+  width:28px;height:28px;border-radius:50%;background:#fff;color:var(--ink);box-shadow:var(--hairline)}
+.tile .tileInfo small{color:inherit;opacity:.93;font-size:0.8rem;line-height:1.35;margin-top:3px}
+.tileInfo .tiny svg{stroke-width:2.5}
+.film .tileInfo b{font-size:clamp(1.2667rem,5vw,1.8rem)}
+.film .tileInfo .tiny{width:32px;height:32px}
+.film .tileInfo svg{width:19px;height:19px}
+.quick .tile:not(.film){--band:clamp(33px,9vw,44px)}
+.quick .tile:not(.film) .tileInfo,.meLinks .pink .tileInfo,.createcard .tileInfo{
+  background:var(--milky);color:var(--navy);text-shadow:none;
+  box-shadow:var(--frost-edge)
+}
+.quick .tile:not(.film) .tileInfo{padding-inline:12px 9px}
+.quick .tile:not(.film) .tiny{width:23px;height:23px}
+.quick .tile:not(.film) .tiny svg{width:14px;height:14px}
+.quick .film .fan,.meLinks .fan{top:10%;bottom:auto;left:5%;height:77%;width:90%}
+.quick .film .fan .print:first-child,.meLinks .fan .print:first-child{left:6%;top:6%;height:94%;width:60%}
+.quick .film .fan .print:nth-child(2),.meLinks .fan .print:nth-child(2){left:37%;top:3%;height:98%;width:57%}
+.quick .film .fan .tiny{top:41%}
+.quick .pink .mail,.meLinks .mail{
+  width:auto;height:51%;right:auto;left:50%;top:23%;bottom:auto;translate:-50% 0;rotate:0deg;
+  box-shadow:0 2px 3px #9e245422
+}
+.meLinks .mail{height:48%;top:21%}
+.quick .chatTile .miniPaper{width:51%;height:78%;right:22%;bottom:9%;transform:rotate(11deg);box-shadow:var(--hairline)}
+.quick .chatTile>.yi{height:90%;width:76%;right:12%;top:4%;bottom:auto;object-position:center top}
+.quick .chatTile>.yi,.profile>.yi{filter:none}
+.chat .lens,.chat .sub .circle{background:#fff9;box-shadow:var(--hairline)}
+@media(min-width:356px) and (max-width:759px) and (min-height:731px){
+  .home .quick{aspect-ratio:1.43}
+  .home .hero{aspect-ratio:1.58}
+}
+@media(min-width:760px){
+  .quick .tile:not(.film){--band:clamp(34px,3.9vw,52px)}
+  .quick .tile:not(.film) .tileInfo{padding-inline:9% 7%}
+  .quick .tile:not(.film) .tiny{width:clamp(23px,2.3vw,31px);height:clamp(23px,2.3vw,31px)}
+  .quick .film{--band:clamp(59px,6.3vw,88px)}
+  .quick .film .tileInfo{padding-inline:8%}
+  .quick .film .tileInfo b{font-size:clamp(1.3333rem,2vw,1.8667rem)}
+  .quick .film .tileInfo small{font-size:clamp(0.8rem,1.15vw,1.0667rem)}
+}
+@media(max-width:355px),(min-width:760px) and (max-width:960px){
+  .quick .tileInfo,.meLinks .tileInfo{padding-inline:10px}
+  .tileInfo b{font-size:0.9333rem}
+  .quick .film .tileInfo b{font-size:1.2rem}
+  .tileInfo .tiny,.film .tileInfo .tiny{width:24px;height:24px}
+  .meLinks .tile{--band:51px}
+}
+.createfilm{--band:24%;box-shadow:var(--float)}
+.createcard{--band:36%}
+.creategrid .tileInfo{padding-inline:5%}
+.creategrid .tileInfo b{font-size:clamp(1.2rem,5.4vw,1.8667rem)}
+.creategrid .tileInfo .tileAction{display:flex;gap:5px;width:auto;height:34px;padding:0 13px;font-size:0.8667rem;border-radius:26px}
+.createfilm .fan{top:10%;height:77%;width:84%;left:8%}
+.createfilm .fan i{display:none}
+.createcard .print{width:36%;height:79%;right:36%;top:9%;transform:rotate(-8deg)}
+.createcard .mail{width:26%;right:19%;bottom:30%;transform:rotate(12deg)}
+@media(min-width:760px){
+  .createcard{--band:27%}
+  .createcard .print{height:75%;width:47%;top:7%;right:37%}
+  .createcard .mail{width:36%;bottom:27%;right:15%}
+  .creategrid .tileInfo b{font-size:clamp(1.2rem,2vw,1.8667rem)}
+  .creategrid .tileInfo small{font-size:clamp(0.8667rem,1.1vw,1rem)}
+}
+/* 018 + 026. Raised, optically rounded action caps, not punched-out backgrounds. */
+#app .tile .cut{
+  width:40px;height:40px;right:11px;top:11px;outline:0;
+  background:radial-gradient(ellipse 53% 19% at 44% 4%,#fffd,transparent 95%),
+    linear-gradient(150deg,#fffe,#e6e8ffb5 65%,#fffeeef2);
+  box-shadow:var(--tint-edge);
+  backdrop-filter:blur(6px)
+}
+#app .cut:before,#app .cut:after{display:none}
+#app .tile .cut.play,.deck .print>.play,.chat .composer .rose{
+  color:white;
+  background:radial-gradient(ellipse 52% 16% at 44% 7%,#fff9,transparent 98%),
+    linear-gradient(150deg,#ff92bc 5%,#e24b89 53%,#bc3877 87%,#fca4db);
+  box-shadow:inset 0 0 0 1px #ffd7ec9c,inset 1px 2px 3px #fff8,inset -1px -2px 3px #f8bfdc80,
+     0 0 0 3px #f9dbfa30
+}
+#app .classics .tile .cut{width:32px;height:32px}
+.mail{box-shadow:0 2px 3px #66254219}
+.mail i{box-shadow:0 -2px 4px #9b295027}
+.mail b{background:radial-gradient(ellipse 52% 20% at 43% 7%,#fffa,transparent 99%),
+  linear-gradient(150deg,#6972bb,#2c3059 68%,#373f63);box-shadow:inset 0 -2px 3px #efb8ff60,0 2px 4px #66264240}
+/* 037. Reflection follows the physical print, away from both shot captions and playback. */
+:is(.tile,.slots,.progress,.memory,.deck) .print:before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;
+  background:linear-gradient(122deg,#fff2 0%,#ffffff09 22%,#fff3 34%,#fff0 35%,#fff0 75%,#fff1 99%);
+  box-shadow:inset 0 1px 1px #fff9
+}
+.fan .print,.createcard .print,.slot>.print{box-shadow:0 1px 5px #23204930}
+.fan .tiny,.deck .print .tiny,.memory .lens{z-index:2}
+@media(max-width:355px){
+  .brand{gap:5px}
+  #app .tile .cut{width:34px;height:34px;right:9px;top:9px}
+  #app .classics .tile .cut{width:28px;height:28px}
+  .quick .pink .mail{height:47%;top:21%}
+}
+
+/* Keep the hero's top-right corner free for Xiao Yi's flame. */
+#app .showcase .tile .play{top:clamp(13px,3.5vw,23px);left:clamp(14px,4vw,32px);right:auto}
+@media(min-width:960px){#app .showcase .tile .play{width:51px;height:51px;left:6%}}
+/* The navigation bar sits flush with the page, including its selected icon. */
+#app nav{
+  background:var(--grain),linear-gradient(125deg,#ffffffed,#f9f9ffda 61%,#f4f3ffed);
+  backdrop-filter:blur(22px) saturate(137%);
+  box-shadow:none;outline:1px solid #4c528515;outline-offset:-1px;
+  color:#595e80;
+}
+nav button{isolation:isolate;position:relative}
+nav button:not([aria-current]) span{color:#9399b3}
+nav button:before{
+  content:"";position:absolute;inset:0 -2px;border-radius:inherit;opacity:0;pointer-events:none;z-index:-1;
+  background:radial-gradient(ellipse at 75% 92%,#e3d7ff91,transparent 75%),linear-gradient(141deg,#eee4fdbb,#d7edff98)
+}
+nav button[aria-current]:before{opacity:1}
+nav button:active:before{opacity:.85}
+@media(max-width:355px){nav button:before{inset:0}}
+.recent,.rows,.panel,.project.light,.tip{
+  background:linear-gradient(127deg,#fffffffa,#fffafaab 63%,#f7f6ffd9);
+  box-shadow:var(--hairline)
+}
+.recent>.pic,.bio .avatar{box-shadow:0 0 0 2px #fff}
+.recent small,.bio small,.project.lilac small{color:#595f82}
+.row+.row{border-top-color:#d7d7e6}
+.me .bottom h3{font-size:1.1333rem}
+.profile .cut{color:#353757}
+.profile .bio>div{padding-right:6px}
+.profile .bio h2{font-size:clamp(1.1333rem,5.6vw,1.6rem)}
+/* Flat secondary controls. Only the pressed state and focus ring add depth. */
+.chips .pill:not(.solid,.white),.recent .pill,.settings .line>.pill,.wrap>.mainhead .pill{
+  background:#e9e8f6;
+  box-shadow:none
+}
+.chips .pill.solid{
+  background:linear-gradient(135deg,#4f548a,#313861) #383e70!important;
+  box-shadow:none
+}
+.chips .pill:active,.recent .pill:active,.settings .line>.pill:active,.memoryAction:active{
+  box-shadow:var(--pressed);background-color:#e4e3f6
+}
+.search,.field input,.field textarea{
+  background:linear-gradient(160deg,#f8f8fe,#ffffffc4);
+  box-shadow:none;border-color:#d9d9ea
+}
+input::placeholder,textarea::placeholder{color:#666b88}
+.search:focus-within,.field :is(input,textarea):focus-visible{
+  box-shadow:0 0 0 2.5px #9f93e84d,var(--pressed);outline:none;border-color:#9994ce
+}
+.search input:focus-visible{outline:none}
+.tray .addSlot{
+  background:linear-gradient(135deg,#ffffff23,#dce3ff0d);
+  box-shadow:inset 0 2px 8px #19194137,inset 0 -2px 3px #fff2;
+  border-color:#e3ebffab;border-radius:13px
+}
+.tray .addSlot small{color:#f0f1ff}
+.tray .line button{color:#f3f5ff}
+.tray .addSlot:is(:hover,:focus-visible){background-color:#ffffff1f;border-color:white}
+.tip{background:radial-gradient(ellipse at 12% 93%,#dddaff,transparent 63%),linear-gradient(130deg,#fff,#fcebf4)}
+/* 056. Narrow highlights on the accent buttons; large surfaces stay matte. */
+.primary{
+  background:linear-gradient(177deg,#515889,#30365f 85%);
+  box-shadow:inset 0 1px 1px #fff8,inset 0 -2px 3px #18193745
+}
+.primary.rose{
+  background:radial-gradient(ellipse 58% 29% at 26% -12%,#fffc,transparent 98%),
+    linear-gradient(176deg,#e76294 0%,#c33573 82%,#cf5583 100%);
+  box-shadow:inset 0 1px 1px #ffdaefd4,inset 0 -1px 2px #ffafc577
+}
+.primary.muted{background:#e7e6f6;box-shadow:var(--hairline)}
+.primary:disabled{filter:saturate(.5)}
+#app footer{background:transparent;box-shadow:none}
+/* Templates and works reuse the same pair of pastel materials. */
+.tpl .heart{background:#fffffff0;box-shadow:none;backdrop-filter:blur(7px)}
+.project{box-shadow:none}
+.quick .tile,.creategrid .createcard,.catalog .tpl .tile{box-shadow:var(--float)}
+.catalog .tpl .pink{background:var(--peach)}
+.catalog .tpl .lilac,.project.lilac{background:var(--violet)}
+.catalog .heroTpl .tile:after{
+  inset:auto 0 0;height:84px;z-index:-1;
+  background:var(--smoked);
+  box-shadow:var(--frost-edge);
+  -webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost)
+}
+.catalog .heroTpl .tile>b{font-size:clamp(1.3333rem,4vw,1.8rem);bottom:35px}
+.catalog .heroTpl .tags{bottom:12px}
+.catalog.classics .heroTpl .tile:after{height:clamp(59px,16vw,77px)}
+.catalog.classics .heroTpl .tile>b{font-size:clamp(1.1333rem,4.85vw,1.5333rem);bottom:clamp(26px,7.8vw,35px)}
+.catalog.classics .heroTpl .tags{bottom:clamp(8px,2.6vw,13px)}
+.catalog.classics .heroTpl .tags em{font-size:clamp(0.6667rem,2.9vw,0.8667rem)}
+.catalog.classics .tpl:nth-child(n+5) .tile{background:#fffe;padding-bottom:0}
+.catalog.classics .tpl:nth-child(n+5) .print{height:100%;z-index:-2}
+.catalog.classics .tpl:nth-child(n+5) .tile:after{
+  content:"";position:absolute;inset:auto 0 0;z-index:-1;
+  height:clamp(36px,10vw,49px);
+  background:var(--milky);-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);
+  box-shadow:inset 0 1px 0 #ffffff45
+}
+.catalog.classics .tpl:nth-child(n+5) .tile>:is(b,.tags){line-height:clamp(36px,10vw,49px);color:#202742}
+.catalog.classics .tpl:nth-child(n+5) .tile .print:before{opacity:.28}
+.empty>.yi{filter:drop-shadow(0 12px 12px #3637772a)}
+/* Template preview. Keep the record as a playback detail, below the photo. */
+#app.preview{
+  background:var(--dust) 56% 0/610px auto,
+    radial-gradient(ellipse 85% 62% at 50% 48%,#8171b8 0%,#514881 42%,transparent 78%),
+    linear-gradient(155deg,#292348,#201c3b 75%)
+}
+.wrap .preview{background:none;overflow-clip-margin:0}
+#app.preview .wrap .preview p{color:#e8e8fa}
+.deck .print::before{
+  background:linear-gradient(126deg,#ffffff12,transparent 38% 68%,#ffffff0a);
+  box-shadow:inset 0 1px 1px #ffffff47,inset 0 0 0 1px #ffffff26
+}
+.deck .vinyl{
+  position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:50%;
+  background:radial-gradient(circle,#b93173 0 32%,#ef93bc 33% 35%,transparent 36%),
+    repeating-radial-gradient(circle closest-side,transparent 0 1px,#c1c6f31a 1.1px 1.5px,transparent 1.8px 2.4px),
+    conic-gradient(from -32deg,#14122b,#8681a4 45deg,#2b2544 69deg,#19152f 96deg,#231d3a 171deg,#696383 224deg,#181631 265deg,#14122b);
+  border:1px solid #dce2ff69;
+  box-shadow:inset 0 0 0 1px #191943bd,0 2px 4px #160c3750
+}
+.wrap .preview .deck{margin-block:clamp(20px,3.6svh,46px) clamp(16px,3svh,34px)}
+@media(max-height:720px){
+  .wrap .preview .deck{margin-block:12px}
+}
+@media(min-height:720px) and (max-width:759px){
+  .wrap:has(footer)>.preview{margin-block:auto}
+  .preview + footer{margin-top:0}
+}
+.preview .dots .current:before{background:#fc87b2;box-shadow:0 0 12px #ff67b889}
+.night :is(.cardResult,video),.movie{box-shadow:0 2px 2px #11133355,0 18px 42px -10px #0e12358a}
+/* The conversation stays quiet; the three reply shortcuts use the lighter clay. */
+.chat .storyTile{
+  background:linear-gradient(var(--rim),#e2dfff 48px,#f9f9ffde 148px,#f2f2ffea);
+  box-shadow:none
+}
+.chat .storyTile .reply p{background:linear-gradient(135deg,white,#fffefeef);box-shadow:none}
+.storyTile .bubbles .mine button{
+  display:inline-flex;gap:6px;align-items:center;vertical-align:top;
+  box-shadow:none
+}
+.sceneSteps i{box-shadow:var(--pressed)}
+.sceneSteps .now{box-shadow:0 1px 4px #7a54b437,inset 0 1px 1px #ffffff6e}
+.memoryAction{
+  --hue:#ffdfeb;
+  background:radial-gradient(ellipse at 50% -15%,var(--hue),transparent 78%),linear-gradient(139deg,#fff,#fcfaff);
+  box-shadow:var(--hairline)
+}
+.memoryAction.thought{--hue:#e2d9ff}
+.memoryAction.nextScene{--hue:#ccecff}
+.chat .composer{background:#ffffffd9;box-shadow:none;border-color:#d9d9e9;backdrop-filter:blur(12px)}
+.chat .composer:focus-within{box-shadow:0 0 0 3px #a59eff5c}
+/* 097. The scrim belongs to actual dialogs, never to inactive navigation. */
+dialog::backdrop{background:radial-gradient(ellipse at 50% 36%,#14142f59,#0e122ed4);backdrop-filter:blur(9px) saturate(.72)}
+dialog{background:var(--grain),linear-gradient(143deg,#fffffffa,#f2f0fff5 63%,#f8f2f8ef);
+  box-shadow:var(--tint-edge),0 32px 64px -22px #0d103b8c}
+dialog.player{
+  background:linear-gradient(139deg,#363c63f7,#161938ee 88%);
+  box-shadow:var(--tint-edge),inset 0 0 26px #b8b5ff1f,0 10px 48px #1015338c
+}
+dialog .circle:not(.rose),.lightpage .sub>.circle{box-shadow:var(--hairline)}
+@media (prefers-reduced-motion:no-preference){
+  nav button:before{transition:opacity .25s,transform .25s;transform:scale(.9)}
+  nav [aria-current]:before{transform:scale(1)}
+  .tileInfo :is(.tiny,.tileAction){transition:transform .2s}
+  .tile:is(.pressed,:active) .tileInfo :is(.tiny,.tileAction){transform:scale(.92)}
+  .quick .tile:is(.pressed,:active),.memoryAction:active{filter:brightness(.96)}
+  .chips .pill,.recent .pill{transition:box-shadow .2s,scale .18s}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .tile:hover .tileInfo :is(.tiny,.tileAction){transform:translate(1px,-1px)}
+  .createfilm:hover{box-shadow:var(--float)}
+  .memoryAction:hover{translate:0 -2px}
+}
+@media (prefers-reduced-transparency:reduce){
+  #app nav,dialog:not(.player),.chat .composer{background:#fcfbff;backdrop-filter:none}
+  .reelNav,.still .heroText,.catalog .heroTpl .tile:after,dialog.player,.tileInfo{background:#25294e;backdrop-filter:none}
+  .quick .tile:not(.film) .tileInfo,.meLinks .pink .tileInfo,.createcard .tileInfo,.catalog.classics .tpl:nth-child(n+5) .tile:after{background:#fcfbff;backdrop-filter:none}
+  dialog::backdrop{backdrop-filter:none;background:#12142dc7}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .still .heroText,.catalog .heroTpl .tile:after,.tileInfo{background:#252949ee}
+  .quick .tile:not(.film) .tileInfo,.meLinks .pink .tileInfo,.createcard .tileInfo,.catalog.classics .tpl:nth-child(n+5) .tile:after{background:#fcfbfff2}
+}
+

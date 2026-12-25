@@ -1,0 +1,48 @@
+.tapRing,.glide,.spark{position:fixed;pointer-events:none;z-index:15;display:block}
+.tapRing{margin:-18px 0 0 -18px;width:36px;height:36px;border-radius:100%;border:1.5px solid #fff9;background:#fff3}
+dialog .tapRing{position:absolute}
+.tapRing.pinkRing{border-color:#e66d96ab;background:#dc548820}
+.glide{border-radius:99px;mix-blend-mode:multiply}
+.spark{margin:-5px;width:10px;height:10px;background:currentColor;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+@media(prefers-reduced-motion:no-preference){
+  button{transition:scale .17s,transform .18s,translate .2s,background-color .2s,box-shadow .2s}
+  button.pressed,button:active{scale:.96}
+  .tile.pressed{scale:.974}
+  .cut,.fan .print,.tile .mail,.mail i,.tile .yi,.pill svg,.primary svg,nav svg,.tpl>.tile>.print,.deck .print{transition:translate .32s cubic-bezier(.19,1.25,.32,1),scale .32s,rotate .34s,box-shadow .29s,filter .26s}
+  .tile.pressed .fan .print:first-child{translate:-6% -4%;rotate:-7deg}
+  .tile.pressed .fan .print:nth-child(2){translate:0 -6%;rotate:4deg}
+  .tile.pressed .fan .print:nth-child(3){translate:6% -4%;rotate:7deg}
+  .tile.pressed .mail i{translate:0 -26%}
+  .tile.pressed .yi{translate:0 -8%;rotate:-8deg}
+  .progress>.yi{animation:floatYi 1.8s infinite ease-in-out;transform-origin:50% 90%}
+  dialog[open]::backdrop{animation:veilIn .2s ease-out}
+  .row:active{background:#e4e2f1}
+  .dots .current:before{animation:growDot .3s ease}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .tile:hover{translate:0 -3px;box-shadow:0 10px 18px -9px #30245255}
+  .tile:hover .cut{scale:1.035}
+  .tile:hover .cut svg{translate:1px -1px}
+  .hero:hover .play,.heroTpl .tile:hover .play{scale:1.075}
+  .tile:hover .fan .print:first-child{translate:-4% -4%;rotate:-5deg}
+  .tile:hover .fan .print:nth-child(2){translate:0 -6%;rotate:-3deg}
+  .tile:hover .fan .print:nth-child(3){translate:4% -4%;rotate:5deg}
+  .tile:hover .mail{translate:0 -5%;rotate:7deg}
+  .tile:hover .mail i{translate:0 -20%}
+  .tile:hover .yi{rotate:-6deg;translate:0 -5%}
+  .tpl>.tile:hover>.print{rotate:-5deg;translate:0 -4%}
+  .deck .listen{transition:scale .2s ease-out}
+  .deck .front:hover .listen{scale:1.06}
+  .primary:hover{translate:0 -2px;box-shadow:0 8px 16px -8px #22234e80}
+  .primary:hover svg{translate:0 2px}
+  nav button:hover svg{translate:0 -2px}
+  nav [data-act="go:create"]:hover svg{rotate:-7deg}
+}
+@keyframes veilIn{from{opacity:0}to{opacity:1}}
+@keyframes growDot{from{width:6px}to{width:20px}}
+@keyframes floatYi{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  button:active{scale:1;filter:brightness(.93)}
+  .tile:hover,.project:hover{translate:none}
+}
