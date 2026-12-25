@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 92" fill="none">
+  <defs>
+    <linearGradient id="fade" x1="0" x2="1" y2="0">
+      <stop stop-color="#fff" stop-opacity="0"/><stop offset=".22" stop-color="#fff"/>
+      <stop offset=".69" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="edge"><path fill="url(#fade)" d="M103 0H346V92H103Z"/></mask>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#91b6ff"/><stop offset="1" stop-color="#ac8cef"/>
+    </linearGradient>
+    <linearGradient id="pink" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffc3bc"/><stop offset="1" stop-color="#f690c6"/>
+    </linearGradient>
+    <rect id="tile" width="47" height="40" rx="10" stroke="#fff" stroke-width="1.6"/>
+  </defs>
+  <g mask="url(#edge)">
+    <g transform="rotate(-13 209 44)">
+      <use href="#tile" x="99" y="4" fill="#aebeff" fill-opacity=".4"/>
+      <use href="#tile" x="152" y="4" fill="url(#blue)"/>
+      <path d="M166 17Q166 15 168 15H183Q185 15 185 17V20H181V19H178V30H181V33H170V30H173V19H170V20H166Z" fill="white"/>
+      <use href="#tile" x="205" y="4" fill="#bdc8ff" fill-opacity=".64"/>
+      <g fill="white"><circle cx="236" cy="17" r="3"/><path d="m214 33 10-13 7 9 4-5 7 9Z"/></g>
+      <use href="#tile" x="258" y="4" fill="url(#pink)" fill-opacity=".6"/>
+      <use href="#tile" x="125" y="50" fill="#b1a6f3" fill-opacity=".36"/>
+      <use href="#tile" x="178" y="50" fill="url(#pink)"/>
+      <path d="M201 80C199 78 190 73 190 66Q191 57 201 63Q211 57 212 66C212 73 204 78 201 80Z" fill="white"/>
+      <use href="#tile" x="231" y="50" fill="url(#blue)" fill-opacity=".74"/>
+      <path d="M248 63Q248 60 251 61L263 68Q266 70 263 72L251 79Q248 80 248 77Z" fill="white"/>
+      <use href="#tile" x="284" y="50" fill="#b1a6f3" fill-opacity=".55"/>
+    </g>
+  </g>
+</svg>
