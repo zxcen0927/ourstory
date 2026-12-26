@@ -19,12 +19,18 @@ function show(state,message=''){
 // Keep the original downloaded image available for saving even if the
 // sender goes offline while the recipient is reading the card.
 async function loadImage(src){
-  const response=await fetch(src)
-  if(!response.ok)throw new Error(response.status===404?'expired':'unavailable')
-  const img=new Image()
-  img.src=URL.createObjectURL(await response.blob())
-  await img.decode()
-  return img.src
+  let url=src
+  if(!src.startsWith('blob:')){
+    const response=await fetch(src)
+    if(!response.ok)throw new Error(response.status===404?'expired':'unavailable')
+    url=URL.createObjectURL(await response.blob())
+  }
+  return new Promise((resolve,reject)=>{
+    const img=new Image()
+    img.onload=()=>resolve(url)
+    img.onerror=()=>reject(Error('image'))
+    img.src=url
+  })
 }
 
 async function receive(){
@@ -35,7 +41,7 @@ async function receive(){
   if(!enclosed&&base.endsWith('/gift.html')){
     const {readLetter}=await import('./post-cloud.js')
     cloud=await readLetter(location.hash)
-    get('save').download='OurStory-贺卡.jpg'
+    get('save').download='OurStory-贺卡.'+(cloud.format||'jpg')
   }
   const [card,envelope]=await Promise.all([
     loadImage(cloud?.card || enclosed?.dataset.card || base+'/card.png'),
@@ -65,12 +71,23 @@ async function receive(){
 }
 
 get('retry').onclick=()=>location.reload()
+if(!enclosed&&location.pathname.endsWith('/gift.html')){
+  window.addEventListener('hashchange',()=>location.reload())
+}
 receive().catch(error=>{
   if(error.message==='invalid'){
     heading.textContent='收信链接不完整'
     return show('error','请复制完整链接，包括 # 后的内容，再用浏览器打开。')
   }
   const expired=error.message==='expired'
+  if(error.message==='crypto'){
+    heading.textContent='当前浏览器无法解密'
+    return show('error','请复制完整链接，在手机自带浏览器中打开。')
+  }
+  if(error.message==='layout'){
+    heading.textContent='当前设备无法完整排版'
+    return show('error','请重试，或请寄件人直接发送贺卡原图。')
+  }
   heading.textContent=expired?'贺卡链接已失效':'暂时无法打开贺卡'
   show('error',expired?'请联系寄件人重新分享。':enclosed?'请确认文件完整，或请寄件人再发一次。':'请检查网络连接，稍后再试。')
 })

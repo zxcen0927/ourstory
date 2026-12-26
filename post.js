@@ -375,7 +375,7 @@ export async function postAction(a,n,p,api){
     case 'postFile':
       try{await downloadLetter(p)}catch{notify('动态信件下载失败，请先保存贺卡图')}
       return
-    case 'postRemote':case 'postRemoteCopy':case 'postRemoteShare':case 'postManage':
+    case 'postRemote':case 'postRemoteCopy':case 'postRemoteShare':case 'postManage':case 'postDirect':
       return remoteAction(a,p,api)
     case 'postLink':{
       if(pages)return

@@ -306,7 +306,12 @@ export function paintFrame(ctx,frame,frames,p,images){
   ctx.clip(path)
   ctx.transform(transform.a,transform.b,transform.c,transform.d,transform.e,transform.f)
   const mono=bw?'grayscale(1) contrast(1.08)':'none'
-  if(tile.source){
+  if(tile.print){
+    // The direct QR holds the visible, already positioned pixels of each frame.
+    const {bitmap,cols,cell}=tile.print
+    const n=frames.indexOf(frame)
+    ctx.drawImage(bitmap,n%cols*cell,Math.floor(n/cols)*cell,cell,cell,-w/2,-h/2,w,h)
+  }else if(tile.source){
     const k=Math.max(w/iw,h/ih)
     ctx.filter=mono
     ctx.drawImage(im,ox,oy,iw,ih,-iw*k/2,-ih*k/2,iw*k,ih*k)

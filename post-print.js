@@ -1,5 +1,4 @@
 import {paintFrame,photoLayout} from './post-frames.js'
-import {loadImage} from './media.js'
 import {preparePostFonts,postFonts} from './post-fonts.js'
 
 export const occasions=[
@@ -107,6 +106,15 @@ export function today(){
 export const paperURL=i=>'assets/post-face-'+i+'.png'
 export const envURL=i=>'assets/post-env-'+i+'.png'
 let atlas
+// Also used by the stand-alone recipient page, without opening the editor database.
+export function loadImage(src){
+  return new Promise((resolve,reject)=>{
+    const image=new Image()
+    image.onload=()=>resolve(image)
+    image.onerror=()=>reject(Error('image'))
+    image.src=src
+  })
+}
 export async function proofAssets(i,photos=[]){
   const [paper,images]=await Promise.all([loadImage(paperURL(i)), !limitFor(i)?[]:photos.length ?
     Promise.all(photos.map(loadImage)) :

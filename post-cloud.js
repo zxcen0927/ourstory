@@ -14,7 +14,7 @@ const keyPattern=/^[a-zA-Z0-9_-]{43}$/
 // credential are separate and never sent together.
 async function relayRequest(path,body){
   const ctrl=new AbortController()
-  const timer=setTimeout(()=>ctrl.abort(),25000)
+  const timer=setTimeout(()=>ctrl.abort(),30000)
   try{
     const response=await fetch(relay+path,{
       method:body===undefined?'GET':'POST',body,credentials:'omit',
@@ -22,15 +22,23 @@ async function relayRequest(path,body){
     })
     if(response.status===404||response.status===410)throw Error('expired')
     if(response.status===429)throw Error('full')
-    if(!response.ok||Number(response.headers.get('content-length'))>950000)throw Error('unavailable')
+    if(!response.ok)throw Error('http-'+response.status)
+    if(Number(response.headers.get('content-length'))>950000)throw Error('response')
     return await response.text()
+  }catch(e){
+    if(ctrl.signal.aborted)throw Error('timeout')
+    if(e instanceof TypeError)throw Error(navigator.onLine===false?'offline':'network')
+    throw e
   }finally{clearTimeout(timer)}
 }
 
 export async function sendLetter(p){
   const {content,key}=await packLetter(p)
-  const {id,secret,expiresAt}=JSON.parse(await relayRequest('',content))
-  if(!letterPattern.test(id)||!gistPattern.test(secret)||expiresAt!==Number(id.slice(0,13)))throw Error('unavailable')
+  const text=await relayRequest('',content)
+  let result
+  try{result=JSON.parse(text)}catch{throw Error('response')}
+  const {id,secret,expiresAt}=result||{}
+  if(!letterPattern.test(id)||!gistPattern.test(secret)||expiresAt!==Number(id.slice(0,13)))throw Error('response')
   return {id,secret,expiresAt,key}
 }
 
@@ -53,31 +61,74 @@ function encode(bytes){
 }
 const decode=str=>Uint8Array.from(atob(str.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
 
+const bytesOf=blob=>typeof blob.arrayBuffer==='function'?blob.arrayBuffer():new Promise((resolve,reject)=>{
+  const reader=new FileReader()
+  reader.onload=()=>resolve(reader.result)
+  reader.onerror=()=>reject(reader.error)
+  reader.readAsArrayBuffer(blob)
+})
+
+export async function finishedImage(output){
+  const url=URL.createObjectURL(output)
+  try{
+    return await new Promise((resolve,reject)=>{
+      const image=new Image()
+      image.onload=()=>resolve(image)
+      image.onerror=()=>reject(Error('image'))
+      image.src=url
+    })
+  }finally{URL.revokeObjectURL(url)}
+}
+
+async function jpegBytes(canvas,quality){
+  if(canvas.toBlob){
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality)).catch(()=>null)
+    if(blob?.type==='image/jpeg'&&blob.size)return new Uint8Array(await bytesOf(blob))
+  }
+  const data=canvas.toDataURL('image/jpeg',quality)
+  if(!data.startsWith('data:image/jpeg;base64,'))throw Error('image')
+  return decode(data.split(',')[1])
+}
+
 export async function packLetter(p){
-  if(!crypto.subtle||!Number.isInteger(p.envelope)||p.envelope<0||p.envelope>15)throw Error('请在支持加密的浏览器里打开。')
-  const img=new Image(),url=URL.createObjectURL(p.output)
-  img.src=url
+  if(!globalThis.crypto?.subtle)throw Error('crypto')
+  if(!Number.isInteger(p.envelope)||p.envelope<0||p.envelope>15)throw Error('image')
   const c=document.createElement('canvas')
   c.width=960;c.height=1200
-  try{
-    await img.decode()
-    c.getContext('2d').drawImage(img,0,0,960,1200)
-  }finally{URL.revokeObjectURL(url)}
   let jpeg
-  for(const q of [.94,.86,.76,.64]){
-    jpeg=await new Promise(resolve=>c.toBlob(resolve,'image/jpeg',q))
-    if(jpeg?.type==='image/jpeg'&&jpeg.size<=690000)break
-  }
-  if(jpeg?.type!=='image/jpeg'||jpeg.size>690000)throw Error('图片太大，请直接发送动态信件文件。')
-  const plain=new Uint8Array(jpeg.size+1)
+  try{
+    const img=await finishedImage(p.output)
+    c.getContext('2d').drawImage(img,0,0,960,1200)
+    for(const q of [.90,.80,.68,.55]){
+      jpeg=await jpegBytes(c,q)
+      if(jpeg.length<=420000)break
+    }
+  }catch{throw Error('image')}
+  finally{c.width=c.height=1}
+  if(!jpeg?.length||jpeg.length>690000)throw Error('image')
+  const plain=new Uint8Array(jpeg.length+1)
   plain[0]=p.envelope
-  plain.set(new Uint8Array(await jpeg.arrayBuffer()),1)
-  const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt'])
-  const iv=crypto.getRandomValues(new Uint8Array(12))
-  const encrypted=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain))
-  const payload=new Uint8Array(iv.length+encrypted.length)
-  payload.set(iv);payload.set(encrypted,iv.length)
-  return {content:prefix+encode(payload),key:encode(new Uint8Array(await crypto.subtle.exportKey('raw',key)))}
+  plain.set(jpeg,1)
+  const {content,key}=await sealBytes(plain)
+  return {content:prefix+content,key}
+}
+
+export async function sealBytes(plain){
+  try{
+    const raw=crypto.getRandomValues(new Uint8Array(32))
+    const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt'])
+    const iv=crypto.getRandomValues(new Uint8Array(12))
+    const encrypted=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain))
+    const payload=new Uint8Array(iv.length+encrypted.length)
+    payload.set(iv);payload.set(encrypted,iv.length)
+    return {content:encode(payload),key:encode(raw)}
+  }catch{throw Error('crypto')}
+}
+
+export async function openBytes(content,raw){
+  const data=decode(content)
+  const key=await crypto.subtle.importKey('raw',decode(raw),'AES-GCM',false,['decrypt'])
+  return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12)},key,data.subarray(12)))
 }
 
 // Legacy links only. Neither the complete link nor the key is part
@@ -110,15 +161,15 @@ export async function fetchLetter(id,owner=''){
 
 export async function readLetter(hash){
   if(hash==='#demo')return {card:'./assets/letter-demo.jpg',envelope:'./assets/post-env-12.png'}
+  if(!globalThis.crypto?.subtle)throw Error('crypto')
+  if(hash.startsWith('#d1.'))return (await import('./post-direct.js')).readDirect(hash)
   const current=hash.match(/^#(v2)\.(\d{13}-[a-f0-9]{32})\.([A-Za-z0-9_-]{43})$/)
   const match=current||hash.match(/^#(?:([a-zA-Z0-9-]{1,39})\.)?([0-9a-f]{32})\.([A-Za-z0-9_-]{43})$/)
   if(!match)throw Error('invalid')
   const content=current?await relayRequest('/'+match[2]):await fetchLetter(match[2],match[1])
   if(!content.startsWith(prefix)||content.length>950000)throw Error('unavailable')
   try{
-    const data=decode(content.slice(prefix.length))
-    const key=await crypto.subtle.importKey('raw',decode(match[3]),'AES-GCM',false,['decrypt'])
-    const plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12)},key,data.subarray(12)))
+    const plain=await openBytes(content.slice(prefix.length),match[3])
     if(plain[0]>15||plain[1]!==255||plain[2]!==216||plain[3]!==255)throw Error()
     return {
       card:URL.createObjectURL(new Blob([plain.subarray(1)],{type:'image/jpeg'})),

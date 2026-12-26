@@ -144,6 +144,14 @@
 .post-link{display:flex;margin-top:12px;gap:6px;background:#f3eff9;border-radius:12px;padding:0 11px}
 .post-link input{flex:1;min-width:0;height:44px;font-size:.8rem;color:#655679}
 .post-link button{flex:none}
+dialog.sheet.direct{padding:17px;width:min(94%,406px);background:#fff;border-radius:24px}
+.sheet.direct .dismiss{position:relative;color:var(--text);background:#f3eff9}
+.sheet.direct .dismiss:before{display:none}
+.sheet.direct h2{padding-left:6px;color:var(--text);font-size:1.12rem;transform:none}
+.sheet.direct .direct-qr{display:block;width:100%;max-width:49svh;margin:5px auto;image-rendering:pixelated;-webkit-touch-callout:default;user-select:auto}
+.sheet.direct p,.sheet.share .direct-note{font-size:.85rem;line-height:1.6;margin:6px auto 10px;color:#655679}
+.sheet.direct strong{color:#8f2451}
+.sheet.share .pair button[data-act="postFile"],.sheet.share .pair button[data-act^="share:"]{font-size:.85rem;margin:0;padding:6px;line-height:1.4}
 .post-exports{display:flex;gap:9px;margin-top:14px}
 .post-exports button{flex:1;justify-content:center;border-radius:14px;background:#ece6f4;min-height:46px}
 .post-offline{text-align:center;margin:12px 3px 6px;font-size:.78rem}

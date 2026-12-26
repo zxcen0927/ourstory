@@ -41,7 +41,7 @@ export function sheetMarkup(title,html,kind,illustration){
   const close=ib('close','X','关闭','circle dismiss',18)
   const heading=`<h2 id="dialog-title">${esc(title)}</h2>`
   if(kind==='player')return `<div class="line">${heading}${close}</div>${html}`
-  if(kind==='viewer'||kind==='postArrange')return `<div class="line">${heading}${close}</div>${html}`
+  if(kind==='viewer'||kind==='postArrange'||kind==='direct')return `<div class="line">${heading}${close}</div>${html}`
   const visual=illustration||art[kind]||''
   const picture=visual?`<div class="sheetScene" aria-hidden="true">${orbit}${twinkle}${visual}</div>`:''
   const special=kind==='recipient'||kind==='lines'
