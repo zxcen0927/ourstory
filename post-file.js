@@ -28,6 +28,7 @@ export async function downloadLetter(p){
   // Only fixed MIME types and base64 bytes enter the markup.
   const source=gift.replace(/^import\s*\{[^}]*\}\s*from\s*['"]\.?\/letter\.js['"];?/m,()=>letter)
   const documentText=html
+    .replace(/<!--reader-->[\s\S]*?<!--\/reader-->/,'<script type="module" src="./gift.js"></script>')
     .replace(/<link rel="stylesheet" href="\.?\/letter\.css">/,()=>'<style>'+css+'</style>')
     .replace(/<script type="module" src="\.?\/gift\.js"><\/script>/,()=>
       '<template id="enclosed" data-card="'+card+'" data-envelope="'+envelope+'"></template>'+

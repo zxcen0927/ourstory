@@ -1,6 +1,7 @@
 import {library,recommended,templateById,previewGroup,thumbnail,specs,cardType,cardCount,matches} from './library.js'
 import {designs,scenes,prefs,kinds,question,captions} from './store.js'
 import {titleArt,wordmark} from './lettering.js'
+import {board,fontChoices} from './post-decorate.js'
 export const s={unsaved:new Set(),items:[],page:'home',query:'',filter:'推荐',format:'全部',work:'全部',example:0,feature:0,expanded:false,origin:'home',editing:false}
 export const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 export const icon=(name,size=21)=>`<svg aria-hidden="true" width="${size}" height="${size}"><use href="#${name}"/></svg>`
@@ -260,7 +261,6 @@ function fitChoice(p){
   return `<div class="line fitChoice"><b>${icon('Frame',17)}照片显示</b><div class="chips">${['cover','contain'].map((f,i)=>pill('fit:'+f,i?'显示完整':'铺满画面',p.fit===f?'solid':'')).join('')}</div></div>`
 }
 export const phrases=[['这一刻，我想留得久一点。','还好，身边是你。','那天真的很开心。'],['我记得当时的笑声。','谢谢你一直在我身边。','好想再回到那一天。'],['愿我们常常见面。','下次再一起去吧。','把这份回忆送给你。']]
-export const blessings=['愿你每次许下的心愿，都有回音。','谢谢你，陪我走过这一段路。','平凡的日子，因为有你而闪闪发光。','祝你生日快乐，永远有期待，也有惊喜。']
 
 const reply=html=>`<div class="reply"><span class="yiAvatar">${yi(1)}</span><p>${html}</p></div>`
 const orbit=`<svg class="orbit" viewBox="0 0 360 210" aria-hidden="true" preserveAspectRatio="none">
@@ -345,9 +345,10 @@ function generating(p){
 }
 function card(p){
   return `<section class="wrap">${header('编辑贺卡',save())}<div class="split">
-  <canvas id="card" width="1080" height="1350" aria-label="实时预览"></canvas>
+  <div class="classic-paper">${board('<canvas id="card" width="1080" height="1350" aria-label="拖动照片、双指缩放"></canvas>',p.template===5?4:0)}</div>
   <div class="settings"><div class="line"><h3>祝福语</h3>${btn('postArrange',icon('Frame',16)+'<span data-focus-status>调整位置</span>','pill')}${btn('blessing','换一句','accent')}</div>
   ${field('text','祝福语',p.text,80,'想对 TA 说些什么？',true)}
+  ${fontChoices(p)}
   <div class="chips storyActions">${pill('rephoto',icon('Images',17)+'换照片') }${pill('switch',icon('LayoutGrid',17)+'换模板') }${pill('names',icon('PenLine',17)+'加署名')}</div>
   <p class="accent" id="warning" role="alert"></p>
   </div></div>${foot(btn('finishcard','生成并预览贺卡','primary'))}</section>`

@@ -28,14 +28,14 @@ export function safeBox(frame,frames,aspect=frame.w/frame.h){
         heights[col]=frameAt(frames,x,y)===frame?heights[col]+1:0
       }
       let start=col
-      while(stack.length&&stack.at(-1).height>heights[col]){
+      while(stack.length&&stack[stack.length-1].height>heights[col]){
         const run=stack.pop()
         start=run.start
         const width=w*(col-start)/cols,height=h*run.height/rows
         const score=Math.min(width/Math.max(.05,key/20),height)+.05*Math.sqrt(width*height)
         if(score>best.score)best={score,x:w*((start+col)/2/cols-.5),y:h*((row+1-run.height/2)/rows-.5),w:width,h:height}
       }
-      if(!stack.length||stack.at(-1).height<heights[col])stack.push({start,height:heights[col]})
+      if(!stack.length||stack[stack.length-1].height<heights[col])stack.push({start,height:heights[col]})
     }
   }
   options.set(key,best)
@@ -54,16 +54,23 @@ export function photoLayout(i,count){
     localRect.rect(-w/2,-h/2,w,h)
     const rect=absolute(localRect)
     const shape=new Path2D()
-    if(kind==='arch')shape.roundRect(-w/2,-h/2,w,h,46)
-    else if(kind==='oval')shape.ellipse(0,0,w/2,h/2,0,0,Math.PI*2)
+    if(kind==='arch'||kind==='lace'){
+      // Some WeChat WebViews support Path2D but lack its newer roundRect method.
+      const x=w/2,y=h/2,r=Math.min(x,y,kind==='arch'?46:25)
+      shape.moveTo(-x+r,-y)
+      shape.arcTo(x,-y,x,y,r)
+      shape.arcTo(x,y,-x,y,r)
+      shape.arcTo(-x,y,-x,-y,r)
+      shape.arcTo(-x,-y,x,-y,r)
+      shape.closePath()
+    }else if(kind==='oval')shape.ellipse(0,0,w/2,h/2,0,0,Math.PI*2)
     else if(kind==='heart'){
       shape.moveTo(0,-h*.37)
       shape.bezierCurveTo(-w*.32,-h*.68,-w*.61,-h*.37,-w*.44,-h*.015)
       shape.bezierCurveTo(-w*.35,h*.17,-w*.16,h*.31,0,h*.49)
       shape.bezierCurveTo(w*.16,h*.31,w*.35,h*.17,w*.44,-h*.015)
       shape.bezierCurveTo(w*.61,-h*.37,w*.32,-h*.68,0,-h*.37)
-    }else if(kind==='lace')shape.roundRect(-w/2,-h/2,w,h,25)
-    else shape.addPath(localRect)
+    }else shape.addPath(localRect)
     let border
     if(kind==='paper'){
       const b=Math.round(w*.048),edge=new Path2D()

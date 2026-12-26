@@ -19,7 +19,11 @@ async function transaction(mode,action){
 export const readAll=()=>transaction('readonly',s=>s.getAll())
 export const put=item=>transaction('readwrite',s=>s.put(item))
 export const remove=id=>transaction('readwrite',s=>s.delete(id))
-export const uid=()=>crypto.randomUUID()
+// Older mobile webviews have getRandomValues but lack randomUUID.
+export const uid=()=>crypto.randomUUID?.()||'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{
+  const n=crypto.getRandomValues(new Uint8Array(1))[0]
+  return (c==='x'?n&15:8|(n&3)).toString(16)
+})
 export const prefs={id:'settings',name:'',sign:'',favs:[],history:[],fit:'cover',record:true}
 export const scenes=['生日','婚礼','旅行','纪念日','毕业','感谢','节日']
 export const designs=[

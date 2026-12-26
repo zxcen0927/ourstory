@@ -8,7 +8,147 @@
 <meta name="theme-color" content="#f4f0f7">
 <title>给你的一封信 · OurStory 小忆邮局</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="./letter.css">
+<style>.post-letter {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.post-letter img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  border-radius: 0;
+  object-fit: fill;
+  pointer-events: none;
+}
+.post-letter[data-post="moving"] { overflow: clip; }
+.post-letter:not([data-post="moving"]) :is(.pl-interior,.pl-cover,.pl-pocket,.pl-shadow,.pl-fold),
+.post-letter[data-post="open"] .pl-complete,
+.post-letter[data-post="sealed"] .pl-page { display: none; }
+
+/* The page and lid have separate perspective planes, each at its own crease. */
+.post-letter .pl-page,
+.post-letter .pl-cover {
+  perspective: 1200px;
+  perspective: 360cqw;
+}
+.post-letter .pl-page {
+  position: absolute;
+  z-index: 2;
+  inset: 4%;
+  perspective-origin: 50% 50%;
+}
+.post-letter .pl-print,
+.post-letter .pl-complete {
+  filter: drop-shadow(0 5px 7px rgb(47 23 44 / 16%));
+}
+.post-letter[data-post="moving"] .pl-print {
+  clip-path: inset(50% -10% -10%);
+}
+.post-letter .pl-shadow {
+  position: absolute;
+  inset: 50% 0 0;
+  background: linear-gradient(to bottom, #372632, #44233444 76%, transparent);
+}
+.post-letter .pl-fold {
+  position: absolute;
+  inset: 0 0 50%;
+  transform-origin: center bottom;
+  transform-style: preserve-3d;
+}
+.post-letter :is(.pl-recto,.pl-verso,.pl-outside,.pl-inside) {
+  position: absolute;
+  inset: 0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.post-letter :is(.pl-recto,.pl-verso) {
+  overflow: hidden;
+  box-shadow: 0 3px 9px rgb(52 24 29 / 12%);
+}
+.post-letter .pl-upper { height: 200%; }
+.post-letter .pl-verso {
+  transform: rotateX(180deg);
+  background: linear-gradient(#e7dcd2, #fffaf0 4%, #f7efe7);
+}
+.post-letter .pl-tint {
+  opacity: .14;
+  object-fit: cover;
+  filter: blur(6px);
+}
+.post-letter .pl-stamp {
+  position: absolute;
+  top: 12%;
+  right: 8%;
+  width: 14%;
+  padding: 1.2%;
+  transform: rotate(6deg);
+  background: #fffef6;
+  box-shadow: 0 1px 4px rgb(41 18 30 / 16%);
+}
+.post-letter .pl-detail { height: auto; }
+
+/* The rounded tip leaves the wax seal on the flap rather than the pocket. */
+.post-letter .pl-shell {
+  --tip: 40% 69%,43% 75%,46% 77.5%,50% 78.5%,54% 77.5%,57% 75%,60% 69%;
+  position: absolute;
+  left: 2.5%;
+  top: 24.66667%;
+  width: 95%;
+  height: 50.66667%;
+}
+.post-letter .pl-interior {
+  z-index: 0;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgb(47 23 44 / 18%);
+}
+.post-letter .pl-lining {
+  /* Sample the paper above any seal or motif. */
+  transform: scale(4) translateY(35%);
+  filter: blur(2px) brightness(.68) saturate(.84);
+}
+.post-letter .pl-interior::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#16081938, transparent 7%, #16081963 90%);
+}
+.post-letter .pl-pocket {
+  z-index: 3;
+  filter: drop-shadow(0 -2px 4px rgb(43 28 40 / 19%));
+}
+.post-letter .pl-front {
+  clip-path: polygon(0 3%,var(--tip),100% 3%,100% 100%,0 100%);
+}
+.post-letter .pl-cover {
+  z-index: 1;
+  perspective-origin: 50% 0;
+}
+.post-letter .pl-hinge {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform-origin: center top;
+}
+.post-letter .pl-outside {
+  clip-path: polygon(0 0,0 3%,var(--tip),100% 3%,100% 0);
+}
+.post-letter .pl-inside {
+  transform-origin: center top;
+  transform: scaleY(-.745) rotateX(180deg);
+  clip-path: polygon(0 0,0 3%,var(--tip),100% 3%,100% 0);
+  overflow: hidden;
+}
+.post-letter .pl-inside .pl-lining {
+  filter: blur(2px) brightness(.88);
+}
+.post-letter .pl-complete { z-index: 6; }
+</style>
 <style>
   * { box-sizing:border-box }
   [hidden] { display:none !important }
@@ -34,6 +174,8 @@
   h1 { margin:16px 0 18px; font:600 clamp(24px,7vw,32px)/1.45 "Songti SC",STSong,SimSun,serif; letter-spacing:.09em }
   p { margin:10px 0 20px; color:#6b617b }
   #stage { display:flow-root; position:relative }
+  @supports not (aspect-ratio: 4/5) { .post-letter::before { content:""; display:block; padding-top:125% } }
+  @supports not (height:100svh) { main { width:96%;max-width:440px } }
   [data-gift="sealed"] #stage { cursor:pointer; margin-block:-24%; transform:rotate(-2deg) }
   [data-gift="open"] .post-letter .pl-print { pointer-events:auto; -webkit-touch-callout:default }
   h1 { max-height:48px; overflow:hidden }
@@ -61,6 +203,10 @@
   :is(a,button):focus-visible { outline:3px solid #9461ba; outline-offset:4px }
   #status { font-size:14px; color:#736486; margin:0 }
   [data-gift="error"] #actions { flex-direction:column; gap:20px }
+  [data-gift="error"] h1 {max-height:none}
+  @keyframes late { to {visibility:visible} }
+  [data-gift="loading"] #retry[hidden] {display:inline-flex!important;visibility:hidden;animation:late .01s 18s forwards}
+  [data-gift="loading"] #actions {flex-direction:column}
 </style>
 </head>
 <body>
@@ -93,6 +239,141 @@
   </div>
   <noscript>请用支持 JavaScript 的浏览器打开这封信。</noscript>
 </main>
-<script type="module" src="./gift.js"></script>
+<!--reader--><script>(()=>{var wt=Object.create;var we=Object.defineProperty;var yt=Object.getOwnPropertyDescriptor;var Mt=Object.getOwnPropertyNames;var bt=Object.getPrototypeOf,Lt=Object.prototype.hasOwnProperty;var Ie=(e=>typeof require<"u"?require:typeof Proxy<"u"?new Proxy(e,{get:(t,r)=>(typeof require<"u"?require:t)[r]}):e)(function(e){if(typeof require<"u")return require.apply(this,arguments);throw Error('Dynamic require of "'+e+'" is not supported')});var $=(e,t)=>()=>(e&&(t=e(e=0)),t);var Ze=(e,t)=>{for(var r in t)we(e,r,{get:t[r],enumerable:!0})},vt=(e,t,r,o)=>{if(t&&typeof t=="object"||typeof t=="function")for(let n of Mt(t))!Lt.call(e,n)&&n!==r&&we(e,n,{get:()=>t[n],enumerable:!(o=yt(t,n))||o.enumerable});return e};var Oe=(e,t,r)=>(r=e!=null?wt(bt(e)):{},vt(t||!e||!e.__esModule?we(r,"default",{value:e,enumerable:!0}):r,e));function xt(e,t,r){for(let o=e.length-1;o>=0;o--){let n=e[o];if(Me.isPointInPath(n.path,t,r)&&Me.isPointInPath(n.rect,t,r))return n;if(n.border&&Me.isPointInPath(n.border,t,r))return null}return null}function Fe(e,t,r=e.w/e.h){var d;if(e.safe)return e.safe;let o=Math.round(Math.min(r,8)*20),n=(d=e.safeOptions)!=null?d:e.safeOptions=new Map;if(n.has(o))return n.get(o);let{w:s,h:i,transform:f}=e,a=28,c=28,l=Array(a+1).fill(0),u={score:0,x:0,y:0,w:s*.5,h:i*.5};for(let h=0;h<c;h++){let p=[];for(let g=0;g<=a;g++){if(g<a){let{x:b,y:L}=f.transformPoint({x:s*((g+.5)/a-.5),y:i*((h+.5)/c-.5)});l[g]=xt(t,b,L)===e?l[g]+1:0}let M=g;for(;p.length&&p[p.length-1].height>l[g];){let b=p.pop();M=b.start;let L=s*(g-M)/a,Q=i*b.height/c,k=Math.min(L/Math.max(.05,o/20),Q)+.05*Math.sqrt(L*Q);k>u.score&&(u={score:k,x:s*((M+g)/2/a-.5),y:i*((h+1-b.height/2)/c-.5),w:L,h:Q})}(!p.length||p[p.length-1].height<l[g])&&p.push({start:M,height:l[g]})}}return n.set(o,u),u}function le(e,t){let r=e+"-"+t;if(ye.has(r))return ye.get(r);let o=[],n=[],s=(...c)=>n.push(c);function i(c,l,u,d,h,p=0,g="paper",M=!1,b){let L=new DOMMatrix().translate(l,u).rotate(p),Q=w=>{let C=new Path2D;return C.addPath(w,L),C},k=new Path2D;k.rect(-d/2,-h/2,d,h);let y=Q(k),m=new Path2D;if(g==="arch"||g==="lace"){let w=d/2,C=h/2,x=Math.min(w,C,g==="arch"?46:25);m.moveTo(-w+x,-C),m.arcTo(w,-C,w,C,x),m.arcTo(w,C,-w,C,x),m.arcTo(-w,C,-w,-C,x),m.arcTo(-w,-C,w,-C,x),m.closePath()}else g==="oval"?m.ellipse(0,0,d/2,h/2,0,0,Math.PI*2):g==="heart"?(m.moveTo(0,-h*.37),m.bezierCurveTo(-d*.32,-h*.68,-d*.61,-h*.37,-d*.44,-h*.015),m.bezierCurveTo(-d*.35,h*.17,-d*.16,h*.31,0,h*.49),m.bezierCurveTo(d*.16,h*.31,d*.35,h*.17,d*.44,-h*.015),m.bezierCurveTo(d*.61,-h*.37,d*.32,-h*.68,0,-h*.37)):m.addPath(k);let v;if(g==="paper"){let w=Math.round(d*.048),C=new Path2D;C.rect(-d/2-w,-h/2-w,d+w*2,h+w*2.9),v=Q(C)}o.push({slot:c,index:c%t,cx:l,cy:u,w:d,h,transform:L,rect:y,border:v,path:b?new Path2D(b):Q(m),bw:M})}function f(c,l,u,d,h,p,g=0,M=!1){i(c,l,u,d,h,g,"crop",M,p)}switch(e){case 0:i(0,284,248,257,293,-6,"paper",!0);break;case 1:i(0,263,334,274,310,0,"oval"),s(361,542,42,235);break;case 2:case 3:{let c=t,l=e===3?20:0;if(c===1)i(0,280,270+l,290,289,-4);else if(c===2)i(0,246,207+l,200,180,-7),i(1,327,350+l,211,151,7);else{let u=c===3,d=u?[[280,195,176,-5],[183,344,182,-8],[375,340,186,7]]:[[280,158,126,-4],[215,252,137,-9],[350,259,130,8],[138,365,139,-6],[414,360,140,8],[275,373,140,1]];c===4&&d.splice(3,3,[281,365,238,3]),c===5&&d.splice(3,3,[192,365,161,-4],[361,365,161,6]);let h=u?[0,1,2]:[3,4,0,1,2,5];for(let p of h)if(p<c){let[g,M,b,L]=d[p];i(p,g,M+l*.68,b,u?154:104,L)}}break}case 4:i(0,280,268,487,405,0,"heart");break;case 5:i(0,279,276,302,207,-6),s(280,477,60,270);break;case 6:i(0,279,243,205,282,0,"oval");break;case 7:i(0,277,221,233,136,-4);break;case 8:i(0,330,193,291,176,10,"lace");break;case 9:i(0,318,235,274,309,6);break;case 10:i(0,255,234,287,313,-1,"crop");break;case 11:{[[435,121],[237,298],[410,318]].forEach(([l,u],d)=>i(d,l,u,151,155,6.5,"crop",d!==0));break}case 12:s(302,83,53,362),f(0,281,310,382,342,"M282 203 C221 110 96 139 94 240 C92 312 182 383 282 477 C377 391 466 309 466 238 C466 139 343 110 282 203Z");break;case 13:f(0,142,277,250,249,"M135 193 C91 149 20 185 21 243 C21 298 76 352 155 397 C216 342 262 288 262 235 C260 158 180 129 135 193Z");break;case 14:f(0,152,278,210,204,"M155 198 C136 198 121 181 99 183 C71 185 50 202 52 236 C52 279 101 334 143 374 C151 371 167 371 175 373 C210 331 249 281 252 236 C251 203 233 185 207 185 C185 185 176 198 155 198Z"),f(1,411,280,212,201,"M411 199 C393 199 380 184 360 185 C333 185 311 204 311 237 C311 281 347 333 393 375 C401 373 416 373 425 376 C476 325 511 277 511 235 C511 204 493 185 463 185 C444 185 431 199 411 199Z");break;case 15:i(0,136,174,150,180,8.5,"crop"),f(1,464,620,117,87,"M398 598 L482 573 L478 580 L490 590 L505 566 L530 638 L423 672Z",-17.5),s(418,151,65,234,"#f8dfac");break;case 16:i(0,163,198,162,128,-11,"crop"),i(1,191,332,163,126,-11,"crop"),i(2,218,467,161,126,-11,"crop");break;case 17:f(0,394,178,212,155,"M313 103 L497 104 L496 253 L290 252 L291 110 L296 101 L309 105Z"),i(1,393,335,207,151,.35,"crop"),f(2,392,498,210,158,"M289 421 L495 422 L494 550 Q473 540 448 551 L432 573 L310 573 L321 563 L286 554Z"),s(136,93,52,216);break;case 18:f(0,282,268,296,388,"M158 78 Q190 119 214 118 Q239 112 256 79 L428 79 L428 420 L334 420 Q321 420 321 435 L321 449 L310 457 L137 457 L137 134 Q150 129 158 78Z",0,!0),s(407,478,41,135,"#faeacf");break;case 19:i(0,290,213,257,190,-3,"oval"),s(288,398,42,200);break;case 20:i(0,376,421,199,256,7.35,"crop");break;case 21:i(0,271,294,217,333,0,"crop",!0);break;case 22:f(0,285,382,278,315,"M205 229 Q294 229 384 248 C462 368 398 536 285 536 C167 536 97 329 205 229 Z",0,!0);break;case 23:i(0,277,174,340,158,0,"arch");break;case 24:f(0,279,204,226,232,"M172 94 L230 94 L232 98 L333 95 L335 91 L384 90 L387 315 L176 317Z",-1);break;case 25:i(0,276,568,272,161,0,"crop");break;case 26:i(0,280,313,241,254,-5);break;case 27:f(0,144,320,174,211,"M133 276 C88 261 58 264 61 305 C63 345 153 407 208 420 C219 422 235 289 214 243 C196 207 162 213 151 251 Q145 276 133 276Z"),f(1,386,279,205,206,"M383 221 C327 170 289 188 288 232 C289 269 320 324 381 375 Q389 380 397 371 C454 317 491 259 479 214 C471 176 427 171 392 218 Q388 222 383 221Z");break;case 28:f(0,171,372,201,219,"M53 292 L244 248 L260 322 L253 458 L100 498Z",-13),i(1,375,446,201,230,1.9,"crop");break;case 29:f(0,280,229,370,292,"M281 159 C226 55 101 79 101 179 C101 250 187 307 281 369 C372 309 461 247 461 177 C461 77 336 57 281 159Z");break;case 30:f(0,214,190,111,104,"M218 158 C202 134 164 139 165 171 C165 196 192 221 212 235 C237 217 266 193 266 169 C265 142 239 139 218 158Z"),f(1,332,214,105,104,"M334 181 C315 155 283 165 284 195 C284 217 309 244 320 256 C348 239 378 217 378 194 C378 172 352 162 334 181Z");break;case 31:f(0,286,194,380,250,"M145 73 Q175 83 224 72 H445 Q441 78 446 85 Q433 93 438 106 L440 112 Q412 99 428 143 Q429 126 449 119 Q444 141 473 154 V269 C457 273 468 293 459 302 Q458 312 469 318 H96 C94 308 115 287 96 277 V136 Q101 128 114 118 Q154 129 144 91 Q155 88 145 73Z");break;case 32:s(280,101,42,270),f(0,270,294,329,294,"M271 199 C225 116 109 149 109 235 Q108 266 130 299 Q151 261 155 321 L169 334 Q207 346 221 394 Q244 416 275 437 Q323 401 359 366 Q348 347 336 364 Q347 377 333 376 C310 363 340 329 366 356 L386 334 Q384 274 408 308 C495 154 321 100 271 199Z");break;case 33:s(280,82,54,392),i(0,280,267,278,278,0,"crop");break;case 35:i(0,282,251,168,164,0,"crop");break;case 37:i(0,285,188,269,174,0,"oval"),s(226,432,55,276);break;case 38:s(266,210,42,173);break;case 39:s(283,525,49,316);break;case 40:s(280,81,48,362);break}let a={frames:o,captions:n};return ye.set(r,a),a}function St(e,t,r,o={},n="cover"){let{w:s,h:i}=e,f=r.naturalWidth,a=r.naturalHeight,c=Math.max(s/f,i/a),l=n==="contain"?Math.min(s/f,i/a):c,u=.5,d=.5,h=1;if(o[n]){let p=o[n];u=p.x,d=p.y,h=p.zoom}else if(o.face&&n==="contain"){let p=o.face,g=Fe(e,t,p.w*f/(p.h*a)),M=(L,Q,k,y,m,v)=>Math.min(v*.96/y,(L/2+m+v*.48)/(k+y/2),(L/2-m+v*.48)/(1-k+y/2))/Q;h=Math.min(1,M(s,f*l,p.x,p.w,g.x,g.w),M(i,a*l,p.y,p.h,g.y,g.h));let b=(L,Q,k,y)=>{let m=L/2/Q;return ce(k-y/Q,1-m,m)};u=b(s,f*l*h,p.x,g.x),d=b(i,a*l*h,p.y,g.y)}else if(o.face){let p=o.face,g=Fe(e,t,p.w*f/(p.h*a)),M=Math.min(1.22,g.w*.94/(p.w*f*l),g.h*.91/(p.h*a*l)),b=g.x,L=g.y-g.h*.035,Q=(y,m,v,w)=>Math.max((y/2+m)/Math.max(.01,w*v),(y/2-m)/Math.max(.01,(1-w)*v));h=ce(Math.min(M,Math.max(1,Q(s,b,f*l,p.x),Q(i,L,a*l,p.y))),.25,1.22),h<1&&p.w*f*l<=g.w&&p.h*a*l<=g.h*.94&&(h=1);let k=(y,m,v,w,C,x)=>{let Z=w-v/m,O=y/2/m,S=Math.min(x*.09/m,Math.max(0,x*.48/m-C/2)),A=ce(Z,Math.min(O,.5),Math.max(1-O,.5));return ce(A,Z-S,Z+S)};u=k(s,f*l*h,b,p.x,p.w,g.w),d=k(i,a*l*h,L,p.y,p.h,g.h)}return{x:u,y:d,zoom:h,dw:f*l*h,dh:a*l*h,cover:c}}function Et(e,t,r,o,n,s,i,f,a){let c=ee.getContext("2d",{willReadFrequently:!0}),l=ee.width,u=Math.max(r,o)*1.3,d=l/u,h=(x,Z,O)=>{let S=l/2-Z*O*d,A=S+O*d,_=Math.max(1,x*.025),K=[[0,x,S,A-S]];return S>0&&K.push([0,_,0,S]),A<l&&K.push([x-_,_,A,l-A]),K};c.clearRect(0,0,l,l);let p=h(t.naturalWidth,n,i),g=h(t.naturalHeight,s,f);for(let[x,Z,O,S]of p)for(let[A,_,K,mt]of g)c.drawImage(t,x,A,Z,_,O,K,S,mt);let{a:M,b}=e.getTransform(),L=Math.hypot(M,b);e.filter="blur("+Math.max(2,L*u*.024)+"px)"+(a==="none"?"":" "+a),e.drawImage(ee,-u/2,-u/2,u,u);let Q=Math.ceil(r*L),k=Math.ceil(o*L);(V.width!==Q||V.height!==k)&&(V.width=Q,V.height=k);let y=V.getContext("2d",{willReadFrequently:!0});y.save(),y.scale(Q/r,k/o),y.clearRect(0,0,r,o);let m=r/2-n*i,v=o/2-s*f;y.drawImage(t,m,v,i,f),y.globalCompositeOperation="destination-out";let w=(x,Z,O,S)=>{let A=y.createLinearGradient(x,Z,O,S);A.addColorStop(0,"black"),A.addColorStop(1,"transparent"),y.fillStyle=A,y.fillRect(0,0,r,o)},C=Math.min(r,o,i,f)*.07;m>.01&&w(m,0,m+C,0),m+i<r-.01&&w(m+i,0,m+i-C,0),v>.01&&w(0,v,0,v+C),v+f<o-.01&&w(0,v+f,0,v+f-C),y.restore(),e.filter=a,e.drawImage(V,-r/2,-o/2,r,o)}function qe(e,t,r,o,n){var k;let{index:s,w:i,h:f,transform:a,rect:c,path:l,border:u,bw:d}=t,h=n[s],p=h.source||h,g=h.source?p.naturalWidth/3:p.naturalWidth,M=h.source?p.naturalHeight/2:p.naturalHeight,b=h.source?g*(h.n%3):0,L=h.source?M*Math.floor(h.n/3):0;e.save(),u&&(e.shadowColor="rgba(20,10,5,.28)",e.shadowBlur=11,e.shadowOffsetY=5,e.fillStyle="#fff9ed",e.fill(u),e.shadowColor="transparent"),e.clip(c),e.clip(l),e.transform(a.a,a.b,a.c,a.d,a.e,a.f);let Q=d?"grayscale(1) contrast(1.08)":"none";if(h.print){let{bitmap:y,cols:m,cell:v}=h.print,w=r.indexOf(t);e.drawImage(y,w%m*v,Math.floor(w/m)*v,v,v,-i/2,-f/2,i,f)}else if(h.source){let y=Math.max(i/g,f/M);e.filter=Q,e.drawImage(p,b,L,g,M,-g*y/2,-M*y/2,g*y,M*y)}else{let{x:y,y:m,dw:v,dh:w}=St(t,r,p,(k=o.framing)==null?void 0:k[s],o.fit);Math.min(y,1-y)*v<i/2-.01||Math.min(m,1-m)*w<f/2-.01?Et(e,p,i,f,y,m,v,w,Q):(e.filter=Q,e.drawImage(p,-y*v,-m*w,v,w))}e.restore()}var ye,Me,ce,ee,V,be=$(()=>{ye=new Map,Me=document.createElement("canvas").getContext("2d");ce=(e,t,r)=>Math.max(t,Math.min(e,r));ee=document.createElement("canvas");ee.width=ee.height=192;V=document.createElement("canvas")});function Tt(){return N?Promise.resolve():(te||(te=new Promise((e,t)=>{let r=new Image,o=setTimeout(()=>{te=null,t(Error("stickers"))},11e3);r.onload=()=>{clearTimeout(o),N=r,e()},r.onerror=()=>{r.src.endsWith(".webp")?r.src="assets/romance.png":(clearTimeout(o),te=null,t(Error("stickers")))},r.src=location.hostname.endsWith(".github.io")?"assets/romance.webp":"assets/romance.png"})),te)}async function $e(e){if(!e.some(([s])=>s>=Y))return!0;let t,r,o=new Promise(s=>{t=setTimeout(()=>{let i=new Image;i.onload=()=>{N||(N=i),s(!0)},i.src="assets/romance-small.webp"},2500)}),n=new Promise(s=>{r=setTimeout(()=>s(!1),5500)});try{return await Promise.race([Tt().then(()=>!0,()=>o),o,n])}finally{clearTimeout(t),clearTimeout(r)}}function At(e){let t=[1,314,623,937,1253],r=[2,322,621,940,1253],o=e%4,n=Math.floor(e/4),s=t[o+1]-t[o],i=r[n+1]-r[n],f=document.createElement("canvas");f.width=f.height=340;let a=f.getContext("2d"),c=N.naturalWidth/1254;return a.drawImage(N,t[o]*c,r[n]*c,s*c,i*c,(340-s)/2,(340-i)/2,s,i),fe.set(e+Y,f),f}function Ut(e){if(fe.has(e))return fe.get(e);if(e>=Y)return At(e-Y);let t=document.createElement("canvas");t.width=t.height=340;let r=t.getContext("2d");r.scale(3.4,3.4),r.lineJoin=r.lineCap="round";let o=[],n=(a,c,l=F,u=1.55)=>o.push({path:typeof a=="string"?new Path2D(a):a,fill:c,edge:l,lw:u}),s=(a,c,l,u,d=F,h=1.4)=>{let p=new Path2D;p.arc(a,c,l,0,Math.PI*2),n(p,u,d,h)},i=(a,c=F,l=1.35)=>n(a,null,c,l),f=(a,c,l,u=Le)=>n("M"+a+" "+(c-l)+"q1 "+(l-1)+" "+l+" "+l+"q-"+(l-1)+" 1 -"+l+" "+l+"q-1 -"+(l-1)+" -"+l+" -"+l+"q"+(l-1)+" -1 "+l+" -"+l+"Z",u);switch(e){case 0:n("M45 34Q31 64 11 72L24 73L22 88Q46 77 51 40Q55 74 76 89L76 74L90 72Q69 64 56 33Z",W),n("M48 32C20 5 8 12 9 34S18 62 47 43L54 43C82 64 94 53 91 30S72 11 53 31Z",W),n("M43 39Q12 34 15 48Q18 56 43 39M56 39Q84 35 86 49Q81 58 56 39","#bc556f"),i("M17 22Q26 16 39 30M61 30Q77 15 82 23M39 57L29 72M59 55L70 73",E,2.3),n("M44 30Q50 27 57 31L56 44Q51 49 44 45Q41 38 44 30Z","#f9becc");break;case 1:i("M26 65Q42 44 51 16Q75 36 71 66",F,4),i("M27 65Q42 44 51 16Q75 36 71 66",H,2.4),n("M53 18Q70 3 87 17Q76 32 53 18M49 16Q26 8 17 28Q41 35 49 16",H),i("M51 17L29 24M53 18L75 16","#dad495"),s(30,69,20,T),s(70,72,18,"#ce3544"),i("M17 69Q17 60 24 59M58 72Q58 65 63 64","#ffe2c6",4);break;case 2:n("M74 37Q64 28 59 39C48 35 23 7 19 12Q17 17 28 30Q8 22 8 29Q8 34 20 38Q2 38 20 47L34 51Q26 60 10 67L21 70L17 80L27 77L27 86Q39 81 45 66Q61 67 70 52L76 43L82 42Z",E),i("M22 37Q43 41 42 30M27 46Q44 50 51 40M36 57Q48 55 54 48"),i("M71 28Q84 46 89 69",H,2.6),n("M84 54Q71 54 73 43Q86 43 84 54M86 58Q95 51 91 43Q82 47 86 58",H),s(68,39,1.7,F),s(72,25,10,W),i("M65 25Q69 15 77 23Q80 30 71 30Q65 28 72 25");break;case 3:for(let a=0;a<8;a++)s(19+a*9,14,5.9,T,T),s(19+a*9,86,5.9,T,T),s(18,18+a*9,5.9,T,T),s(82,18+a*9,5.9,T,T);n("M18 14H82V86H18Z",T,T),n("M21 17H79V83H21Z",E),n("M50 70C-3 30 37 16 50 36C65 12 101 34 50 70Z",W,T,2),i("M29 75H71M29 22H71M34 42Q34 35 41 35",T,2),f(50,46,9,E);break;case 4:for(let a=0;a<10;a++){let c=a*Math.PI/5,l=new Path2D;l.ellipse(50+22*Math.cos(c),50+22*Math.sin(c),21,10,c,0,2*Math.PI),n(l,E)}s(50,50,15,Le);for(let[a,c]of[[44,44],[54,43],[48,52],[56,56],[41,56]])s(a,c,1.4,"#a46533",null);break;case 5:n("M16 46H84V80Q47 93 16 80Z","#e4b47e"),n("M16 61Q30 68 84 61V68Q50 76 16 68Z",W),n("M16 43Q45 29 84 43Q90 56 81 55C68 44 68 67 58 56S47 64 38 55S28 65 22 55Q9 54 16 43Z","#ffb5c0");for(let a of[31,50,69])n("M"+(a-3)+" 42v-17h6v17z",ve),n("M"+a+" 23q-7 -2 0 -14q9 12 0 14",Le),s(a,49,2.3,E,null);i("M9 82Q47 96 91 82",F,2.2);break;case 6:n("M8 31H92L89 38L93 43L89 49L92 56L89 61L92 69H8L11 62L7 56L11 49L8 42L11 37Z",E,"#b36375");for(let a=16;a<90;a+=14)i("M"+a+" 32v36","#cf4c6d83",7);for(let a=36;a<70;a+=13)i("M11 "+a+"h78","#cf4c6d83",7);break;case 7:n("M18 37L20 10L39 26Q52 23 61 26L83 11L82 41Q93 79 51 80Q6 79 18 37Z",E),n("M24 30L25 19L34 28M68 28L78 20L78 32",W),i("M33 47Q34 41 40 47M60 47Q63 41 67 47M43 55Q47 61 50 54Q54 61 58 55M8 49L25 53M9 60L25 58M75 53L92 49M75 58L91 61",F,2.1),s(50,52,2.4,T),n("M49 76Q23 60 30 90L49 81L69 90Q77 63 49 76Z",T),s(50,79,5.5,W);break;case 8:n("M50 47Q8 -7 9 30Q7 55 31 54C-6 70 41 107 50 60C60 105 105 70 70 54Q94 53 91 28Q93 -6 50 47Z",ve),i("M49 44Q48 22 38 21M51 44Q55 24 64 21M49 54L20 32M52 54L81 33M48 58L31 70M51 58L69 70"),i("M50 44V67",F,4.4);for(let a of[23,77])s(a,39,5,E);for(let a of[32,68])s(a,70,6,W);break;case 9:f(40,50,33),f(76,24,14,W),f(72,76,12,ve),i("M28 50L39 44L40 34",E,2.6);break;case 10:n("M35 76L9 45Q4 34 15 32Q14 21 26 23Q32 10 42 17Q51 5 59 17Q72 10 76 24Q88 22 85 33Q98 34 90 47L64 76L69 87L50 83L31 87Z","#fac4c5"),i("M15 33L42 76M26 23L45 76M42 17L48 76M59 17L52 76M75 23L56 76M85 33L59 76M34 77Q50 73 65 77","#9f5051"),s(51,71,9,E),s(48,68,2,"white",null);break;case 11:n("M9 26H91V79H9Z","#fdf2df"),i("M10 78L48 42L90 78"),n("M9 26L50 60L91 26Z","#fffaf1"),s(50,57,13,T),n("M50 64Q35 50 50 54Q65 50 50 64",E,E),i("M16 33L47 59M84 33L54 59","#d58b90");break;case 12:for(let a of[24,76]){let c=a===24?1:-1;n("M"+(a-14)+" 28h28q1 34 -14 34q-15 0 -14 -34",E),n("M"+(a-12)+" 40h24q-3 19 -12 19q-10 0 -12 -19",W,null),i("M"+a+" 62v21m-11 0h22",F,2.5),s(a+c*4,47,2,E,null)}f(50,22,11),f(51,52,6);break;case 13:n("M45 46Q36 32 43 25Q26 26 13 11Q17 27 9 35Q24 37 18 51Q38 45 44 59M54 50Q70 45 78 57Q78 44 92 42Q84 32 88 17Q75 29 62 23Q64 37 54 50M45 56Q34 67 20 65Q27 74 20 91Q33 84 44 89Q44 78 55 78Q46 67 56 59",H),i("M18 18L49 53L81 25M48 58L29 80","#e8dc94",2);for(let[a,c]of[[49,43],[41,59],[59,58]])s(a,c,10,T),s(a-3,c-3,2.4,E,null);break;case 14:n("M19 39Q31 21 50 31Q83 23 82 51Q79 70 54 90Q45 94 25 66Q12 47 19 39Z","#dc4954"),n("M50 31Q40 10 21 18L31 30L12 35L36 39L31 51L51 39L62 51L61 37L88 38L70 28L80 17Q60 12 50 31Z",H);for(let[a,c]of[[25,46],[41,51],[54,47],[72,46],[37,62],[57,61],[68,57],[50,74]])i("M"+a+" "+c+"l1 3",E,2.4);break;case 15:n("M48 46Q12 80 20 85Q22 90 52 50Q68 84 89 60Q80 49 56 45Q21 47 8 29Q8 60 44 57",H),i("M87 60L52 48M42 54L17 42","#bbb676"),n("M46 15Q58 4 70 15Q89 7 85 30C99 49 76 66 62 57C41 67 23 49 33 35Q25 19 46 15Z",W),i("M46 15C30 40 70 60 83 34M71 15C96 35 48 49 45 29C44 16 70 12 68 26Q64 38 53 28L60 25M33 32Q34 36 43 38M47 40Q39 54 61 57M74 42Q74 53 71 57",F,1.8)}for(let a of[!0,!1])for(let{path:c,fill:l,edge:u,lw:d}of o)l&&(r.fillStyle=a?E:l,r.fill(c)),(u||a)&&(r.strokeStyle=a?E:u,r.lineWidth=a?d+6:d,r.stroke(c));return fe.set(e,t),t}function He(e,t){for(let[r,o,n,s,i]of t||[])e.save(),e.translate(o,n),e.rotate(i*Math.PI/180),e.shadowColor="#41203142",e.shadowBlur=3,e.shadowOffsetY=2,e.drawImage(Ut(r),-s/2,-s/2,s,s),e.restore()}var Qe,Y,Pt,fe,N,te,E,F,T,W,H,Le,ve,je,ke=$(()=>{Qe=["缎带结","樱桃","信鸽","爱心邮票","雏菊","奶油蛋糕","格纹胶带","小猫","蝴蝶","金色星光","贝壳","粉色情书","双人举杯","冬青","小草莓","红玫瑰"],Y=Qe.length;Qe.push("粉缎带","双鹿","云朵花心","丝带天鹅","香水瓶","樱花枝","雾蓝蝴蝶结","湖畔来信","郁金香","白草莓","垂耳兔","马卡龙","桃心纽扣","格纹纽扣","金钥匙","珍珠贝壳");Pt=8,fe=new Map;E="#fff8e8",F="#693d3c",T="#b42a40",W="#ef99a9",H="#62815e",Le="#efbb56",ve="#93bfd5";je=e=>Array.isArray(e)&&e.length<=Pt&&e.every(t=>Array.isArray(t)&&t.length===5&&t.every(Number.isInteger)&&t[0]>=0&&t[0]<Qe.length&&t[1]>=0&&t[1]<=560&&t[2]>=0&&t[2]<=700&&t[3]>=55&&t[3]<=195&&Math.abs(t[4])<=180)});async function Ve({family:e,weight:t},r,o="U+0-10FFFF"){let n;if(Uint8Array.fromBase64)n=Uint8Array.fromBase64(r);else{let i=atob(r);n=new Uint8Array(i.length);for(let f=0;f<i.length;f++)n[f]=i.charCodeAt(f)}let s=new FontFace(e,n,{weight:String(t),unicodeRange:o});document.fonts.add(await s.load())}async function It(){try{let{default:e}=await import("./assets/type-Labels-v1.mjs");await Promise.all(B.filter(t=>t.lazy).map(t=>{let r=Array.from(t.name,o=>"U+"+o.codePointAt(0).toString(16)).join(",");return Ve(t,e[t.file],r)}))}catch{console.warn("未能载入字体预览")}}function j(e){if(!he.has(e)){let r=import("./assets/type-"+e.file+"-"+(e.version||"v1")+".mjs").then(({default:o})=>Ve(e,o)).then(()=>!0).catch(()=>(he.delete(e),console.warn("未能载入 "+e.family+"，已使用系统备用字体"),!1));he.set(e,r)}return he.get(e)}function Ye(e,t){if(e==null)return ne!=null?ne:ne=Promise.all([import("./typography.js").then(({prepareType:o})=>o({kind:"card"})),j(B[0]),j(B[1]),j(Ge),It()]);let r=B[e]||B[0];return ne?r.lazy?j(r):ne.then(()=>!0):Promise.all([j(r),j(Ge),t&&j(B[2])]).then(([o])=>o)}var B,Ge,he,ne,Ce=$(()=>{B=[{name:"手写",family:"OS Letter",weight:500,file:"Letter"},{name:"圆体",family:"OS Round",weight:500,file:"RoundMedium"},{name:"宋体",family:"OS Serif",weight:500,file:"Serif",version:"v2"},{name:"海报黑",family:"OS Sans",weight:900,file:"Sans",version:"v2"},{name:"毛笔楷",family:"OS Brush",weight:400,file:"Brush",lazy:!0},{name:"快乐体",family:"OS Joy",weight:400,file:"Joy",lazy:!0},{name:"行草",family:"OS Long",weight:400,file:"Long",lazy:!0},{name:"黄油体",family:"OS Butter",weight:400,file:"Butter",lazy:!0}];Ge={family:"OS Script",weight:400,file:"Script"},he=new Map});var Zt,Ot,Rt,Wt,Bt,Dt,zt,Ne,Je=$(()=>{Zt=[`生日快乐！今年想学什么？
+我陪你去上第一节课。`,`今天不说「改天约」了，
+哪天有空？我来补上这顿生日饭。`,`你只管挑餐厅，
+订位和买单都交给我。`,`生日快乐呀。
+好想当面抱你一下。`,`等咱俩八十岁了，
+也要一起拍生日大头贴。`,`这张卡可以换一顿夜宵。
+寿星随时叫我！`,`妈，生日快乐。
+今天咱们出去吃，你别忙了。`,`还记得咱们认识那年，
+你过的是几岁生日吗？`,`爸，你挑个想去的地方吧。
+今年生日，我带你去。`,`比起去年，你好像更爱笑了。
+真好。生日快乐！`,`隔着时差也想抢个第一。
+生日快乐，醒了回我！`,`祝你今年有好多空闲的下午，
+能把喜欢的事慢慢做完。`,`你出生那天我没赶上，
+往后的生日我可不想错过。`,`小时候盼着你快点长大，
+今天倒想让你多赖一会儿床。`,`生日快乐！
+礼物的盒子先别扔，底下还有。`,`你又长大一岁，
+我又多认识了你一年。`],Ot=[`我这边还没下雪。
+你那边呢？圣诞快乐！`,`今年的圣诞礼物，
+可以选跟你见一面吗？`,`今晚有空吗？
+想找你看一部老掉牙的圣诞电影。`,`圣诞快乐，老同学。
+又想起那年全班互送苹果了。`,`给你留了个靠窗的位置，
+正好能看见街上的圣诞树。`,`围巾戴好，手伸过来。
+走，去看灯！`,`平安夜，报个平安。
+我很好，就是有点想家。`,`今年的礼物我自己包的。
+胶带有点多，拆的时候慢点。`,`你挂的那颗歪歪的小星星，
+我今年也挂上了。`,`圣诞快乐！
+今天早点收工，回家吃顿热乎的。`,`今晚我来洗碗，
+你负责挑一张圣诞唱片。`,`小朋友，快去看看床头。
+有个包裹写着你的名字。`,`十二月最盼的那顿饭，
+终于能和你们一起吃了。`,`看到好几棵漂亮的圣诞树，
+每棵都想拍给你看。`,`第一场雪要是赶不上，
+我们就约第二场。`,`圣诞快乐。
+收下这张卡，也收下我的想念吧。`],Rt=[`我承认，
+那天是特意等你的。`,`下次一起吃饭，
+算约会行吗？`,`喜欢你这件事，
+今天想亲口告诉你。`,`到家了吗？
+我已经开始想你了。`,`每次你说再走一站，
+我都偷偷高兴。`,`有个秘密。
+合照时我会找你，
+然后站你旁边。`,`你笑起来的时候，
+我就忘了要说什么。`,`其实电影看过了。
+我想见的是你。`,`你发的语音，
+最后那声笑，
+我听了好几遍。`,`如果你也喜欢我，
+下次牵我的手吧。`,`我没什么正事，
+就是想听听你说话。`,`周六留给我好吗？
+想约你去逛花市。`,`朋友问我喜欢谁。
+我说了你的名字。`,`我想和你谈恋爱。
+你呢？`,`今天有点想你。
+好吧，挺想的。`,`你慢慢想，
+不用急着答复我。`],Wt=[`纪念日快乐！
+猜猜这张照片是谁拍的？`,`还记得第一次见面，
+我们都穿了什么吗？`,`这些年最常说的那句，
+今天也想问。晚上吃什么？`,`又一年。
+谢谢你陪我过了这么多小日子。`,`当时怎么也想不到，
+咱俩能做这么多年的朋友。`,`那天回家的路上，
+我就想好下次要约你去哪了。`,`今天把手机放一边，
+好好跟你吃一顿饭。`,`老地方见？
+这次换我提前到。`,`刚翻到第一张合照。
+咱俩那时候站得可真远。`,`结婚纪念日快乐。
+一会儿一起出去走走吧。`,`最喜欢周末的早上，
+你问我要不要再睡五分钟。`,`搬了几次家，
+第一张电影票还在。`,`下个纪念日，
+想和你在同一座城市醒来。`,`爸妈，纪念日快乐！
+那天的故事，再讲一遍吧。`,`这一年辛苦啦。
+今天我们俩都放个假。`,`从那天到今天，
+还是你最会把我逗笑。`],Bt=[`谢谢你那天给我留了个座，
+我一进门就没那么紧张了。`,`那阵子我话很少，
+还好你照常喊我出门吃饭。`,`上次你教我的办法，
+我试了，真的管用！谢谢啦。`,`你那句「我来接你」，
+让我在车站松了好大一口气。`,`谢谢你记得我不吃香菜，
+连我自己都忘了跟老板说。`,`总是麻烦你。
+下回轮到我，请别跟我客气。`,`老师，您写在作业上的那行字，
+我到现在还记得。`,`那天的事已经解决啦。
+谢谢你陪我一起想办法。`,`妈，饭盒我洗好了。
+下次换我给你装好吃的。`,`我说得乱七八糟，
+你居然全听懂了。谢谢你。`,`谢谢你替我顶了那一班。
+下次想休息，记得叫我。`,`爸，车开远了我才看见，
+你还站在原地朝我挥手。`,`谢谢你替我高兴，
+好像拿到好消息的是你一样。`,`还好那天打给了你。
+挂了电话，我就睡着了。`,`新来的第一天，
+谢谢你主动问我要不要一起吃饭。`,`这次多亏有你。
+改天我请你吃顿好的！`],Dt=[`毕业了，
+咱们的群名改什么？`,`最后一次下课，
+怎么没人急着走了？`,`同桌，毕业快乐！
+欠你的笔，
+下次见面还你。`,`以后不用占座了，
+记得给我留个周末。`,`宿舍收拾空了，
+门一开还以为你们在。`,`毕业快乐！
+那家店还在开，
+回学校时一起去吧。`,`老师，下次来找您，
+我就是校友了。`,`再拍一张吧，
+这张我想站你旁边。`,`看你穿上学位服，
+我比你还想哭。`,`毕业那顿饭没吃够。
+暑假再约一顿？`,`去了新城市，
+记得拍张窗外给我看。`,`答辩结束啦！
+今晚好好睡一觉，
+明天睡到自然醒。`,`以后见面要买车票了。
+好在我有你的地址。`,`毕业快乐，室友。
+想听你们再聊一晚。`,`第一天是你带我认路，
+毕业这天我送你吧。`,`那张笑场的毕业照，
+我最喜欢。`],zt=["我们结婚啦！来吃顿喜宴吧。",`那天想穿着礼服，
+和你拍张合照。`,"请把这天留给我俩，好吗？",`诚邀您与家人
+一同参加我们的婚礼。`,`你听过我俩的故事，
+这次来看现场吧！`,`想在婚礼那天，
+一抬头就看见你。`,`好久不见。
+趁我俩结婚，聚一聚吧！`,"喜糖挑好了，等你来尝。","这次见面，有喜酒喝！",`从校服到礼服，
+这回也要一起拍照。`,`我们准备了一场小婚礼，
+想请你来坐坐。`,`你从小看我长大，
+这回来看我成家吧。`,`婚礼那天，
+早点来后台抱抱我吧。`,`我俩要办喜事了，
+记得空着肚子来！`,`想借着婚礼，
+把想念的人都请来。`,`写请柬时，
+头一个就写了你的名字。`],Ne=[Zt,Ot,Rt,Wt,Bt,Dt,zt]});function $t(){let e=new Date;return[e.getFullYear(),e.getMonth()+1,e.getDate()].map(t=>String(t).padStart(2,"0")).join("-")}function Se(e){return new Promise((t,r)=>{let o=new Image;o.onload=()=>t(o),o.onerror=()=>r(Error("image")),o.src=e})}function et(e,t,r){let o=[];for(let n of t.split(/\r?\n/)){let s="";for(let i of n)s&&e.measureText(s+i).width>r&&(o.push(s),s=""),s+=i;o.push(s)}return o}function Ht(e,t){let[r,o,n]=t.split("-").map(Number),s=new Date(r,o-1,1).getDay(),i=new Date(r,o,0).getDate(),f=Math.ceil((s+i)/7);e.save(),e.translate(420,329),e.rotate(.104),e.textBaseline="middle",e.font="bold 21px Georgia",e.fillStyle="#56151c",e.fillText(r+"  /  "+String(o).padStart(2,"0"),0,-75);let a="#ac1e36",c="#401b22";for(let l=0;l<7;l++)e.fillStyle=l===0||l===6?a:c,e.font="bold 12px Georgia",e.fillText("SMTWTFS"[l],(l-3)*29,-48);for(let l=1;l<=i;l++){let u=s+l-1,d=u%7,h=(d-3)*29,p=-25+Math.floor(u/7)*108/(f-1);l===n&&(e.beginPath(),e.arc(h,p,11,0,Math.PI*2),e.fillStyle=a,e.fill()),e.fillStyle=l===n?"white":d===0||d===6?a:c,e.font=(l===n?"bold ":"")+"15px Georgia",e.fillText(l,h,p)}e.restore()}function xe(e,t,r,o,n){let s=n/e.measureText(t).width;if(s>=1){e.fillText(t,r,o);return}let i=e.font;e.font=i.replace(/[\d.]+px/,f=>parseFloat(f)*s+"px"),e.fillText(t,r,o),e.font=i}function jt(e,t,r,o){var Z,O;let n=t.post,[,s,i]=J[n],[f,a,c,l]=n===36?[183,131,207,282]:r,u=[t.weddingOne,t.weddingTwo].map(S=>S==null?void 0:S.trim()).filter(Boolean),d=u.join("  &  "),h=[(Z=t.weddingDate)==null?void 0:Z.replace(/-/g," · "),t.weddingTime].filter(Boolean).join("    "),p=(O=t.weddingPlace)==null?void 0:O.trim();e.font='500 17px Georgia, "OS Serif", serif';let g=[h,...p?et(e,p,c-2):[]].filter(Boolean),M=d||([32,33].includes(n)?"Our Wedding":s),b=/^[\x20-\x7e]+$/.test(M),L=n===36?0:8,Q=l-a-(n===36?0:o)-L,k=u.length===2&&e.measureText(d).width>c,y=k?[u[0],"& "+u[1]]:[M],m=k?32:b?63:49,v=m*y.length+g.length*30,w=Math.min(1,Q/v);if(w<.57)return!1;let C=v*w,x=a+(Q-C)/2;return e.fillStyle=i,e.textBaseline="middle",e.font=b?"400 "+Math.round((k?27:55)*w)+'px "OS Script", Georgia, serif':"500 "+Math.round((k?24:37)*w)+'px "OS Serif", serif',y.forEach((S,A)=>xe(e,S,f,x+m*w*(A+.54),c-5)),e.font="500 "+Math.round(21*w)+'px Georgia, "OS Serif", serif',g.forEach((S,A)=>xe(e,S,f,x+(m*y.length+15+A*30)*w,c)),n===36?(r[1]+r[3]-o)/2:x+C+L}function Gt(e,t){let[,,r,,o]=J[t.post],[n,s,i,f]=o,a=B[t.font]||B[0],c=t.text.trim()||"写下你的祝福",l=de(t.post);for(let u=l?24:t.post===1?22:t.post===16?25:28;u>=12;u--){e.font=a.weight+" "+u+'px "'+a.family+'", "Microsoft YaHei", sans-serif';let d=et(e,c,i);if(u>21&&d.some((b,L)=>L&&b.length<3&&d[L-1].length>=6)||u>17&&d.some(b=>/^[。！？…，、；！,.!?]/.test(b)))continue;u<16&&t.to&&t.from&&e.measureText("致 "+t.to+"    — "+t.from).width<=i?d.push("致 "+t.to+"    — "+t.from):(t.to&&d.unshift("致 "+t.to),t.from&&d.push("— "+t.from));let h=u*(u<16?1.26:1.36);if(d.length*h>f-s||d.some(b=>e.measureText(b).width>i+1))continue;e.fillStyle=r,e.textBaseline="middle";let p=e.font,g=l?jt(e,t,o,h*d.length):(s+f-h*d.length)/2;if(g===!1)continue;e.font=p;let M=g+h/2;return d.forEach((b,L)=>e.fillText(b,n,M+L*h)),!0}return!1}function tt(e,t,{paper:r,images:o}){let n=e.getContext("2d"),s=t.post,[,i,f,a]=J[s];n.save(),n.scale(e.width/560,e.height/700),n.drawImage(r,0,0,560,700),n.textAlign="center";function c(h,p,g,M,b=f){n.font="400 "+g+'px "OS Script", Georgia, serif',n.fillStyle=b,xe(n,i,h,p,M)}let{frames:l,captions:u}=le(s,o.length);for(let h of l)qe(n,h,l,t,o);for(let h of u)c(...h);if(s===16&&Ht(n,t.postDate||$t()),a&&c(s===0?303:s===8?307:280,a,s===2||s===3?58:63,s===0?302:425,s===2?"#ffcfb5":f),s===17){let h=n.createRadialGradient(144,354,54,144,354,156);h.addColorStop(0,"rgba(41,3,10,.85)"),h.addColorStop(1,"rgba(41,3,10,0)"),n.fillStyle=h,n.fillRect(0,194,271,320)}(s===17||s===28)&&(n.shadowColor="rgba(24,7,4,.97)",n.shadowBlur=5);let d=Gt(n,t);return He(n,t.stickers),n.restore(),d}var En,_e,J,Ft,qt,de,pe,Ke,Xe,nt=$(()=>{be();ke();Ce();Je();En=[["生日快乐","Birthday",2],["圣诞祝福","Christmas",9],["心动表白","Love",12],["纪念日","Anniversary",7],["说声谢谢","Thank you",5],["毕业赠言","Graduation",11],["婚礼请柬","Wedding",12]].map((e,t)=>e.concat(Ne[t].slice(0,2))),_e=["丝绒天鹅","象牙火漆","雾蓝透纸","蔷薇信鸽","云端来信","勿忘我","雾蓝蕾丝","钴蓝丝带","天使来信","粉雾小鹿","花体邮戳","白纱蕾丝","柠檬丝带","樱桃格纹","日光波纹","绣花缎带"],J=[["派对剪贴簿","Happy Birthday","#223563",488,[292,516,462,674],[3],3],["草莓剧场","Make a Wish","#632343",0,[360,561,341,687],[4],3],["星夜相片树","Merry Christmas","#102748",514,[280,556,494,685],[3,4,5,2,0,1],2],["冬青与灯火","Merry Christmas","#ffefc8",519,[280,540,494,685],[4,3,5,1,0,2],1],["蕾丝心事","Love You","#fff7df",0,[280,519,490,685],[0],0],["花邮情书","With Love","#89242d",0,[280,532,492,685],[5],1],["天鹅湖畔","Always Us","#fffde7",510,[280,536,480,683],[0],2],["烛光序曲","Our Anniversary","#67182c",531,[280,550,466,684],[4],0],["橄榄蕾丝","Thank You","#fff9df",466,[312,504,439,675],[5],1],["蓝花手札","With Thanks","#173462",495,[300,525,459,674],[3],2],["山野来信","See You Soon","#fff6d7",525,[280,544,472,681],[3],1],["远方邮票","Bon Voyage","#fff3de",534,[280,549,486,687],[3,1,2],0],["红桃 A","Lucky to Have You","#91172b",0,[280,511,392,658],[0],1],["信鸽与心","Be My Valentine","#ffe8ce",93,[280,439,451,654],[3],3],["鎏金双心","Only You","#203955",487,[280,510,466,669],[0,5],7],["丝绒情书","Love Letter","#651022",0,[296,420,282,565],[3,5],0],["圈住这天","Our Day","#fff1d3",0,[280,3,522,88],[0,1,3],0],["黑胶三连拍","Our Mixtape","#ffedce",0,[135,224,219,480],[3,0,1],0],["手稿花边","With Love","#871925",0,[280,530,454,675],[3],3],["双心晚宴","Just Us","#94192d",0,[289,407,347,562],[0],1],["云端毕业照","Class of","#fff4ce",0,[125,312,208,523],[3],4],["银星年鉴","To the Stars","#fff2d8",551,[280,565,470,685],[3],6],["许愿派对","Party Time","#593c62",0,[280,555,472,682],[3],7],["蓝兔邮戳","Thank You","#25456b",0,[226,388,393,560],[5],6],["企鹅之约","Merry Christmas","#5d3342",0,[280,537,438,675],[0],5],["月下气球","Christmas Eve","#744129",0,[278,90,384,222],[4],4],["丝带花园","Make a Wish","#763248",0,[280,539,447,667],[4],5],["银色心匣","Always Us","#193551",536,[280,545,470,678],[3,0],6],["那年与今天","The End","#fff8e3",0,[280,598,513,697],[1,3],4],["心钥花结","Our Wedding","#60322d",0,[280,382,365,555],[0],15],["双心喜宴","Together Forever","#781022",0,[280,271,378,476],[0,5],11],["玫瑰喜报","The Wedding Journal","#902b48",0,[280,332,366,565],[0],10],["猫咪证婚人","Save the Date","#251712",0,[280,453,414,625],[0],13],["象牙留影","Wedding Invitation","#84213a",0,[280,423,447,582],[0],1],["灯下舞会","Dance with Us","#482813",0,[276,182,348,420],[],14],["微醺派对","Cheers to Us","#213e55",0,[280,371,340,517],[0],12],["丘比特之约","Save the Date","#392224",0,[271,557,265,667],[],9],["粉格明信片","With Love","#81263d",0,[285,457,407,630],[5],9],["海底来信","My Love","#85303b",0,[266,219,211,365],[],12],["窗边花语","Thank You","#294414",0,[280,539,421,657],[],15],["蛋糕搬运队","Happy Birthday","#79213d",0,[280,91,443,205],[],13]],Ft=[[40,22,1,26,0],[2,24,25,3],[38,12,14,15,13,4,5],[37,16,17,27,19,6,7],[39,18,23,8,9],[20,28,21,10,11],[29,30,31,32,33,34,35,36]],qt=e=>Ft.findIndex(t=>t.includes(e)),de=e=>qt(e)===6,pe=e=>J[e][5].length;Ke=e=>"assets/post-face-"+e+".png",Xe=e=>"assets/post-env-"+e+".png"});var st={};Ze(st,{directURL:()=>_t,readDirect:()=>en});function Nt(e){var o,n;let t=Math.min(pe(e.post),e.photos.length),r=[e.post,e.envelope,(o=e.font)!=null?o:0,t,...ot(e.post).map(s=>e[s]||"")];return(n=e.stickers)!=null&&n.length&&r.push(e.stickers),r}function at(e){if(!Array.isArray(e))throw Error("invalid");let[t,r,o,n,...s]=e;if(!e.slice(0,4).every(Number.isInteger)||!J[t]||!_e[r]||!B[o]||!Number.isInteger(n)||n<0||n>pe(t)||!n&&pe(t))throw Error("invalid");let i=ot(t),f=s.length>i.length?s.pop():[];if(!je(f)||s.length!==i.length||s.some(c=>typeof c!="string"||c.length>100))throw Error("invalid");let a={post:t,envelope:r,font:o,stickers:f};return i.forEach((c,l)=>{a[c]=s[l]}),{p:a,count:n,frames:le(t,n).frames}}async function Jt(e,t,r){let o=await oe(e),n=rt(t.length),s=Math.ceil(t.length/n),i=document.createElement("canvas"),f=256;i.width=f*n,i.height=f*s;let a=i.getContext("2d");a.fillStyle="#d6c9c0",a.fillRect(0,0,i.width,i.height),t.forEach(({transform:d,path:h,rect:p,w:g,h:M},b)=>{let{a:L,b:Q,c:k,d:y,e:m,f:v}=d.inverse();a.save(),a.translate((b%n+.5)*f,(Math.floor(b/n)+.5)*f),a.scale(f/g,f/M),a.transform(L,Q,k,y,m,v),a.clip(p),a.clip(h),a.drawImage(o,0,0,560,700),a.restore()});let c=document.createElement("canvas"),l=Math.floor(200/Math.sqrt(t.length)),u="image/webp";for(let d of[.62,.45,.34,.28,.22,.16,.1,.06,.03]){c.width=n*l,c.height=s*l;let h=c.getContext("2d");h.imageSmoothingQuality="high",h.drawImage(i,0,0,c.width,c.height);let p=c.toDataURL(u,d);p.startsWith("data:"+u+";base64,")||(u="image/jpeg",p=c.toDataURL(u,d));let g=atob(p.split(",")[1]);if(g.length&&g.length<=r)return Uint8Array.from(g,M=>M.charCodeAt(0));l=Math.max(12,Math.floor(l*Math.min(.88,Math.sqrt(r/g.length)*1.1)))}throw Error("size")}async function _t(e){let t=Nt(e),{frames:r}=at(t),o=new TextEncoder().encode(JSON.stringify(t)),n=re()+"#d1.",s=Math.floor((Ee-n.length-44)*.75)-28-2-o.length;if(s<0)throw Error("size");let i=r.length?await Jt(e.output,r,s):new Uint8Array,f=new Uint8Array(2+o.length+i.length);new DataView(f.buffer).setUint16(0,o.length),f.set(o,2),f.set(i,2+o.length);let{content:a,key:c}=await ue(f),l=n+a+"."+c;if(l.length>Ee)throw Error("size");return l}async function Kt(e){if(e.length>Ee)throw Error("invalid");let t=e.match(/^#d1\.([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]{43})$/);if(!t)throw Error("invalid");let r=await ge(t[1],t[2]),o=2+new DataView(r.buffer).getUint16(0);if(o>r.length)throw Error("invalid");let{p:n,count:s,frames:i}=at(JSON.parse(new TextDecoder().decode(r.subarray(2,o)))),f=[];if(i.length){let a=r.subarray(o),c=a[0]===255&&a[1]===216?"image/jpeg":a[0]===82&&a[1]===73?"image/webp":"";if(!c)throw Error("invalid");let l=await oe(new Blob([a],{type:c})),u=rt(i.length),d=l.naturalWidth/u;if(!Number.isInteger(d)||d<1||d>256||l.naturalHeight!==d*Math.ceil(i.length/u))throw Error("invalid");for(let h=0;h<s;h++)f.push({print:{bitmap:l,cols:u,cell:d}})}else if(o!==r.length)throw Error("invalid");return{p:n,images:f}}async function Xt(e){for(let t=0;t<2;t++){let r;try{return await Promise.race([Se(Ke(e)+(t?"?retry=1":"")),new Promise((o,n)=>{r=setTimeout(()=>n(Error("paper")),t?9e3:6500)})])}catch{if(t)throw Error("paper")}finally{clearTimeout(r)}}}async function en(e){let{p:t,images:r}=await Kt(e).catch(()=>{throw Error("invalid")}),o="./"+Xe(t.envelope),n=Se(o).catch(()=>null),s=Promise.race([Ye(t.font,de(t.post)),new Promise(l=>setTimeout(l,2800))]),[i,,f]=await Promise.all([Xt(t.post),s,$e(t.stickers)]);f||(t.stickers=t.stickers.filter(([l])=>l<Y));let a=document.createElement("canvas");if(a.width=960,a.height=1200,!tt(a,t,{paper:i,images:r}))throw Error("layout");let c=await new Promise(l=>a.toBlob(l,"image/png"));if(!c)throw Error("image");return{card:URL.createObjectURL(c),envelope:o,cover:n,format:"png",missingStickers:!f}}var Ee,rt,Vt,Yt,ot,it=$(()=>{Pe();nt();Ce();be();ke();Ee=1850,rt=e=>Math.ceil(Math.sqrt(e)),Vt=["text","to","from"],Yt=["weddingOne","weddingTwo","weddingDate","weddingTime","weddingPlace"],ot=e=>Vt.concat(de(e)?Yt:e===16?["postDate"]:[])});var dt={};Ze(dt,{fetchLetter:()=>ht,finishedImage:()=>oe,gistPattern:()=>se,letterPattern:()=>me,letterURL:()=>cn,local:()=>nn,openBytes:()=>ge,packLetter:()=>ft,pages:()=>lt,readLetter:()=>hn,readURL:()=>re,revokeLetter:()=>sn,sealBytes:()=>ue,sendLetter:()=>an});async function Ae(e,t){let r=new AbortController,o=setTimeout(()=>r.abort(),t===void 0?12e3:3e4);try{let n=await fetch(rn+e,{method:t===void 0?"GET":"POST",body:t,credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store",signal:r.signal});if(n.status===404||n.status===410)throw Error("expired");if(n.status===429)throw Error("full");if(!n.ok)throw Error("http-"+n.status);if(Number(n.headers.get("content-length"))>95e4)throw Error("response");return await n.text()}catch(n){throw r.signal.aborted?Error("timeout"):n instanceof TypeError?Error(navigator.onLine===!1?"offline":"network"):n}finally{clearTimeout(o)}}async function an(e){let{content:t,key:r}=await ft(e),o=await Ae("",t),n;try{n=JSON.parse(o)}catch{throw Error("response")}let{id:s,secret:i,expiresAt:f}=n||{};if(!me.test(s)||!se.test(i)||f!==Number(s.slice(0,13)))throw Error("response");return{id:s,secret:i,expiresAt:f,key:r}}async function sn(e){if(!me.test(e==null?void 0:e.id)||!se.test(e.secret))throw Error("invalid");await Ae("/"+e.id+"/revoke",e.secret)}function cn(e){return!e||!on.test(e.key)?"":me.test(e.id)?re()+"#v2."+e.id+"."+e.key:se.test(e.id)?re()+"#"+(e.owner?e.owner+".":"")+e.id+"."+e.key:""}function ct(e){let t="";for(let r=0;r<e.length;r+=8192)t+=String.fromCharCode(...e.subarray(r,r+8192));return btoa(t).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}async function oe(e){let t=URL.createObjectURL(e);try{return await new Promise((r,o)=>{let n=new Image;n.onload=()=>r(n),n.onerror=()=>o(Error("image")),n.src=t})}finally{URL.revokeObjectURL(t)}}async function fn(e,t){if(e.toBlob){let o=await new Promise(n=>e.toBlob(n,"image/jpeg",t)).catch(()=>null);if((o==null?void 0:o.type)==="image/jpeg"&&o.size)return new Uint8Array(await ln(o))}let r=e.toDataURL("image/jpeg",t);if(!r.startsWith("data:image/jpeg;base64,"))throw Error("image");return Te(r.split(",")[1])}async function ft(e){var i;if(!((i=globalThis.crypto)!=null&&i.subtle))throw Error("crypto");if(!Number.isInteger(e.envelope)||e.envelope<0||e.envelope>15)throw Error("image");let t=document.createElement("canvas");t.width=960,t.height=1200;let r;try{let f=await oe(e.output);t.getContext("2d").drawImage(f,0,0,960,1200);for(let a of[.9,.8,.68,.55])if(r=await fn(t,a),r.length<=42e4)break}catch{throw Error("image")}finally{t.width=t.height=1}if(!(r!=null&&r.length)||r.length>69e4)throw Error("image");let o=new Uint8Array(r.length+1);o[0]=e.envelope,o.set(r,1);let{content:n,key:s}=await ue(o);return{content:ae+n,key:s}}async function ue(e){try{let t=crypto.getRandomValues(new Uint8Array(32)),r=await crypto.subtle.importKey("raw",t,"AES-GCM",!1,["encrypt"]),o=crypto.getRandomValues(new Uint8Array(12)),n=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv:o},r,e)),s=new Uint8Array(o.length+n.length);return s.set(o),s.set(n,o.length),{content:ct(s),key:ct(t)}}catch{throw Error("crypto")}}async function ge(e,t){let r=Te(e),o=await crypto.subtle.importKey("raw",Te(t),"AES-GCM",!1,["decrypt"]);return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:r.subarray(0,12)},o,r.subarray(12)))}async function ht(e,t=""){var n;if(!se.test(e))throw Error("invalid");let r=["https://api.github.com/gists/"+e];/^[a-z0-9-]{1,39}$/i.test(t)&&r.unshift("https://gist.githubusercontent.com/"+t+"/"+e+"/raw");let o=0;for(let s of r){let i=new AbortController,f=setTimeout(()=>i.abort(),12e3);try{let a=await fetch(s,{credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store",signal:i.signal});if(!a.ok){a.status===404&&o++;continue}if(Number(a.headers.get("content-length"))>13e5)continue;let c;if(s.startsWith("https://api.github.com/")){let l=await a.json();c=(n=Object.values(l.files||{}).find(u=>{var d;return!u.truncated&&((d=u.content)==null?void 0:d.trim().startsWith(ae))}))==null?void 0:n.content}else c=await a.text();if(c=c==null?void 0:c.trim(),c!=null&&c.startsWith(ae)&&c.length<=95e4)return c}catch{}finally{clearTimeout(f)}}throw Error(o===r.length?"expired":"unavailable")}async function hn(e){var n;if(e==="#demo")return{card:"./assets/letter-demo.jpg",envelope:"./assets/post-env-12.png"};if(!((n=globalThis.crypto)!=null&&n.subtle))throw Error("crypto");if(e.startsWith("#d1."))return(await Promise.resolve().then(()=>(it(),st))).readDirect(e);let t=e.match(/^#(v2)\.(\d{13}-[a-f0-9]{32})\.([A-Za-z0-9_-]{43})$/),r=t||e.match(/^#(?:([a-zA-Z0-9-]{1,39})\.)?([0-9a-f]{32})\.([A-Za-z0-9_-]{43})$/);if(!r)throw Error("invalid");let o=t?await Ae("/"+r[2]):await ht(r[2],r[1]);if(!o.startsWith(ae)||o.length>95e4)throw Error("unavailable");try{let s=await ge(o.slice(ae.length),r[3]);if(s[0]>15||s[1]!==255||s[2]!==216||s[3]!==255)throw Error();return{card:URL.createObjectURL(new Blob([s.subarray(1)],{type:"image/jpeg"})),envelope:"./assets/post-env-"+s[0]+".png"}}catch{throw Error("invalid")}}var ae,tn,lt,nn,re,se,rn,me,on,Te,ln,Pe=$(()=>{ae="OurStory-v1.",tn="https://zxcen0927.github.io/ourstory/",lt=!!document.querySelector('meta[name="ourstory-host"][content="pages"]'),nn=["localhost","127.0.0.1"].includes(location.hostname),re=()=>lt?new URL("gift.html",document.baseURI).href:tn+"gift.html",se=/^[a-f0-9]{32}$/,rn="https://ourstory-letters-0927.honey-iris-9322.chatgpt.site/letters",me=/^\d{13}-[a-f0-9]{32}$/,on=/^[a-zA-Z0-9_-]{43}$/;Te=e=>Uint8Array.from(atob(e.replace(/-/g,"+").replace(/_/g,"/")),t=>t.charCodeAt(0)),ln=e=>typeof e.arrayBuffer=="function"?e.arrayBuffer():new Promise((t,r)=>{let o=new FileReader;o.onload=()=>t(o.result),o.onerror=()=>r(o.error),o.readAsArrayBuffer(e)})});var Qt=e=>String(e).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;"),Re=(e,t)=>`<img class="${t}" alt="" src="${Qt(e)}" draggable="false">`;function Be(e,t,r=!1){let o=s=>Re(t,s),n=s=>Re(e,s);return`<div class="post-letter" role="img" aria-label="${r?"已封好的信封":"展开的贺卡"}" data-post="${r?"sealed":"open"}">
+    <div class="pl-shell pl-interior">${o("pl-lining")}</div>
+    <div class="pl-page">
+      ${n("pl-print")}
+      <div class="pl-shadow"></div>
+      <div class="pl-fold">
+        <div class="pl-recto">${n("pl-upper")}</div>
+        <div class="pl-verso">${n("pl-tint")}<span class="pl-stamp">${n("pl-detail")}</span></div>
+      </div>
+    </div>
+    <div class="pl-shell pl-pocket">${o("pl-front")}</div>
+    <div class="pl-shell pl-cover">
+      <div class="pl-hinge">${o("pl-outside")}<div class="pl-inside">${o("pl-lining")}</div></div>
+    </div>
+    ${o("pl-shell pl-complete")}
+  </div>`}var X=new WeakMap,De="cubic-bezier(.35,0,.22,1)",kt="cubic-bezier(.32,.03,.34,1)",ze=(e,t,r=De)=>({offset:e,transform:t,easing:r}),U=(e,t,r=1,o=0,n)=>ze(e,`translateY(${t}%) rotate(${o}deg) scale(${r})`,n),P=(e,t)=>({offset:e,opacity:t,easing:De}),R=(e,t,r)=>ze(e,`rotateX(${t}deg)`,r),We=[U(0,49,.88,-4),U(.27,49,.88,-4),U(.48,43,.96,1),U(.72,23),U(.82,13),U(.95,-1.5,1.008),U(1,0)],Ct=[[".pl-page",[U(0,0),U(.13,-2,.955,-1.6),U(.33,-30,.885,-2.8,kt),U(.47,-47,.87,2.6),U(.72,-9.5,.865),U(.82,-15,.865),U(.95,-23,.865),U(1,-22,.865)]],[".pl-fold",[R(0,0),R(.035,0),R(.35,-179.9,"ease-out"),R(1,-179.9)]],[".pl-shadow",[P(0,0),P(.12,.06),P(.295,.36),P(.35,0),P(1,0)]],[".pl-page",[P(0,1),P(.84,1),P(.9,0),P(1,0)]],[".pl-interior, .pl-cover, .pl-pocket",We],[".pl-interior, .pl-cover, .pl-pocket",[P(0,0),P(.27,0),P(.4,1),P(.95,1),P(1,0)]],[".pl-cover",[{offset:0,zIndex:1,easing:"steps(1,end)"},{offset:.817,zIndex:5},{offset:1,zIndex:5}]],[".pl-hinge",[R(0,180),R(.715,180,"ease-in"),R(.817,90,"ease-out"),R(.918,0),R(.945,4),R(.977,0),R(1,0)]],[".pl-complete",We],[".pl-complete",[P(0,0),P(.914,0),P(.955,1),P(1,1)]]];async function ie(e,t=!1,r=!1){var u,d;let o=t?"open":"sealed",n=X.get(e);if((n==null?void 0:n.target)===o&&!r)return n.done;n&&n.finish();let s=window.matchMedia("(prefers-reduced-motion: reduce)"),i=[],f,a=new Promise(h=>{f=h});function c(){var h,p;if(((h=X.get(e))==null?void 0:h.finish)===c){X.delete(e),e.dataset.post=o,e.setAttribute("aria-label",t?"展开的贺卡":"已封好的信封");for(let g of i)g.cancel();(p=s.removeEventListener)==null||p.call(s,"change",c),f()}}if(X.set(e,{finish:c,target:o,done:a}),r||s.matches||!e.animate||e.dataset.post===o){c();return}(u=s.addEventListener)==null||u.call(s,"change",c);let l=[e.querySelector(".pl-print"),e.querySelector(".pl-complete")];if(await Promise.allSettled(l.map(h=>{var p;return(p=h.decode)==null?void 0:p.call(h)})),((d=X.get(e))==null?void 0:d.finish)===c){e.dataset.post="moving",e.setAttribute("aria-label",t?"正在拆信":"正在装入信封");try{let h={duration:3070,direction:t?"reverse":"normal",fill:"both"};for(let[p,g]of Ct)for(let M of e.querySelectorAll(p))i.push(M.animate(g,h));await Promise.race([Promise.allSettled(i.map(p=>p.finished)),a])}finally{c()}}}var I=e=>document.getElementById(e),q=document.querySelector("main"),G=document.querySelector("h1"),Ue=I("stage"),pt=I("status"),D=I("enclosed"),gt=!D&&location.pathname.endsWith("/gift.html"),dn="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="410" viewBox="0 0 600 410">
+  <rect fill="#e9e0f7" width="600" height="410" rx="9"/>
+  <path d="M0 410 290 154Q300 146 310 154L600 410" fill="#f3edfc" stroke="#d6c7e5" stroke-width="2"/>
+  <path d="M0 0 280 234Q300 250 320 234L600 0" fill="#fffaf4" stroke="#c5afd3" stroke-width="2"/>
+  <circle cx="300" cy="225" r="41" fill="#ac4f70"/><circle cx="300" cy="225" r="34" fill="none" stroke="#f8d9c4"/>
+  <path d="M300 244C248 208 296 197 300 216C304 197 352 208 300 244" fill="#ffe4cd"/>
+</svg>`);function z(e,t=""){q.dataset.gift=e,I("unseal").hidden=e!=="sealed",I("save").hidden=I("replay").hidden=e!=="open",I("retry").hidden=e!=="error",pt.textContent=t,pt.hidden=!t}async function ut(e){let t=e;if(!e.startsWith("blob:")){let r=await fetch(e);if(!r.ok)throw new Error(r.status===404?"expired":"unavailable");t=URL.createObjectURL(await r.blob())}return new Promise((r,o)=>{let n=new Image;n.onload=()=>r(t),n.onerror=()=>o(Error("image")),n.src=t})}async function pn(){let e=location.pathname,t;if(gt){let{readLetter:a}=await Promise.resolve().then(()=>(Pe(),dt));t=await a(location.hash),I("save").download="OurStory-贺卡."+(t.format||"jpg")}let r=t!=null&&t.cover?t.cover.then(a=>a==null?void 0:a.src):ut((t==null?void 0:t.envelope)||(D==null?void 0:D.dataset.envelope)||e+"/envelope.png"),[o,n]=await Promise.all([ut((t==null?void 0:t.card)||(D==null?void 0:D.dataset.card)||e+"/card.png"),Promise.race([r.catch(()=>null),new Promise(a=>setTimeout(a,3e3))])]),s=n||dn;if(q.dataset.gift!=="loading")return;D==null||D.remove(),Ue.innerHTML=Be(o,s,!0),I("save").href=o;let i=Ue.firstElementChild;n||r.then(a=>{a&&q.dataset.gift==="sealed"&&i.querySelectorAll(".pl-lining,.pl-front,.pl-outside,.pl-complete").forEach(c=>c.src=a)}).catch(()=>{});async function f(){let a=q.dataset.gift;if(a!=="sealed"&&a!=="open")return;let c=I("unseal")===document.activeElement||I("replay")===document.activeElement;z("opening","正在拆信…"),a==="open"&&await ie(i,!1,!0);try{await ie(i,!0)}catch{await ie(i,!0,!0)}z("open",t!=null&&t.missingStickers?"部分贴纸没能加载。刷新页面可重新取信。":""),c&&I("save").focus({preventScroll:!0})}I("unseal").onclick=I("replay").onclick=f,Ue.onclick=()=>{q.dataset.gift==="sealed"&&f()},z("sealed")}I("retry").onclick=()=>location.reload();gt&&window.addEventListener("hashchange",()=>location.reload());var un=setTimeout(()=>{q.dataset.gift==="loading"&&z("loading",location.hash.startsWith("#v2.")?"正在连接邮局…":"正在准备卡面，网络较慢时会多等几秒…")},3500),gn=setTimeout(()=>{q.dataset.gift==="loading"&&(G.textContent="取信时间有点长",z("error","请换个网络再试，或请对方直接发贺卡图片。"))},22e3);pn().catch(e=>{if(q.dataset.gift!=="loading")return;if(e.message==="paper")return G.textContent="卡纸图片加载失败",z("error","请重试，或点微信右上角「…」在浏览器打开。仍然失败时，可请对方发贺卡图片。");if(e.message==="invalid")return G.textContent="收信链接不完整",z("error","请复制完整链接，包括 # 后的内容，再用浏览器打开。");let t=e.message==="expired";if(e.message==="crypto")return G.textContent="当前浏览器无法解密",z("error","请复制完整链接，在手机自带浏览器中打开。");if(e.message==="layout")return G.textContent="当前设备无法完整排版",z("error","请重试，或请寄件人直接发送贺卡原图。");if(!t&&location.hash.startsWith("#v2."))return G.textContent="暂时取不到这封信",z("error","当前网络连不上 7 天邮局。请稍后重试，或请寄件人打开原贺卡，点「生成微信收信码」再发给你。");G.textContent=t?"贺卡链接已失效":"暂时无法打开贺卡",z("error",t?"请联系寄件人重新分享。":D?"请确认文件完整，或请寄件人再发一次。":"请检查网络连接，稍后再试。")}).finally(()=>{clearTimeout(un),clearTimeout(gn)});})();
+</script><!--/reader-->
 </body>
 </html>

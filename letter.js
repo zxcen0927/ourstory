@@ -1,5 +1,5 @@
 // The same paper and envelope are used on the sending and receiving screens.
-const attr = src => String(src).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')
+const attr = src => String(src).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')
 const picture = (src,cls) => `<img class="${cls}" alt="" src="${attr(src)}" draggable="false">`
 
 export function letterHTML(cardSrc,envSrc,sealed=false){

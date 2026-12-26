@@ -1,15 +1,17 @@
 import {paintFrame,photoLayout} from './post-frames.js'
-import {preparePostFonts,postFonts} from './post-fonts.js'
+import {paintStickers} from './post-stickers.js'
+import {prepareEditorFonts,postFonts} from './post-fonts.js'
+import {openings,words} from './post-words.js'
 
 export const occasions=[
-  ['生日快乐','Birthday',2,'新的一岁，继续做你喜欢的事。\n下次吹蜡烛，我还想坐在你旁边。','许个愿吧，今天的好运都归你。'],
-  ['圣诞祝福','Christmas',9,'想和你一起等初雪，\n也想和你过好多好多次圣诞节。','愿你窗前有灯，手里有热可可。'],
-  ['心动表白','Love',12,'那天的晚霞很好看，\n可我一直在看你。','一起走回家的路，我总想走慢一点。'],
-  ['纪念日','Anniversary',7,'翻了翻相册才发现，\n我最喜欢的日子，都有你。','下一年的今天，我们还来这里拍照吧。'],
-  ['说声谢谢','Thank you',5,'那天你说「我在」，\n我记到现在。谢谢你。','谢谢你，接住了那天不太开心的我。'],
-  ['毕业赠言','Graduation',11,'祝我们各自去远方，\n也别忘了常常见面。','毕业快乐！下次见面，记得带上新故事。'],
-  ['婚礼请柬','Wedding',12,'我们要结婚啦，等你来！','想和你一起，举杯庆祝这一天。']
-]
+  ['生日快乐','Birthday',2],
+  ['圣诞祝福','Christmas',9],
+  ['心动表白','Love',12],
+  ['纪念日','Anniversary',7],
+  ['说声谢谢','Thank you',5],
+  ['毕业赠言','Graduation',11],
+  ['婚礼请柬','Wedding',12]
+].map((entry,index)=>entry.concat(words[index].slice(0,2)))
 export const envelopes=['丝绒天鹅','象牙火漆','雾蓝透纸','蔷薇信鸽','云端来信','勿忘我','雾蓝蕾丝','钴蓝丝带',
   '天使来信','粉雾小鹿','花体邮戳','白纱蕾丝','柠檬丝带','樱桃格纹','日光波纹','绣花缎带']
 // Positions refer to the 560 × 700 print grid, independent of preview size.
@@ -66,39 +68,7 @@ export const paperSets=[
 export const groupFor=i=>paperSets.findIndex(list=>list.includes(i))
 export const isWedding=i=>groupFor(i)===6
 export const limitFor=i=>papers[i][5].length
-// Layout-specific suggestions also fit the narrow windows on records and postage stamps.
-const messages={
-  12:'遇见你，是我抽到的\n最幸运的一张牌。',
-  13:'我喜欢你。\n这封信，等你回音。',
-  14:'想把我们的合照，\n戴在离心跳最近的地方。',
-  15:'有一句话，\n我想当面再说一遍。\n我喜欢你。',
-  16:'这一天，\n是我想年年庆祝的日子。',
-  17:'这首歌一响，\n我又坐回那年\n你的身旁。',
-  18:'谢谢你总能听懂，\n我没说完的那半句。',
-  19:'今晚的座位留给你，\n以后每一年也是。',
-  20:'山高路远，\n常常见面。',
-  21:'毕业快乐！\n下次见面，记得带上新故事。',
-  22:'寿星请闭眼，\n今天的好运都归你。',
-  23:'谢谢你绕了好远的路，\n只为送我回家。',
-  24:'圣诞快乐！\n天气再冷，也有你和我。',
-  25:'愿圣诞夜的风，\n把我的想念吹到你窗前。',
-  26:'把春天系个蝴蝶结送给你，\n生日快乐呀。',
-  27:'我们去过的地方，\n我都想和你再去一遍。',
-  28:'从那年初见，到今天毕业，\n最舍不得的还是你们。',
-  29:'诚邀你来，见证我们的婚礼。',
-  30:'请来吃喜糖，也来拥抱我们。',
-  31:'想把这份喜悦，亲手交给你。',
-  32:'我家两只猫，也邀请你来！',
-  33:'诚邀你出席我们的婚礼。',
-  34:'记得穿双好跳舞的鞋，\n来参加我们的婚礼。',
-  35:'一起举杯，庆祝我们结婚吧！',
-  36:'婚礼那天，等你来。',
-  37:'从第一张合照到今天，\n最喜欢的还是你。',
-  38:'海浪替我说，\n好喜欢你。',
-  39:'谢谢你每次路过，\n都记得给我带一朵花。',
-  40:'一口蛋糕，一个心愿。\n祝你生日快乐！'
-}
-export const suggestions=i=>[...new Set([messages[i],...occasions[groupFor(i)].slice(3)].filter(Boolean))]
+export const suggestions=i=>[openings[i],...words[groupFor(i)]]
 export function today(){
   const d=new Date()
   return [d.getFullYear(), d.getMonth()+1, d.getDate()].map(v=>String(v).padStart(2,'0')).join('-')
@@ -115,10 +85,10 @@ export function loadImage(src){
     image.src=src
   })
 }
-export async function proofAssets(i,photos=[]){
+export async function proofAssets(i,photos=[],font=0){
   const [paper,images]=await Promise.all([loadImage(paperURL(i)), !limitFor(i)?[]:photos.length ?
     Promise.all(photos.map(loadImage)) :
-    (atlas??=loadImage('assets/photos.webp')).then(source=>papers[i][5].map(n=>({source,n}))),preparePostFonts()])
+    (atlas??=loadImage('assets/photos.webp')).then(source=>papers[i][5].map(n=>({source,n}))),prepareEditorFonts(font)])
   return {paper,images}
 }
 function wrapText(ctx,message,width){
@@ -183,7 +153,7 @@ function invitation(ctx,p,box,linesHeight){
   const [cx,top,width,bottom]=i===36?[183,131,207,282]:box
   const names=[p.weddingOne,p.weddingTwo].map(v=>v?.trim()).filter(Boolean)
   const couple=names.join('  &  ')
-  const when=[p.weddingDate?.replaceAll('-',' · '),p.weddingTime].filter(Boolean).join('    ')
+  const when=[p.weddingDate?.replace(/-/g,' · '),p.weddingTime].filter(Boolean).join('    ')
   const place=p.weddingPlace?.trim()
   ctx.font='500 17px Georgia, "OS Serif", serif'
   const details=[when,...(place?wrapText(ctx,place,width-2):[])].filter(Boolean)
@@ -269,6 +239,7 @@ export function printPost(canvas,p,{paper,images}){
     ctx.shadowBlur=5
   }
   const ok=write(ctx,p)
+  paintStickers(ctx,p.stickers)
   ctx.restore()
   return ok
 }

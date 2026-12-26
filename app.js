@@ -1,13 +1,16 @@
 import {prefs,project,designs,kinds,put,remove,readAll,uid,question,captions} from './store.js'
 import {view,s,examples,featured} from './views.js'
 import {mountGallery,bindGallery,turnReel,flipBook,jumpTo,toggleChapters,settleDeck} from './gallery.js'
-import {source,dispose,icon,btn,pill,ib,esc,field,photo,results,navigation,phrases,blessings} from './views.js'
+import {source,dispose,icon,btn,pill,ib,esc,field,photo,results,navigation,phrases} from './views.js'
+import {classicWords} from './post-words.js'
 import {sheetMarkup,choiceRow,toolRow as row,snapshot,goodbye,threePrints,recipientGrid,notes} from './sheets.js'
 import {encode,photoFile,png,loadImage,drawCard,frame,sceneSources} from './media.js'
 import {papers} from './post-print.js'
 import {revokeLetter} from './post-cloud.js'
 import {postAction,isStationery,postView,mountPost,repaintPost,photoLimit,revokePost,startFraming,finishFraming} from './post.js'
 import {uiType,prepareType} from './typography.js'
+import {prepareEditorFonts} from './post-fonts.js'
+import {prepareCutouts} from './post-stickers.js'
 import {templateById,previewGroup,cardCount,thumbnail,renderPrint} from './library.js'
 
 import {beforeRender,afterRender,sheetIn} from './motion.js'
@@ -157,7 +160,7 @@ function render(top=false,swap=null){
     log.onscroll=()=>log.classList.toggle('hasPast',log.scrollTop>2)
     showLatestQuestion()
   }
-  if(s.page==='card')Promise.all([loadImage(source(p.photos[0])),prepareType(designs[p.template])]).then(([im])=>{
+  if(s.page==='card')Promise.all([loadImage(source(p.photos[0])),prepareEditorFonts(p.font??2),prepareCutouts(p.stickers)]).then(([im])=>{
     if(renderId===marker){
       cardImage=im
       startFraming($('#card'),{images:[im]},p,save,paint)
@@ -289,8 +292,13 @@ function rename(x){
     x.name=name;save(x);render()
   }},'rename',snapshot(x))
 }
+function copyFields(x){
+  if(!x||typeof x!=='object'||x instanceof Blob)return x
+  if(Array.isArray(x))return x.map(copyFields)
+  return Object.fromEntries(Object.entries(x).map(([name,value])=>[name,copyFields(value)]))
+}
 function clone(x,draft=false){
-  const copy=structuredClone(x)
+  const copy=typeof structuredClone==='function'?structuredClone(x):copyFields(x)
   copy.id=uid()
   delete copy.delivery
   delete copy.remoteLetter
@@ -378,7 +386,7 @@ async function demo(sample=false,chapter=0){
   const personal=x.photos.length>0
   if(!personal){
     x.from=sample?example.from:'';x.to=sample?example.to:''
-    x.text=blessings[0]
+    x.text=classicWords(template.id)[0]
     x.answers=(sample?example.lines:['有些瞬间，想再看一遍。','一张照片，一段回忆。','把这份故事，送给你。']).map(value=>({value,keep:true}))
     x.photos=sample?example.photos:[template.pic,template.pic,template.pic]
   }
@@ -560,6 +568,7 @@ async function action(key,offset=0){
     case 'generate':return generate()
     case 'cancel':job?.abort();job=null;s.page='board';return render()
     case 'blessing':{
+      const blessings=classicWords(p.template)
       const change=()=>{p.text=blessings[(blessings.indexOf(p.text)+1)%blessings.length];save();render()}
       if(p.text.trim())return confirmAction('换一句祝福？','当前祝福语会被替换。',change,'替换','replace')
       return change()
@@ -595,7 +604,7 @@ async function action(key,offset=0){
     case 'share':return share(x)
     case 'settings':return settings()
     case 'local':return sheet('照片与隐私','<p>原照片和草稿留在当前浏览器。微信收信码在本机生成，包含卡面文字和压缩后的照片，不上传到邮局。收信码不会自动过期，也无法撤销。</p><p>选择 7 天链接时，设备会加密成品图和信封编号，再上传到小忆邮局。可在原浏览器的作品页提前撤销。撤销不会删除已保存的副本，也不影响单独生成的微信收信码。</p><p>拿到完整链接或二维码的人都能拆信，请只发给收信人。清除站点数据会丢失作品和撤销凭据，请先保存成品。</p><p>本机版的局域网链接在 24 小时后或服务关闭时失效。</p>'+btn('close','知道了','primary'),{},'privacy')
-    case 'help':return sheet('帮助与反馈','<p>用 1–3 张照片制作 12 秒短片，或写一张贺卡。带相框的款式可放 1–6 张照片，免照片款可直接写字。</p><p>贺卡会在本机检测人脸位置，尽量把人物放在相框里。点「调整位置」可拖动和缩放照片，多图时点「排序与位置」可拖动缩略图换序。</p><p>生成时请保持页面打开。遇到问题时，可复制版本信息提供给项目作者。</p>'+btn('info','复制版本信息','primary'),{},'guide')
+    case 'help':return sheet('帮助与反馈','<p>用 1–3 张照片制作 12 秒短片，或写一张贺卡。带相框的款式可放 1–6 张照片，免照片款可直接写字。</p><p>贺卡会在本机自动取景。直接拖动卡面上的照片，双指缩放。多图可点「排序与位置」拖动缩略图换序。</p><p>点卡面右边的「贴纸」挑选图案。拖到喜欢的位置，点一下可以调整大小、旋转或删除。</p><p>微信好友取信失败时，可从「作品」里找到贺卡，点「生成微信收信码」或直接分享贺卡原图。收信码不会过期，无法撤销。</p>'+btn('info','复制版本信息','primary'),{},'guide')
     case 'info':await navigator.clipboard.writeText('OurStory 本地版 1.0 / '+navigator.userAgent);return notify('已复制版本信息')
   }
 }

@@ -25,10 +25,11 @@ export function remotePanel(p){
   const active=url&&(legacy||info.expiresAt>Date.now())
   const cloud=active?existingLink(info,url,legacy):`<p>${url?'上次的链接已到期。':''}成品会加密暂存 7 天，可以提前撤销。<br>${wechat?'需要连接邮局，部分网络可能无法使用。':'寄件人和收信人都无需登录。'}</p>
     ${btn('postRemote',icon('Share2',18)+(wechat?'生成 7 天链接':'生成收信链接和二维码'),'primary post-next')}`
-  if(!wechat)return cloud+directButton()
+  if(!wechat)return cloud+'<p class="direct-note">发到微信，建议用免上传的收信码。<br>收信码不会过期，发出后无法撤销。</p>'+directButton()
   const label=active?(legacy?'管理旧版链接':'管理已有的 7 天链接'):'其他方式 · 7 天可撤销链接'
   return `<p>免上传，好友扫码即可拆信。<br>${p.photos.length?'照片会压缩，':''}收信码不会过期，无法撤销。</p>
     ${directButton(true)}
+    ${btn('share:'+p.id,'直接分享贺卡原图','remote-lan')}
     <details class="remote-options"><summary>${label}</summary>${cloud}</details>`
 }
 

@@ -2,6 +2,7 @@ import {designs,styles,kinds} from './store.js'
 import {papers,paperSets,occasions,isWedding,groupFor,limitFor,proofAssets,printPost,suggestions} from './post-print.js'
 import {drawCard,loadImage} from './media.js'
 import {prepareType} from './typography.js'
+import {classicWords} from './post-words.js'
 
 // The original IDs and proof sheet slots are still used by saved projects.
 // Only the active designs can be selected, searched or opened as new cards.
@@ -50,7 +51,7 @@ export async function renderPrint(canvas,t,personal,src){
   if(t.post!=null){
     return printPost(canvas,samplePost(t.post),await proofAssets(t.post))
   }
-  const model=personal?{...personal,template:t.id}:{template:t.id,fit:'cover',text:'愿你每次许下的心愿，都有回音。'}
+  const model=personal?{...personal,template:t.id}:{template:t.id,fit:'cover',text:classicWords(t.id)[0]}
   const [image]=await Promise.all([src?loadImage(src):(atlas??=loadImage('assets/photos.webp')),prepareType(t)])
   return drawCard(canvas,model,src?image:{image,pic:t.pic})
 }

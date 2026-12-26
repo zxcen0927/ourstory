@@ -1,13 +1,15 @@
 import {s,icon,header,source,esc,photo,btn,ib} from './views.js'
 import {project} from './store.js'
 import {png} from './media.js'
-import {postFonts} from './post-fonts.js'
+import {postFonts,preparePostFonts} from './post-fonts.js'
+import {board,fontChoices,showStickers,mountStickers} from './post-decorate.js'
+import {prepareCutouts} from './post-stickers.js'
 import {occasions,papers,envelopes,envURL,paperURL,proofAssets,printPost,limitFor,paperSets,groupFor,isWedding,today,suggestions} from './post-print.js'
 import {letterHTML,animateLetter} from './letter.js'
 import {downloadLetter} from './post-file.js'
 import {qrData} from './post-qr.js'
 import {subject,focusThumbnail} from './post-focus.js'
-import {arrangePhotos} from './post-arrange.js'
+import {arrangePhotos,bindPhotoGestures} from './post-arrange.js'
 import {pages,local} from './post-cloud.js'
 import {remotePanel,remoteAction} from './post-send.js'
 import {thumbnail,templateById,countLabel,samplePost} from './library.js'
@@ -78,7 +80,7 @@ function choosePaper(p){
   return `${header(occasions[group][0],btn('postTypes','换用途'),back)}${step(1)}
     <div class="post-display">${art(i,true)}</div>
     <div class="post-turn">
-      ${ib('postFlip:'+ids.at(index-1),'ChevronLeft','上一款','post-prev')}
+      ${ib('postFlip:'+ids[(index+ids.length-1)%ids.length],'ChevronLeft','上一款','post-prev')}
       <div aria-live="polite"><b>${papers[i][0]}</b><small>${capacity(i)}　·　${index+1} / ${ids.length}</small></div>
       ${ib('postFlip:'+ids[(index+1)%ids.length],'ChevronRight','下一款','post-after')}
     </div>
@@ -103,9 +105,9 @@ function editor(p){
   return `${header(wedding?'写婚礼请柬':'写下祝福',btn('save','存草稿'),'postChange')}${step(2)}
     <div class="post-desk">
       <div class="post-proof">
-        ${btn(canZoom?'postZoom':'pick',art(p.post,true),'post-live',canZoom?'放大查看':'选择照片')}
+        ${board(btn(canZoom?'postZoom':'pick',art(p.post,true),'post-live',p.photos.length?'拖动照片、双指缩放，点按预览':canZoom?'放大查看':'选择照片'),groupFor(p.post))}
         <div class="post-meta">
-          ${p.photos.length?btn('postArrange',icon('Frame',16)+(p.photos.length>1?'排序与位置':'调整位置'),'post-adjust'):''}
+          ${p.photos.length?btn('postArrange',icon('Frame',16)+(p.photos.length>1?'拖动照片 · 排序':'拖动照片 · 缩放'),'post-adjust'):''}
           <span data-focus-status role="status">${canZoom?'点击放大':'示例照片'}</span>
           ${btn('postChange',papers[p.post][0]+' '+icon('Replace',14),'','换模板')}
         </div>
@@ -120,7 +122,7 @@ function editor(p){
           <textarea data-input="text" aria-label="${wedding?'邀请语':'祝福语'}" aria-describedby="post-error" placeholder="写下想说的话…" rows="2" maxlength="72">${esc(p.text)}</textarea>
           <div>${btn('postSuggest',icon('RefreshCw',14)+'换一句')}<small data-count="text">${p.text.length} / 72</small></div>
         </div>
-        <div class="post-fonts" aria-label="艺术字体">${postFonts.map((f,i)=>choice('postFont:'+i,`<span style="font-family:'${f.family}';font-weight:${f.weight}">${f.name}</span>`,'post-font',p.font===i,f.name)).join('')}</div>
+        ${fontChoices(p)}
         <small id="post-error" role="alert"></small>
         <div class="post-bottom">${next('postProof','挑选信封')}</div>
       </div>
@@ -167,7 +169,9 @@ export function postView(p){
 let current
 export function startFraming(canvas,art,p,save,redraw=repaintPost){
   p.framing=p.photos.map((_,i)=>p.framing?.[i]||{})
-  const job=current={canvas,art,project:p}
+  const job=current={canvas,art,project:p,redraw}
+  bindPhotoGestures(job,save,redraw)
+  job.paste=mountStickers(job,save)
   redraw()
   const status=$('[data-focus-status]')
   const label=status.textContent
@@ -246,7 +250,7 @@ export function mountPost(p,notify,save,render){
     const compare=s.page==='papers'&&p?.post!=null
     const model=editor?p:compare?{...p,post:i,text:greeting(i,p)}:samplePost(i)
     const photos=editor||compare?p.photos.slice(0,limitFor(i)).map(source):[]
-    proofAssets(i,photos).then(art=>{
+    Promise.all([proofAssets(i,photos,model.font),prepareCutouts(model.stickers)]).then(([art])=>{
       if(!canvas.isConnected)return
       if(editor)startFraming(canvas,art,p,save)
       else printPost(canvas,model,art)
@@ -302,14 +306,31 @@ export async function postAction(a,n,p,api){
     }
     case 'postSuggest':{
       const lines=suggestions(p.post),idx=lines.indexOf(p.text)
-      const use=()=>{p.text=lines[(idx+1)%lines.length];save();render()}
+      const use=()=>{
+        const input=$('.post-note textarea')
+        input.value=lines[(idx+1)%lines.length]
+        input.dispatchEvent(new Event('input',{bubbles:true}))
+      }
       if(p.text.trim()&&idx<0)return confirmAction('替换祝福语？','你写的文字会被新句子替换。',use,'换一句')
       return use()
     }
+    case 'postStickers':return showStickers(sheet)
+    case 'postPaste':
+      if(!current?.canvas.isConnected||current.project!==p)return notify('正在准备卡面，请稍候再贴')
+      return current.paste(n,notify)
     case 'postFont':{
+      const canvas=current?.canvas
+      if(!postFonts[n])return
+      const message='正在载入字体…'
+      busy(true,message)
+      try{
+        const ready=await Promise.race([preparePostFonts(n,isWedding(p.post)),new Promise(r=>setTimeout(()=>r(false),12000))])
+        if(!ready)return notify('字体未能载入，请稍后重试')
+      }finally{busy(false,message)}
+      if(canvas&&!canvas.isConnected)return
       p.font=n;save()
       document.querySelectorAll('.post-font').forEach((el,i)=>el.setAttribute('aria-pressed',i===n))
-      return repaintPost()
+      return current?.redraw?.()??repaintPost()
     }
     case 'postArrange':
       if(!current||!current.canvas.isConnected)return notify('正在准备照片，请稍候')

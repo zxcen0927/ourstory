@@ -1,8 +1,10 @@
 // Keep only the bundled app files here. Photos, messages and drafts stay in IndexedDB.
 const isPages=self.location.hostname.endsWith('.github.io')
 const namespace=isPages?'ourstory-pages-'+self.registration.scope:'ourstory-shell-'
-const cacheName=namespace+'v33'
+const cacheName=namespace+'v35'
 const files=[
+  'post-words.js','post-stickers.js','post-decorate.js','assets/type-Labels-v1.mjs','assets/romance.png',
+  ...['Joy','Brush','Long','Butter'].map(name=>'assets/type-'+name+'-v1.mjs'),
   'library.js','assets/post-prints.jpg','post.js','post.css','post-print.js','post-fonts.js','post-file.js','post-qr.js','vendor/qrcode-generator.mjs',
   'post-frames.js','post-focus.js','post-detect.js','post-arrange.js','post-cloud.js','post-direct.js','post-send.js',
   'vendor/face-api-0.22.2.min.js','vendor/tiny-face-weights.js',

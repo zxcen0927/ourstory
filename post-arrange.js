@@ -6,17 +6,121 @@ import {focusThumbnail} from './post-focus.js'
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v))
 
+// Coordinates are always in the unrotated 560 × 700 print, even on classic cards
+// whose entire preview (in addition to the individual photograph) is tilted.
+function pointerMap(canvas){
+  const rect=canvas.getBoundingClientRect()
+  const transform=getComputedStyle(canvas).transform
+  if(transform==='none')return e=>({
+    x:(e.clientX-rect.left)*560/rect.width,
+    y:(e.clientY-rect.top)*700/rect.height
+  })
+  const inverse=new DOMMatrix(transform).inverse()
+  return e=>{
+    const p=inverse.transformPoint({
+      x:e.clientX-rect.left-rect.width/2,y:e.clientY-rect.top-rect.height/2
+    })
+    return {x:280+p.x*560/canvas.offsetWidth,y:350+p.y*700/canvas.offsetHeight}
+  }
+}
+
+// Keep the source point under the fingers stationary during a pinch. Changing
+// the finger count rebases the gesture so the photo never jumps between modes.
+function gestureCrop({x,y,dw,dh,zoom},start,now){
+  const next=clamp(zoom*now.distance/start.distance,.25,3)
+  return {
+    x:clamp(x+(start.x-now.x*zoom/next)/dw,0,1),
+    y:clamp(y+(start.y-now.y*zoom/next)/dh,0,1),
+    zoom:next
+  }
+}
+
+function bindDrag(canvas,frames,{select,crop,update,finish,blocked}){
+  const el=canvas.closest('.post-live')||canvas
+  const points=new Map()
+  let map,frame,start,initial,moved=false,dirty=false,origin
+  function sample(){
+    const [a,b=a]=points.values()
+    const center=frame.transform.inverse().transformPoint({x:(a.x+b.x)/2,y:(a.y+b.y)/2})
+    return {x:center.x,y:center.y,distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
+  }
+  function rebase(){
+    start=sample()
+    initial=crop(frame)
+  }
+  el.addEventListener('pointerdown',e=>{
+    if(e.button!==0||points.size>=2||blocked?.())return
+    if(!points.size){
+      map=pointerMap(canvas)
+      const pt=map(e)
+      moved=dirty=false
+      frame=select(frameAt(frames,pt.x,pt.y))
+      if(!frame)return
+      origin={x:e.clientX,y:e.clientY}
+    }else moved=true
+    points.set(e.pointerId,map(e))
+    el.setPointerCapture(e.pointerId)
+    rebase()
+  })
+  el.addEventListener('pointermove',e=>{
+    if(!points.has(e.pointerId))return
+    if(!moved&&Math.hypot(e.clientX-origin.x,e.clientY-origin.y)<4)return
+    moved=dirty=true
+    points.set(e.pointerId,map(e))
+    update(frame,gestureCrop(initial,start,sample()))
+  })
+  const end=e=>{
+    if(!points.delete(e.pointerId))return
+    if(points.size)rebase()
+    else if(dirty)finish?.()
+  }
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(type,end)
+  // The same button still opens a full preview on a tap or keyboard activation.
+  el.addEventListener('click',e=>{
+    if(moved&&e.detail){e.preventDefault();e.stopPropagation()}
+  })
+  return ()=>points.size>0
+}
+
+export function bindPhotoGestures({canvas,project:p,art},save,redraw){
+  if(!p.photos.length)return
+  const frames=p.post==null?[classicFrame(p)]:photoLayout(p.post,p.photos.length).frames
+  const mode=p.fit||'cover'
+  const el=canvas.closest('.post-live')||canvas
+  el.dataset.movable=''
+  el.title='拖动照片调整位置，双指缩放'
+  let render
+  bindDrag(canvas,frames,{
+    select:hit=>hit||(p.photos.length===1?frames[0]:null),
+    crop:f=>placement(f,frames,art.images[f.index],p.framing[f.index],mode),
+    update(f,value){
+      p.framing[f.index][mode]=value
+      render??=requestAnimationFrame(()=>{
+        render=null
+        if(canvas.isConnected)redraw()
+      })
+    },
+    finish(){
+      if(!canvas.isConnected)return
+      if(render!=null){cancelAnimationFrame(render);render=null;redraw()}
+      save(p)
+    }
+  })
+}
+
 // Edit a local copy. A photo, its face bounds and its manual crop move together.
 export function arrangePhotos(job,{sheet,save,render}){
   const {project:p,art}=job
+  // Each edit replaces a whole crop. A shallow copy also works on WebViews
+  // predating structuredClone, where the dialog used to fail before opening.
   const order=p.photos.map((file,i)=>({
-    file,original:i,image:art.images[i],framing:structuredClone(p.framing[i])
+    file,original:i,image:art.images[i],framing:{...p.framing[i]}
   }))
   const multi=order.length>1,mode=p.fit||'cover'
   const frames=p.post==null?[classicFrame(p)]:photoLayout(p.post,order.length).frames
   const index=()=>order.indexOf(active)
   const slot=()=>frames.find(f=>f.index===index())
-  let active=order[0],frame=slot(),pan,drag
+  let active=order[0],frame=slot(),drag
   const crop=()=>placement(frame,frames,active.image,active.framing,mode)
   const strip=multi?`<div class="arrange-strip" role="group" aria-label="照片顺序">
       ${order.map((_,i)=>btn('framePick'+i,'<img draggable="false" alt=""><span>'+(i+1)+'</span>','','选择照片 '+(i+1))).join('')}
@@ -29,7 +133,7 @@ export function arrangePhotos(job,{sheet,save,render}){
   sheet(multi?'排序与位置':'调整位置',`
     <div class="arrange-body">
       <canvas width="840" height="1050" tabindex="0" aria-label="拖动照片或使用方向键调整位置"></canvas>
-      <small>${multi?'拖动卡片里的照片调整位置，拖动缩略图排序':'拖动照片调整位置，滑动下方滑杆缩放'}</small>
+      <small>${multi?'拖动照片，双指缩放。拖动下方缩略图换序。':'拖动照片调整位置，双指或滑杆缩放。'}</small>
       ${strip}
       <div class="arrange-scale">
         <label for="photoScale">缩放</label>
@@ -101,15 +205,6 @@ export function arrangePhotos(job,{sheet,save,render}){
     order.splice(to,0,...order.splice(index(),1))
     select(to)
   }
-  function position({x,y,zoom,dw,dh},dx,dy){
-    const {a,b,c,d}=frame.transform
-    active.framing[mode]={
-      x:clamp(x-(a*dx+b*dy)/dw,0,1),
-      y:clamp(y-(c*dx+d*dy)/dh,0,1),
-      zoom
-    }
-    paint()
-  }
   scale.oninput=()=>{
     const {x,y}=crop()
     active.framing[mode]={x,y,zoom:scale.value/100}
@@ -120,29 +215,22 @@ export function arrangePhotos(job,{sheet,save,render}){
     if(!delta)return
     e.preventDefault()
     const step=e.shiftKey?12:3
-    position(crop(),delta[0]*step,delta[1]*step)
+    const {a,b,c,d}=frame.transform,dx=delta[0]*step,dy=delta[1]*step
+    const start={x:0,y:0,distance:1}
+    active.framing[mode]=gestureCrop(crop(),start,{x:a*dx+b*dy,y:c*dx+d*dy,distance:1})
+    paint()
   }
-  canvas.onpointerdown=e=>{
-    if(e.button!==0||!e.isPrimary||drag)return
-    const rect=canvas.getBoundingClientRect(),k=560/rect.width
-    const hit=frameAt(frames,(e.clientX-rect.left)*k,(e.clientY-rect.top)*k)
-    if(hit)select(hit.index,hit)
-    pan={id:e.pointerId,x:e.clientX,y:e.clientY,k,start:crop()}
-    canvas.setPointerCapture(e.pointerId)
-  }
-  canvas.onpointermove=e=>{
-    if(!pan||pan.id!==e.pointerId)return
-    const dx=e.clientX-pan.x,dy=e.clientY-pan.y
-    if(!pan.moved&&Math.hypot(dx,dy)<2)return
-    pan.moved=true
-    position(pan.start,dx*pan.k,dy*pan.k)
-  }
-  canvas.onlostpointercapture=e=>{if(pan?.id===e.pointerId)pan=null}
+  const panning=bindDrag(canvas,frames,{
+    blocked:()=>drag,
+    select(hit){if(hit)select(hit.index,hit);return frame},
+    crop,
+    update(f,value){active.framing[mode]=value;paint()}
+  })
   if(multi){
     // Capture on the strip so a drop cannot also click the old thumbnail.
     list.onpointerdown=e=>{
       const b=e.target.closest('button')
-      if(!b||e.button!==0||!e.isPrimary||pan)return
+      if(!b||e.button!==0||!e.isPrimary||panning())return
       const from=thumbs.indexOf(b)
       select(from)
       drag={id:e.pointerId,from,to:from,x:e.clientX,centers:thumbs.map(t=>{
@@ -159,7 +247,7 @@ export function arrangePhotos(job,{sheet,save,render}){
       drag.to=distances.indexOf(Math.min(...distances))
       thumbs.forEach((b,i)=>{
         const shift=i>from&&i<=drag.to?-1:i<from&&i>=drag.to?1:0
-        const tx=i===from?clamp(dx,centers[0]-centers[from],centers.at(-1)-centers[from]):centers[i+shift]-centers[i]
+        const tx=i===from?clamp(dx,centers[0]-centers[from],centers[centers.length-1]-centers[from]):centers[i+shift]-centers[i]
         b.style.transform=`translateX(${tx}px)`
       })
     }

@@ -4,6 +4,7 @@ import {readURL,finishedImage,sealBytes,openBytes} from './post-cloud.js'
 import {papers,limitFor,isWedding,printPost,paperURL,envURL,loadImage,envelopes} from './post-print.js'
 import {preparePostFonts,postFonts} from './post-fonts.js'
 import {photoLayout} from './post-frames.js'
+import {validStickers,readerCutouts,vintage} from './post-stickers.js'
 
 const maxLength=1850
 const grid=n=>Math.ceil(Math.sqrt(n))
@@ -14,7 +15,9 @@ const printedFields=i=>fields.concat(isWedding(i)?wedding:i===16?['postDate']:[]
 function describe(p){
   const count=Math.min(limitFor(p.post),p.photos.length)
   // Do not include unprinted wedding fields, hidden photo areas or the draft.
-  return [p.post,p.envelope,p.font??0,count,...printedFields(p.post).map(key=>p[key]||'')]
+  const data=[p.post,p.envelope,p.font??0,count,...printedFields(p.post).map(key=>p[key]||'')]
+  if(p.stickers?.length)data.push(p.stickers)
+  return data
 }
 
 function model(data){
@@ -23,8 +26,10 @@ function model(data){
   if(!data.slice(0,4).every(Number.isInteger)||!papers[post]||!envelopes[envelope]||!postFonts[font]||
     !Number.isInteger(count)||count<0||count>limitFor(post)||(!count&&limitFor(post)))throw Error('invalid')
   const keys=printedFields(post)
+  const stickers=strings.length>keys.length?strings.pop():[]
+  if(!validStickers(stickers))throw Error('invalid')
   if(strings.length!==keys.length||strings.some(s=>typeof s!=='string'||s.length>100))throw Error('invalid')
-  const p={post,envelope,font}
+  const p={post,envelope,font,stickers}
   keys.forEach((key,i)=>{p[key]=strings[i]})
   return {p,count,frames:photoLayout(post,count).frames}
 }
@@ -106,13 +111,33 @@ async function unpack(hash){
   return {p,images}
 }
 
+async function readerPaper(post){
+  for(let attempt=0;attempt<2;attempt++){
+    let timer
+    try{
+      return await Promise.race([
+        loadImage(paperURL(post)+(attempt?'?retry=1':'')),
+        new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('paper')),attempt?9000:6500)})
+      ])
+    }catch{
+      if(attempt)throw Error('paper')
+    }finally{clearTimeout(timer)}
+  }
+}
+
 export async function readDirect(hash){
   const {p,images}=await unpack(hash).catch(()=>{throw Error('invalid')})
-  const [paper]=await Promise.all([loadImage(paperURL(p.post)),preparePostFonts(p.font,isWedding(p.post))])
+  // Start downloading the envelope alongside the paper. Slow fonts must not
+  // prevent reading the message over a mobile connection.
+  const envelope='./'+envURL(p.envelope)
+  const cover=loadImage(envelope).catch(()=>null)
+  const fonts=Promise.race([preparePostFonts(p.font,isWedding(p.post)),new Promise(r=>setTimeout(r,2800))])
+  const [paper,,complete]=await Promise.all([readerPaper(p.post),fonts,readerCutouts(p.stickers)])
+  if(!complete)p.stickers=p.stickers.filter(([id])=>id<vintage)
   const canvas=document.createElement('canvas')
   canvas.width=960;canvas.height=1200
   if(!printPost(canvas,p,{paper,images}))throw Error('layout')
   const image=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))
   if(!image)throw Error('image')
-  return {card:URL.createObjectURL(image),envelope:'./'+envURL(p.envelope),format:'png'}
+  return {card:URL.createObjectURL(image),envelope,cover,format:'png',missingStickers:!complete}
 }

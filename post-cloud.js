@@ -14,7 +14,7 @@ const keyPattern=/^[a-zA-Z0-9_-]{43}$/
 // credential are separate and never sent together.
 async function relayRequest(path,body){
   const ctrl=new AbortController()
-  const timer=setTimeout(()=>ctrl.abort(),30000)
+  const timer=setTimeout(()=>ctrl.abort(),body===undefined?12000:30000)
   try{
     const response=await fetch(relay+path,{
       method:body===undefined?'GET':'POST',body,credentials:'omit',
@@ -57,9 +57,9 @@ export function letterURL(info){
 function encode(bytes){
   let binary=''
   for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192))
-  return btoa(binary).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+  return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
 }
-const decode=str=>Uint8Array.from(atob(str.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
+const decode=str=>Uint8Array.from(atob(str.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))
 
 const bytesOf=blob=>typeof blob.arrayBuffer==='function'?blob.arrayBuffer():new Promise((resolve,reject)=>{
   const reader=new FileReader()

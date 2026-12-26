@@ -1,3 +1,5 @@
+import {postFonts} from './post-fonts.js'
+import {paintStickers} from './post-stickers.js'
 import {designs,captions} from './store.js'
 import {paintFrame} from './post-frames.js'
 import * as mp4 from './vendor/mp4-muxer.mjs'
@@ -76,11 +78,11 @@ function wrap(ctx,text,width){
   }
   return lines
 }
-function message(ctx,text,y,w,h,size,align='center',serif=false){
+function message(ctx,text,y,w,h,size,align='center',serif=false,face){
   let lines,lh
   // A 1080px master is shown at roughly a third of its original size.
   for(;size>=30;size-=2){
-    ctx.font=serif?font(size,500,letterFace):font(size,550)
+    ctx.font=face?font(size,face.weight,'"'+face.family+'", '+letterFace):serif?font(size,500,letterFace):font(size,550)
     lines=wrap(ctx,text,w)
     lh=size*(size<=48?1.5:1.3)
     if(lines.length*lh<=h)break
@@ -136,9 +138,13 @@ export function drawCard(el,p,img){
   stamp(ctx,t,540,824,accent)
   ctx.fillStyle=ink
   if(p.to){ctx.font=font(36,650);ctx.fillText('亲爱的'+p.to,540,902,884)}
-  const ok=message(ctx,p.text,p.to?926:870,886,p.to?272:328,54,letter?'left':'center',true)
+  const ok=message(ctx,p.text,p.to?926:870,886,p.to?272:328,54,letter?'left':'center',true,postFonts[p.font])
   ctx.fillStyle=accent;ctx.font=font(40,500,letterFace)
   ctx.fillText(p.from?'—  '+p.from:'✦',540,1272,890)
+  ctx.save()
+  ctx.scale(1080/560,1350/700)
+  paintStickers(ctx,p.stickers)
+  ctx.restore()
   return ok
 }
 export function sceneSources(p,images){
