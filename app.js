@@ -5,6 +5,7 @@ import {source,dispose,icon,btn,pill,ib,esc,field,photo,results,navigation,phras
 import {sheetMarkup,choiceRow,toolRow as row,snapshot,goodbye,threePrints,recipientGrid,notes} from './sheets.js'
 import {encode,photoFile,png,loadImage,drawCard,frame,sceneSources} from './media.js'
 import {papers} from './post-print.js'
+import {revokeLetter} from './post-cloud.js'
 import {postAction,isStationery,postView,mountPost,repaintPost,photoLimit,revokePost,startFraming,finishFraming} from './post.js'
 import {uiType,prepareType} from './typography.js'
 import {templateById,previewGroup,cardCount,thumbnail,renderPrint} from './library.js'
@@ -87,7 +88,11 @@ function route(x){
   if(job){job.abort();job=null}
   const [page,id,idx]=location.hash.slice(2).split('/')
   p=x||s.items.find(x=>x.id===id)
-  t=(page==='preview'&&!p?templateById(idx):designs[idx])||designs[p?.template]
+  if(page==='preview'){
+    t=templateById(idx)
+    if(!t&&p)t=templateById(p.template)||designs[p.kind==='card'?2:0]
+    if(!t)return go('templates',null,null,true)
+  }else t=designs[idx]||designs[p?.template]
   if(page==='papers')s.postSelection=Number.isInteger(+idx)&&+idx>=0&&+idx<papers.length?+idx:0
   const outer=['occasions','catalog','papers','home','templates','create','works','me','history','favorites']
   if(['papers','catalog','occasions'].includes(page)&&p&&(p.post==null||p.output))return go(p.output?'finished':p.step,p,null,true)
@@ -299,8 +304,19 @@ function clone(x,draft=false){
 function more(x){
   sheet(x.name,row('open:'+x.id,x.output?'预览':'继续编辑')+(x.output?row('change','重新编辑')+row('download:'+x.id,'下载')+row('share:'+x.id,'分享'):'')+row('rename:'+x.id,'改名')+row('clone','复制')+row('delete','删除'),{
     change(){clone(x,true)},clone(){clone(x)},delete(){
-      confirmAction('删除这份作品？','这份作品和其中的照片将从本机移除，其他作品不受影响。',async()=>{
-        try{await revokePost(x);await remove(x.id);s.items=s.items.filter(i=>i!==x);unsaved.delete(x.id);render()}catch{notify('无法删除，请稍后重试')}
+      const remote=x.remoteLetter
+      const active=remote?.expiresAt>Date.now()
+      const notice=active?'同时会撤销收信链接和二维码。':remote&&!remote.expiresAt?'旧版 Gist 链接仍会生效。':'其他作品不受影响。'
+      confirmAction('删除这份作品？','这份作品和其中的照片将从本机移除。'+notice,async()=>{
+        const label='正在删除作品…'
+        busy(true,label)
+        try{
+          if(active)await revokeLetter(remote)
+          await revokePost(x)
+          await remove(x.id)
+          s.items=s.items.filter(i=>i!==x);unsaved.delete(x.id);render()
+        }catch{notify('删除未完成，请检查网络后重试')}
+        finally{busy(false,label)}
       },'删除','remove',goodbye(x,0))
     }
   },'work',snapshot(x))
@@ -319,6 +335,9 @@ async function share(x){
   const data={files:[fileOf(x)],title:x.name}
   if(navigator.canShare?.(data)){
     try{await navigator.share(data);return}catch(e){if(e.name==='AbortError')return}
+  }
+  if(x.post!=null){
+    return sheet('分享贺卡图','<img class="post-zoom" src="'+source(x.output)+'" alt="贺卡成品"><p>长按贺卡图发送或保存，也可以下载后转发。</p>'+btn('download:'+x.id,'保存贺卡图','primary'),{},'share')
   }
   sheet('分享文件',`<p>当前环境无法直接分享文件。请先下载，再通过微信或其他应用发送给对方。</p>${btn('download:'+x.id,'保存到本机','primary')}`,{},'share')
 }
@@ -471,7 +490,7 @@ async function action(key,offset=0){
     case 'reset':reset();return render()
     case 'fav':prefs.favs=prefs.favs.includes(n)?prefs.favs.filter(id=>id!==n):[n,...prefs.favs];persist(prefs);return render()
     case 'preview':return go('preview',null,n)
-    case 'switch':return go('preview',p,p.template)
+    case 'switch':return go('preview',p,templateById(p.template)?.id??(p.kind==='card'?2:0))
     case 'reel':return turnReel(n)
     case 'reelTo':return jumpTo(n)
     case 'pull':return toggleChapters(!s.expanded)
@@ -575,7 +594,7 @@ async function action(key,offset=0){
     case 'download':return download(x)
     case 'share':return share(x)
     case 'settings':return settings()
-    case 'local':return sheet('照片与隐私','<p>照片和草稿保存在当前浏览器。选择异地分享时，加密的成品和信封编号会保存在你的 GitHub Gist，直到你删除它。完整收信链接中带有解密所需的信息，请只发给收信人。</p><p>本机版的局域网分享在 24 小时后或服务关闭时失效。已下载的副本会保留。清除站点数据可能丢失本机作品和链接，请先保存。</p>'+btn('close','知道了','primary'),{},'privacy')
+    case 'local':return sheet('照片与隐私','<p>原照片和草稿留在当前浏览器。生成收信链接时，手机或电脑会先将成品图和信封编号加密，再上传到小忆邮局。链接与二维码 7 天后失效，可在原浏览器的作品页提前撤销。</p><p>拿到完整链接或二维码的人都能拆信，请只发给收信人。撤销不会删除已保存的副本。清除站点数据会丢失作品和撤销凭据，请先撤销链接并保存成品。</p><p>本机版的局域网链接在 24 小时后或服务关闭时失效。</p>'+btn('close','知道了','primary'),{},'privacy')
     case 'help':return sheet('帮助与反馈','<p>用 1–3 张照片制作 12 秒短片，或写一张贺卡。带相框的款式可放 1–6 张照片，免照片款可直接写字。</p><p>贺卡会在本机检测人脸位置，尽量把人物放在相框里。点「调整位置」可拖动和缩放照片，多图时点「排序与位置」可拖动缩略图换序。</p><p>生成时请保持页面打开。遇到问题时，可复制版本信息提供给项目作者。</p>'+btn('info','复制版本信息','primary'),{},'guide')
     case 'info':await navigator.clipboard.writeText('OurStory 本地版 1.0 / '+navigator.userAgent);return notify('已复制版本信息')
   }

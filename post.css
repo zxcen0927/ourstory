@@ -134,17 +134,15 @@
 .post-delivery p{text-align:center;font-size:.83rem;line-height:1.7;margin:1px 0 13px}
 .post-delivery .remote-lan{display:block;margin:10px auto 0;font-size:.84rem;color:#654b86;padding:4px}
 .remote-also{margin-top:14px;padding-top:14px;border-top:1px solid #c8bddb}
-.sheet .remote-steps p{margin:12px 0 6px;line-height:1.55;text-align:left;font-size:.92rem}
-.sheet .remote-steps small{display:block;line-height:1.6;margin:9px 0 11px;color:#694b84}
-.sheet .remote-steps input,.sheet .remote-steps textarea{width:100%;min-height:42px;padding:10px;background:#f2eefb;border-radius:12px;border:1px solid #ccc4db}
+.post-delivery .remote-share{margin-top:12px}
 .sheet .remote-go{display:block;padding:12px;border-radius:14px;text-align:center;color:#513572;font-weight:600;background:#ede6fa;text-decoration:none}
 .post-qr{display:flex;align-items:center;justify-content:center;gap:16px}
-.post-qr img{width:126px;image-rendering:pixelated}
+.post-qr img{width:min(48%,158px);image-rendering:pixelated}
 .post-qr b{font-size:1.05rem}
-.post-qr small{max-width:13em;margin:7px 0 3px}
-.post-qr button{font-size:.8rem;padding:7px 0;color:#944266}
+.post-qr small{display:block;max-width:13em;margin:7px 0 3px;line-height:1.6}
+.post-qr button{font-size:.85rem;min-height:40px;padding:7px 0;color:#944266}
 .post-link{display:flex;margin-top:12px;gap:6px;background:#f3eff9;border-radius:12px;padding:0 11px}
-.post-link input{height:43px;font-size:.8rem;color:#655679}
+.post-link input{flex:1;min-width:0;height:44px;font-size:.8rem;color:#655679}
 .post-link button{flex:none}
 .post-exports{display:flex;gap:9px;margin-top:14px}
 .post-exports button{flex:1;justify-content:center;border-radius:14px;background:#ece6f4;min-height:46px}

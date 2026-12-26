@@ -158,7 +158,7 @@ function finished(p){
     </div>
     <div class="post-delivery">${sharing(p)}</div>
     <div class="post-exports">${btn('postFile',icon('Mail',17)+'下载动态信件')}${btn('download:'+p.id,icon('Download',17)+'保存贺卡图')}</div>
-    <small class="post-offline">也可以直接发送动态信件文件，用浏览器打开即可拆信。</small>
+    <small class="post-offline">动态信件可作为文件发送，用浏览器打开即可拆信。</small>
     ${btn('go:works','我的作品 '+icon('ChevronRight',15),'post-works')}`
 }
 export function postView(p){
@@ -375,7 +375,7 @@ export async function postAction(a,n,p,api){
     case 'postFile':
       try{await downloadLetter(p)}catch{notify('动态信件下载失败，请先保存贺卡图')}
       return
-    case 'postRemote':case 'postRemoteCopy':case 'postManage':
+    case 'postRemote':case 'postRemoteCopy':case 'postRemoteShare':case 'postManage':
       return remoteAction(a,p,api)
     case 'postLink':{
       if(pages)return

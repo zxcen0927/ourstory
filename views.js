@@ -124,7 +124,7 @@ function create(){
     ${btn('go:occasions','<span class="print">'+pic(4)+'</span>'+mail()+tileInfo('电子贺卡','选张卡片，寄出心意','挑选用途'),'tile pink createcard')}
   </section></div>`
 }
-export const featured=[0,1,2,1029,3,1040,1017,6,1038,5].map(templateById)
+export const featured=[0,1,2,1029,3,1040,1017,6,1038,5,1002].map(templateById)
 const curated=()=>s.page==='templates'&&s.filter==='推荐'&&s.format==='全部'&&!s.query.trim()
 const cardMini=t=>'<span class="printThumb" aria-hidden="true" style="'+thumbnail(t)+'"></span>'
 const coverImage=t=>t.kind==='film'?pic(t.pic):'<span class="printCover" style="'+thumbnail(t)+'"></span>'
@@ -396,7 +396,7 @@ function me(){
         <span class="accountYi" aria-hidden="true">${yi(6)}</span>
         <div class="stats">
           ${metric('completed',count,'已完成')}${metric('drafts',pending.length,'草稿箱')}
-          ${metric('go:favorites',prefs.favs.length,'我的收藏')}${metric('go:history',prefs.history.length,'浏览记录')}
+          ${metric('go:favorites',prefs.favs.filter(templateById).length,'我的收藏')}${metric('go:history',prefs.history.filter(templateById).length,'浏览记录')}
         </div>
         ${banner}
       </div>

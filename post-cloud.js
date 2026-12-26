@@ -6,14 +6,46 @@ export const pages=!!document.querySelector('meta[name="ourstory-host"][content=
 export const local=['localhost','127.0.0.1'].includes(location.hostname)
 export const readURL=()=>pages?new URL('gift.html',document.baseURI).href:site+'gift.html'
 export const gistPattern=/^[a-f0-9]{32}$/
-export function gistAddress(str){
+const relay='https://ourstory-letters-0927.honey-iris-9322.chatgpt.site/letters'
+export const letterPattern=/^\d{13}-[a-f0-9]{32}$/
+const keyPattern=/^[a-zA-Z0-9_-]{43}$/
+
+// The relay receives only ciphertext. The fragment and the revocation
+// credential are separate and never sent together.
+async function relayRequest(path,body){
+  const ctrl=new AbortController()
+  const timer=setTimeout(()=>ctrl.abort(),25000)
   try{
-    const u=new URL(str.trim())
-    if(u.protocol!=='https:'||u.host!=='gist.github.com')return
-    const match=u.pathname.match(/^\/(?:([a-z0-9-]{1,39})\/)?([a-f0-9]{32})\/?$/i)
-    if(match)return {owner:match[1]||'',id:match[2].toLowerCase()}
-  }catch{return}
+    const response=await fetch(relay+path,{
+      method:body===undefined?'GET':'POST',body,credentials:'omit',
+      referrerPolicy:'no-referrer',cache:'no-store',signal:ctrl.signal
+    })
+    if(response.status===404||response.status===410)throw Error('expired')
+    if(response.status===429)throw Error('full')
+    if(!response.ok||Number(response.headers.get('content-length'))>950000)throw Error('unavailable')
+    return await response.text()
+  }finally{clearTimeout(timer)}
 }
+
+export async function sendLetter(p){
+  const {content,key}=await packLetter(p)
+  const {id,secret,expiresAt}=JSON.parse(await relayRequest('',content))
+  if(!letterPattern.test(id)||!gistPattern.test(secret)||expiresAt!==Number(id.slice(0,13)))throw Error('unavailable')
+  return {id,secret,expiresAt,key}
+}
+
+export async function revokeLetter(info){
+  if(!letterPattern.test(info?.id)||!gistPattern.test(info.secret))throw Error('invalid')
+  await relayRequest('/'+info.id+'/revoke',info.secret)
+}
+
+export function letterURL(info){
+  if(!info||!keyPattern.test(info.key))return ''
+  if(letterPattern.test(info.id))return readURL()+'#v2.'+info.id+'.'+info.key
+  if(!gistPattern.test(info.id))return ''
+  return readURL()+'#'+(info.owner?info.owner+'.':'')+info.id+'.'+info.key
+}
+
 function encode(bytes){
   let binary=''
   for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192))
@@ -48,7 +80,7 @@ export async function packLetter(p){
   return {content:prefix+encode(payload),key:encode(new Uint8Array(await crypto.subtle.exportKey('raw',key)))}
 }
 
-// GitHub hosts the ciphertext. Neither the complete link nor the key is part
+// Legacy links only. Neither the complete link nor the key is part
 // of the request to the API, even when the viewer has a signed-in session.
 export async function fetchLetter(id,owner=''){
   if(!gistPattern.test(id))throw Error('invalid')
@@ -78,9 +110,11 @@ export async function fetchLetter(id,owner=''){
 
 export async function readLetter(hash){
   if(hash==='#demo')return {card:'./assets/letter-demo.jpg',envelope:'./assets/post-env-12.png'}
-  const match=hash.match(/^#(?:([a-zA-Z0-9-]{1,39})\.)?([0-9a-f]{32})\.([A-Za-z0-9_-]{43})$/)
+  const current=hash.match(/^#(v2)\.(\d{13}-[a-f0-9]{32})\.([A-Za-z0-9_-]{43})$/)
+  const match=current||hash.match(/^#(?:([a-zA-Z0-9-]{1,39})\.)?([0-9a-f]{32})\.([A-Za-z0-9_-]{43})$/)
   if(!match)throw Error('invalid')
-  const content=await fetchLetter(match[2],match[1])
+  const content=current?await relayRequest('/'+match[2]):await fetchLetter(match[2],match[1])
+  if(!content.startsWith(prefix)||content.length>950000)throw Error('unavailable')
   try{
     const data=decode(content.slice(prefix.length))
     const key=await crypto.subtle.importKey('raw',decode(match[3]),'AES-GCM',false,['decrypt'])
