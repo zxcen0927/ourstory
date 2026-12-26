@@ -26,7 +26,7 @@ function art(i,large=false,personal=false){
 }
 const next=(a,t)=>btn(a,t+icon('ArrowRight',19),'primary post-next')
 const step=n=>`<ol class="post-progress" aria-label="制作进度">${['选用途','挑模板','写心意','装信封'].map((label,i)=>`<li ${n===i?'aria-current="step"':''}>${label}</li>`).join('')}</ol>`
-const face=i=>`<img src="${envURL(i)}" alt="${envelopes[i]}">`
+const face=(i,preview=false)=>`<img ${preview?'loading="lazy" fetchpriority="low"':'fetchpriority="high"'} src="${envURL(i)}" alt="${envelopes[i]}">`
 const badge=n=>'<span class="post-badge">'+icon('Check',n)+'</span>'
 export const isStationery=(page,p)=>['occasions','catalog','papers','write','envelopes'].includes(page)||(page==='finished'&&p?.post!=null)
 export const photoLimit=p=>p.post!=null?limitFor(p.post):p.kind==='card'?1:3
@@ -134,7 +134,7 @@ function packaging(p){
     <div class="post-packing">
       <div class="post-collections" aria-label="信封系列">${['经典款','新款'].map((title,index)=>
         choice('postCollection:'+index,title+' · 8','',index===Number(p.envelope>=8),title)).join('')}</div>
-      <div class="post-envs">${envelopes.map((name,i)=>choice('postEnv:'+i,face(i)+name+badge(13),'post-env',p.envelope===i,name)).join('')}</div>
+      <div class="post-envs">${envelopes.map((name,i)=>choice('postEnv:'+i,face(i,true)+name+badge(13),'post-env',p.envelope===i,name)).join('')}</div>
       <div class="post-bottom">${btn('postSeal',icon('Mail')+'折好，装入信封','primary post-next')}</div>
     </div><div class="post-folding" role="status">正在折好你的心意…</div>`
 }
@@ -219,6 +219,11 @@ export function repaintPost(){
 }
 export function mountPost(p,notify,save,render){
   current=null
+  const parcel=$('.post-parcel img')
+  if(parcel){
+    parcel.onerror=()=>{parcel.style.visibility='hidden'}
+    if(parcel.complete&&!parcel.naturalWidth)parcel.onerror()
+  }
   if(s.page==='finished'&&activeLink(p)){
     const delivery=p.delivery,el=$('.post-delivery')
     fetch('/gift/'+delivery.token+'/card.png',{method:'HEAD',cache:'no-store'}).then(r=>{
