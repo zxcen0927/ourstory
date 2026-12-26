@@ -88,6 +88,10 @@ receive().catch(error=>{
     heading.textContent='当前设备无法完整排版'
     return show('error','请重试，或请寄件人直接发送贺卡原图。')
   }
+  if(!expired&&location.hash.startsWith('#v2.')){
+    heading.textContent='暂时取不到这封信'
+    return show('error','可以稍后重试，或请寄件人打开原贺卡，点「生成微信收信码」再发给你。')
+  }
   heading.textContent=expired?'贺卡链接已失效':'暂时无法打开贺卡'
   show('error',expired?'请联系寄件人重新分享。':enclosed?'请确认文件完整，或请寄件人再发一次。':'请检查网络连接，稍后再试。')
 })

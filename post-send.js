@@ -3,20 +3,33 @@ import {sendLetter,revokeLetter,letterPattern,letterURL} from './post-cloud.js'
 import {qrData} from './post-qr.js'
 import {directURL} from './post-direct.js'
 
-export function remotePanel(p){
-  const info=p.remoteLetter,url=letterURL(info)
-  const legacy=url&&!letterPattern.test(info.id)
-  if(!url||(!legacy&&info.expiresAt<=Date.now())){
-    return `<p>${url?'上次的链接已到期。':''}生成后，成品会加密暂存 7 天。<br>双方无需登录，可随时撤销链接。</p>
-      ${btn('postRemote',icon('Share2',18)+'生成收信链接和二维码','primary post-next')}
-      ${btn('postDirect','免上传，生成备用码','remote-lan')}`
-  }
+// A direct code embeds a copy of the card. It must never replace or
+// silently inherit the expiry / revocation of a stored link.
+const wechat=/MicroMessenger|wxwork/i.test(navigator.userAgent)||
+  new URLSearchParams(location.search).get('share')==='wechat'
+const directButton=(primary=false)=>btn('postDirect',
+  icon('Mail',17)+'生成微信收信码',primary?'primary post-next':'remote-lan direct-choice')
+
+function existingLink(info,url,legacy){
   const expiry=legacy?'':new Date(info.expiresAt).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 到期'
   return `<div class="post-qr"><img src="${qrData(url)}" alt="异地收信二维码"><div>
-    <b>扫码拆信</b><small>${expiry?esc(expiry)+'<br>':''}请只发给收信人</small>
+    <b>${legacy?'旧版收信链接':'7 天收信链接'}</b><small>${expiry?esc(expiry)+'<br>':''}请只发给收信人</small>
     ${btn('postManage',legacy?'管理旧链接':'撤销链接')}</div></div>
     <div class="post-link"><input readonly aria-label="异地收信链接" value="${esc(url)}">${btn('postRemoteCopy',icon('Copy',16)+'复制')}</div>
     ${navigator.share?btn('postRemoteShare',icon('Share2',18)+'分享收信链接','primary post-next remote-share'):''}`
+}
+
+export function remotePanel(p){
+  const info=p.remoteLetter,url=letterURL(info)
+  const legacy=url&&!letterPattern.test(info.id)
+  const active=url&&(legacy||info.expiresAt>Date.now())
+  const cloud=active?existingLink(info,url,legacy):`<p>${url?'上次的链接已到期。':''}成品会加密暂存 7 天，可以提前撤销。<br>${wechat?'需要连接邮局，部分网络可能无法使用。':'寄件人和收信人都无需登录。'}</p>
+    ${btn('postRemote',icon('Share2',18)+(wechat?'生成 7 天链接':'生成收信链接和二维码'),'primary post-next')}`
+  if(!wechat)return cloud+directButton()
+  const label=active?(legacy?'管理旧版链接':'管理已有的 7 天链接'):'其他方式 · 7 天可撤销链接'
+  return `<p>免上传，好友扫码即可拆信。<br>${p.photos.length?'照片会压缩，':''}收信码不会过期，无法撤销。</p>
+    ${directButton(true)}
+    <details class="remote-options"><summary>${label}</summary>${cloud}</details>`
 }
 
 async function copyLink(url,notify,input=document.querySelector('[aria-label="异地收信链接"]')){
@@ -35,29 +48,30 @@ async function copyLink(url,notify,input=document.querySelector('[aria-label="�
 
 const reasons={
   offline:'设备当前离线。联网后可以重试。',
-  network:'当前网络无法连接收发服务。可以换个网络重试，或直接用备用码。',
-  timeout:'寄信超时。请稍后重试，或使用备用码。',
+  network:'当前网络连不上邮局。微信收信码可以直接在手机上生成。',
+  'http-403':'收发服务拒绝了本次请求，可以使用免上传的微信收信码。',
+  timeout:'寄信超时。请稍后重试，或使用微信收信码。',
   image:'浏览器没能处理这张贺卡图。请先保存原图。',
   crypto:'当前浏览器无法加密贺卡。请先保存贺卡图，或下载动态信件。',
   full:'邮局暂时已满，请稍后再试。',
   response:'收发服务没有返回完整的链接，请稍后重试。',
-  size:'这张贺卡的内容太多，放不进备用码。可以直接保存贺卡图。'
+  size:'这张贺卡的内容太多，放不进微信收信码。可以直接保存贺卡图。'
 }
 
 function directPanel(p,area,{sheet,busy,notify}){
-  const label='正在本机生成备用码…'
+  const label='正在本机生成微信收信码…'
   busy(true,label)
   return directURL(p).then(link=>{
     if(!area.isConnected)return
     const hint=p.photos.length?'照片已压缩，建议另存高清原图。':''
-    sheet('备用收信码',`<img class="direct-qr" src="${qrData(link)}" alt="备用收信二维码">
-      <p>长按保存二维码，发原图给对方扫码拆信。${hint}<br><strong>备用码不自动过期，发出后无法撤销。</strong></p>
+    sheet('微信收信码',`<img class="direct-qr" src="${qrData(link)}" alt="微信收信二维码">
+      <p>长按二维码发给朋友，或截图发送原图。${hint}<br><strong>收信码不会过期，发出后无法撤销。</strong></p>
       <div class="post-link"><input readonly aria-label="备用收信链接" value="${esc(link)}">${btn('copyDirect',icon('Copy',16)+'复制')}</div>`,{
       copyDirect(){return copyLink(link,notify,document.querySelector('[aria-label="备用收信链接"]'))}
     },'direct')
   }).catch(e=>{
     if(!area.isConnected)return
-    sheet('备用码未生成',`<p>${reasons[e.message]||'未能制作备用码，请先保存贺卡图。'}</p>
+    sheet('微信收信码未生成',`<p>${reasons[e.message]||'未能制作微信收信码，请先保存贺卡图。'}</p>
       ${btn('share:'+p.id,'分享贺卡图','primary')}${btn('postFile','下载动态信件','primary muted')}`,{},'share')
   }).finally(()=>busy(false,label))
 }
@@ -109,6 +123,8 @@ export async function remoteAction(a,p,{sheet,save,render,notify,busy,close}){
     const stored=await save(p)
     if(area.isConnected){
       render()
+      const options=document.querySelector('.post-delivery .remote-options')
+      if(options)options.open=true
       document.querySelector('[aria-label="异地收信链接"]')?.scrollIntoView({block:'nearest'})
     }
     if(!stored)notify('链接已生成，本机保存失败。请立即复制链接，离开后可能无法撤销。')
@@ -118,9 +134,9 @@ export async function remoteAction(a,p,{sheet,save,render,notify,busy,close}){
     const reason=reasons[error.message]||(code?'邮局暂时未能接收贺卡（'+code+'）。':'生成时遇到问题，请重试。')
     const canEncode=error.message!=='crypto'
     sheet('链接未生成',`<p>${reason}</p>
-      ${canEncode?btn('postRemote','重新生成 7 天链接','primary'):''}
-      ${canEncode?btn('postDirect','免上传，生成备用码','primary muted'):''}
-      ${canEncode?'<p class="direct-note">备用码无需连接邮局，照片会压缩，发出后无法撤销。</p>':''}
+      ${canEncode?directButton(true):''}
+      ${canEncode?btn('postRemote','重试 7 天链接','primary muted'):''}
+      ${canEncode?'<p class="direct-note">微信收信码无需上传，照片会压缩，发出后无法撤销。</p>':''}
       <div class="pair">${btn('share:'+p.id,'分享贺卡图','primary muted')}${btn('postFile','下载动态信件','primary muted')}</div>`,{},'share')
   }finally{busy(false,label)}
 }

@@ -108,7 +108,7 @@ async function unpack(hash){
 
 export async function readDirect(hash){
   const {p,images}=await unpack(hash).catch(()=>{throw Error('invalid')})
-  const [paper]=await Promise.all([loadImage(paperURL(p.post)),preparePostFonts()])
+  const [paper]=await Promise.all([loadImage(paperURL(p.post)),preparePostFonts(p.font,isWedding(p.post))])
   const canvas=document.createElement('canvas')
   canvas.width=960;canvas.height=1200
   if(!printPost(canvas,p,{paper,images}))throw Error('layout')

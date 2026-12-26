@@ -133,6 +133,10 @@
 .post-delivery{padding:16px;background:#ffffffc9;box-shadow:0 6px 20px #61454f0c;border-radius:22px}
 .post-delivery p{text-align:center;font-size:.83rem;line-height:1.7;margin:1px 0 13px}
 .post-delivery .remote-lan{display:block;margin:10px auto 0;font-size:.84rem;color:#654b86;padding:4px}
+.post-delivery .direct-choice{display:flex;align-items:center;gap:6px;min-height:40px}
+.post-delivery .remote-options{margin-top:8px;color:#624a7f}
+.post-delivery .remote-options summary{text-align:center;cursor:pointer;font-size:.86rem;line-height:1.55;padding:11px 2px}
+.post-delivery .remote-options[open] summary{margin-bottom:9px;border-bottom:1px solid #ded5e9}
 .remote-also{margin-top:14px;padding-top:14px;border-top:1px solid #c8bddb}
 .post-delivery .remote-share{margin-top:12px}
 .sheet .remote-go{display:block;padding:12px;border-radius:14px;text-align:center;color:#513572;font-weight:600;background:#ede6fa;text-decoration:none}
