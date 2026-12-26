@@ -63,10 +63,20 @@ function directPanel(p,area,{sheet,busy,notify}){
   busy(true,label)
   return directURL(p).then(link=>{
     if(!area.isConnected)return
-    const hint=p.photos.length?'照片已压缩，建议另存高清原图。':''
-    sheet('微信收信码',`<img class="direct-qr" src="${qrData(link)}" alt="微信收信二维码">
-      <p>长按二维码发给朋友，或截图发送原图。${hint}<br><strong>收信码不会过期，发出后无法撤销。</strong></p>
+    const width=170
+    sheet('微信收信码',`<button type="button" data-act="zoomDirect" class="direct-zoom" aria-expanded="false" aria-label="放大收信码">
+        <img class="direct-qr" width="${width}" src="${qrData(link,width)}" alt="微信收信二维码">
+        <span>点按放大</span> · 长按发送原图
+      </button>
+      <p>${p.photos.length?'照片已压缩。':''}收信码不过期，<strong>无法撤销</strong>。</p>
       <div class="post-link"><input readonly aria-label="备用收信链接" value="${esc(link)}">${btn('copyDirect',icon('Copy',16)+'复制')}</div>`,{
+      zoomDirect(){
+        const toggle=document.querySelector('.sheet.direct .direct-zoom')
+        const expanded=toggle.getAttribute('aria-expanded')!=='true'
+        toggle.setAttribute('aria-expanded',String(expanded))
+        toggle.setAttribute('aria-label',expanded?'缩小收信码':'放大收信码')
+        toggle.querySelector('span').textContent=expanded?'点按缩小':'点按放大'
+      },
       copyDirect(){return copyLink(link,notify,document.querySelector('[aria-label="备用收信链接"]'))}
     },'direct')
   }).catch(e=>{

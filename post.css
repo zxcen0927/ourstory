@@ -148,12 +148,18 @@
 .post-link{display:flex;margin-top:12px;gap:6px;background:#f3eff9;border-radius:12px;padding:0 11px}
 .post-link input{flex:1;min-width:0;height:44px;font-size:.8rem;color:#655679}
 .post-link button{flex:none}
-dialog.sheet.direct{padding:17px;width:min(94%,406px);background:#fff;border-radius:24px}
+dialog.sheet.direct{padding:16px 18px 20px;width:min(92%,352px);background:#fff;border-radius:24px}
 .sheet.direct .dismiss{position:relative;color:var(--text);background:#f3eff9}
 .sheet.direct .dismiss:before{display:none}
 .sheet.direct h2{padding-left:6px;color:var(--text);font-size:1.12rem;transform:none}
-.sheet.direct .direct-qr{display:block;width:100%;max-width:49svh;margin:5px auto;image-rendering:pixelated;-webkit-touch-callout:default;user-select:auto}
+.sheet.direct .direct-zoom{display:block;width:100%;margin:8px auto;color:#655679;font-size:.84rem;font-weight:400;cursor:zoom-in}
+.sheet.direct .direct-zoom:active{transform:none}
+.sheet.direct .direct-zoom span{font-weight:600;color:#563878}
+.sheet.direct .direct-qr{display:block;height:auto;max-width:100%;margin:0 auto 10px;image-rendering:pixelated;pointer-events:auto;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+.sheet.direct .direct-zoom[aria-expanded=true]{cursor:zoom-out}
+.sheet.direct .direct-zoom[aria-expanded=true] .direct-qr{width:100%}
 .sheet.direct p,.sheet.share .direct-note{font-size:.85rem;line-height:1.6;margin:6px auto 10px;color:#655679}
+.sheet.direct p{text-align:center;font-size:.8rem}
 .sheet.direct strong{color:#8f2451}
 .sheet.share .pair button[data-act="postFile"],.sheet.share .pair button[data-act^="share:"]{font-size:.85rem;margin:0;padding:6px;line-height:1.4}
 .post-exports{display:flex;gap:9px;margin-top:14px}
