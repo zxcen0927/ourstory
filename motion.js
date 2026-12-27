@@ -16,9 +16,11 @@ function animate(el,frames,duration=340,delay=0,easing=ease){
   a.onfinish=a.oncancel=()=>running.delete(a)
   return a
 }
-reduced.addEventListener('change',()=>{
+function motionPreferenceChanged(){
   if(reduced.matches){for(const a of running)a.cancel();release()}
-})
+}
+if(reduced.addEventListener)reduced.addEventListener('change',motionPreferenceChanged)
+else reduced.addListener?.(motionPreferenceChanged)
 function enter(el,y=16,delay=0,from=.966){
   animate(el,[{opacity:.12,translate:'0 '+y+'px',scale:from},{opacity:1,translate:'0 0',scale:1}],360,delay)
 }

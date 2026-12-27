@@ -7,13 +7,14 @@ import {directURL} from './post-direct.js'
 // silently inherit the expiry / revocation of a stored link.
 const wechat=/MicroMessenger|wxwork/i.test(navigator.userAgent)||
   new URLSearchParams(location.search).get('share')==='wechat'
-const directButton=(primary=false)=>btn('postDirect',
-  icon('Mail',17)+'生成微信收信码',primary?'primary post-next':'remote-lan direct-choice')
+const directButton=(primary=false,photo=false)=>btn('postDirect',
+  icon('Mail',17)+(photo?'免上传微信收信码 · 仅缩略图':'生成微信收信码'),primary?'primary post-next':'remote-lan direct-choice')
 
 function existingLink(info,url,legacy){
   const expiry=legacy?'':new Date(info.expiresAt).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 到期'
+  const pixels=!legacy&&Number.isInteger(info.width)&&Number.isInteger(info.height)?info.width+' × '+info.height:''
   return `<div class="post-qr"><img src="${qrData(url)}" alt="异地收信二维码"><div>
-    <b>${legacy?'旧版收信链接':'7 天收信链接'}</b><small>${expiry?esc(expiry)+'<br>':''}请只发给收信人</small>
+    <b>${legacy?'旧版收信链接':pixels?'高清收信码':'7 天收信链接'}</b><small>${pixels?pixels+'<br>':''}${expiry?esc(expiry)+'<br>':''}长按保存二维码<br>请只发给收信人</small>
     ${btn('postManage',legacy?'管理旧链接':'撤销链接')}</div></div>
     <div class="post-link"><input readonly aria-label="异地收信链接" value="${esc(url)}">${btn('postRemoteCopy',icon('Copy',16)+'复制')}</div>
     ${navigator.share?btn('postRemoteShare',icon('Share2',18)+'分享收信链接','primary post-next remote-share'):''}`
@@ -23,11 +24,20 @@ export function remotePanel(p){
   const info=p.remoteLetter,url=letterURL(info)
   const legacy=url&&!letterPattern.test(info.id)
   const active=url&&(legacy||info.expiresAt>Date.now())
+  if(p.photos?.length){
+    const hd=active?existingLink(info,url,legacy):`<p>${url?'上次的链接已到期。<br>':''}仅加密上传贺卡成品，原照片留在本机。<br>收信码 7 天有效，可提前撤销。</p>
+      ${btn('postRemote',icon('Mail',18)+'生成高清收信码','primary post-next')}`
+    return `${hd}
+      ${btn('share:'+p.id,icon('Share2',16)+'直接分享贺卡原图','remote-lan print-share')}
+      <div class="post-compact">${directButton(false,true)}
+        <p>照片清晰度较低。收信码不过期，无法撤销。</p>
+      </div>`
+  }
   const cloud=active?existingLink(info,url,legacy):`<p>${url?'上次的链接已到期。':''}成品会加密暂存 7 天，可以提前撤销。<br>${wechat?'需要连接邮局，部分网络可能无法使用。':'寄件人和收信人都无需登录。'}</p>
     ${btn('postRemote',icon('Share2',18)+(wechat?'生成 7 天链接':'生成收信链接和二维码'),'primary post-next')}`
   if(!wechat)return cloud+'<p class="direct-note">发到微信，建议用免上传的收信码。<br>收信码不会过期，发出后无法撤销。</p>'+directButton()
   const label=active?(legacy?'管理旧版链接':'管理已有的 7 天链接'):'其他方式 · 7 天可撤销链接'
-  return `<p>免上传，好友扫码即可拆信。<br>${p.photos.length?'照片会压缩，':''}收信码不会过期，无法撤销。</p>
+  return `<p>免上传，好友扫码即可拆信。<br>收信码不会过期，无法撤销。</p>
     ${directButton(true)}
     ${btn('share:'+p.id,'直接分享贺卡原图','remote-lan')}
     <details class="remote-options"><summary>${label}</summary>${cloud}</details>`
@@ -69,7 +79,7 @@ function directPanel(p,area,{sheet,busy,notify}){
         <img class="direct-qr" width="${width}" src="${qrData(link,width)}" alt="微信收信二维码">
         <span>点按放大</span> · 长按发送原图
       </button>
-      <p>${p.photos.length?'照片已压缩。':''}收信码不过期，<strong>无法撤销</strong>。</p>
+      <p>${p.photos.length?'<strong>仅含照片缩略图。</strong>需要清晰照片，请改用高清收信码。<br>':''}收信码不过期，<strong>无法撤销</strong>。</p>
       <div class="post-link"><input readonly aria-label="备用收信链接" value="${esc(link)}">${btn('copyDirect',icon('Copy',16)+'复制')}</div>`,{
       zoomDirect(){
         const toggle=document.querySelector('.sheet.direct .direct-zoom')
@@ -144,6 +154,14 @@ export async function remoteAction(a,p,{sheet,save,render,notify,busy,close}){
     const code=error.message.match(/^http-(\d{3})$/)?.[1]
     const reason=reasons[error.message]||(code?'邮局暂时未能接收贺卡（'+code+'）。':'生成时遇到问题，请重试。')
     const canEncode=error.message!=='crypto'
+    if(p.photos?.length){
+      const why=['network','timeout','http-403'].includes(error.message)?'暂时连不上邮局。':reason
+      return sheet('高清收信码未生成',`<p>${why}直接分享贺卡原图可保留成品清晰度。</p>
+        ${btn('share:'+p.id,'分享贺卡原图','primary')}
+        ${canEncode?btn('postRemote','重试高清收信码','primary muted'):''}
+        ${btn('postFile','下载动态信件','primary muted')}
+        ${canEncode?'<p class="direct-note">免上传的微信收信码仅含照片缩略图，发出后无法撤销。</p>'+directButton(false,true):''}`,{},'share')
+    }
     sheet('链接未生成',`<p>${reason}</p>
       ${canEncode?directButton(true):''}
       ${canEncode?btn('postRemote','重试 7 天链接','primary muted'):''}

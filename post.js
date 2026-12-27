@@ -10,7 +10,7 @@ import {downloadLetter} from './post-file.js'
 import {qrData} from './post-qr.js'
 import {subject,focusThumbnail} from './post-focus.js'
 import {arrangePhotos,bindPhotoGestures} from './post-arrange.js'
-import {pages,local} from './post-cloud.js'
+import {pages,local,finishedImage} from './post-cloud.js'
 import {remotePanel,remoteAction} from './post-send.js'
 import {thumbnail,templateById,countLabel,samplePost} from './library.js'
 
@@ -217,6 +217,39 @@ export function repaintPost(){
   $('[data-input=text]').setAttribute('aria-invalid',String(!valid))
   return valid
 }
+// Keep gestures on the small live canvas. Repaint the original photo layers,
+// masks and lettering at print resolution instead of enlarging its pixels.
+async function makeProof({canvas,project,art}){
+  if(project.photos.length&&limitFor(project.post)){
+    const c=document.createElement('canvas')
+    try{
+      c.width=navigator.deviceMemory<=2?1344:1680
+      c.height=c.width*5/4
+      const ctx=c.getContext('2d')
+      if(ctx&&printPost(c,project,art)&&!ctx.isContextLost?.()){
+        const proof=await png(c)
+        if(proof.size&&!ctx.isContextLost?.())return {proof,width:c.width,height:c.height}
+      }
+    }catch{
+      // Some mobile browsers reject another large canvas or its PNG encoding.
+      // The validated live drawing is still usable in that case.
+    }finally{c.width=c.height=1}
+  }
+  return {proof:await png(canvas),width:canvas.width,height:canvas.height}
+}
+// The legacy same-LAN endpoint accepts exactly 960 × 1200 PNGs. Only
+// downsample its request body, never the saved or remotely shared print.
+async function lanPrint(p){
+  if(!(p.printWidth>960))return p.output
+  const image=await finishedImage(p.output),c=document.createElement('canvas')
+  try{
+    c.width=960;c.height=1200
+    const ctx=c.getContext('2d')
+    ctx.imageSmoothingQuality='high'
+    ctx.drawImage(image,0,0,c.width,c.height)
+    return await png(c)
+  }finally{c.width=c.height=1}
+}
 export function mountPost(p,notify,save,render){
   current=null
   const parcel=$('.post-parcel img')
@@ -353,10 +386,11 @@ export async function postAction(a,n,p,api){
       const c=current.canvas
       busy(true)
       try{
-        const proof=await png(c)
+        const {proof,width,height}=await makeProof(current)
         if(!c.isConnected)return
         if(a==='postZoom')return sheet('贺卡预览','<img class="post-zoom" src="'+source(proof)+'" alt="贺卡预览">'+btn('close','继续编辑','primary'),{},'viewer')
-        p.proof=proof;go('envelopes',p)
+        p.proof=proof;p.printWidth=width;p.printHeight=height
+        go('envelopes',p)
       }finally{busy(false)}
       return
     }
@@ -408,7 +442,7 @@ export async function postAction(a,n,p,api){
       const el=$('.post-delivery')
       busy(true,'正在生成链接…')
       try{
-        const r=await fetch('/api/cards?envelope='+p.envelope,{method:'POST',headers:{'Content-Type':'image/png'},body:p.output})
+        const r=await fetch('/api/cards?envelope='+p.envelope,{method:'POST',headers:{'Content-Type':'image/png'},body:await lanPrint(p)})
         if(r.status===404)return notify('当前服务版本较早，重启 OurStory 或下载动态信件')
         const d=await r.json()
         if(r.status===400&&p.envelope>=4&&d.error==='请选择信封。')return notify('旧版分享服务暂不支持这款信封，请重新启动 OurStory 或下载动态信件')

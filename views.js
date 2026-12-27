@@ -364,7 +364,11 @@ function finished(p){
   ${btn('savework',s.unsaved.has(p.id)?'重试保存到本机':'已保存在本机 · 查看作品','primary white')}</div>
   </div>${foot(btn('download:'+p.id,icon('Download',19)+' 下载'+(film?'短片':'高清 PNG'),'primary rose'))}</section>`
 }
-export function details(x){return (x.post!=null?'贺卡 · 960 × 1200':x.kind==='card'?'贺卡 · 1080 × 1350':'短片 · 12 秒')+(x.output?' · '+x.output.type.split('/')[1].toUpperCase():' · 草稿')}
+export function details(x){
+  const size=(x.output||x.proof)&&Number.isInteger(x.printWidth)&&Number.isInteger(x.printHeight)
+    ?x.printWidth+' × '+x.printHeight:'960 × 1200'
+  return (x.post!=null?'贺卡 · '+size:x.kind==='card'?'贺卡 · 1080 × 1350':'短片 · 12 秒')+(x.output?' · '+x.output.type.split('/')[1].toUpperCase():' · 草稿')
+}
 function works(){
  const list=s.items.filter(x=>s.work==='全部'||(x.output?'已完成':'草稿')===s.work)
  return `<section class="wrap">${head('我的作品',pill('local','本机保存'))}

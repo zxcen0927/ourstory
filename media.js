@@ -2,8 +2,6 @@ import {postFonts} from './post-fonts.js'
 import {paintStickers} from './post-stickers.js'
 import {designs,captions} from './store.js'
 import {paintFrame} from './post-frames.js'
-import * as mp4 from './vendor/mp4-muxer.mjs'
-import * as webm from './vendor/webm-muxer.mjs'
 const colors={
   sunset:['#282641','#fff1de','#f7b788'],lilac:['#e4e2f1','#32395f','#655591'],
   white:['#fffcf5','#32395f','#9b7151'],pink:['#ffebf2','#4b3048','#bd396a'],paper:['#f5e6cc','#523638','#8b5740']
@@ -29,10 +27,14 @@ export function photoFile(file){
       const scale=Math.min(1,2560/Math.max(bitmap.width,bitmap.height))
       if(scale===1)return file
       const surface=document.createElement('canvas')
-      surface.width=Math.max(1,Math.round(bitmap.width*scale))
-      surface.height=Math.max(1,Math.round(bitmap.height*scale))
-      surface.getContext('2d').drawImage(bitmap,0,0,surface.width,surface.height)
-      return await toBlob(surface,'image/png')
+      try{
+        surface.width=Math.max(1,Math.round(bitmap.width*scale))
+        surface.height=Math.max(1,Math.round(bitmap.height*scale))
+        const ctx=surface.getContext('2d')
+        ctx.imageSmoothingQuality='high'
+        ctx.drawImage(bitmap,0,0,surface.width,surface.height)
+        return await toBlob(surface,'image/png')
+      }finally{surface.width=surface.height=1}
     }finally{bitmap.close()}
   }).catch(()=>{throw Error('无法读取这张照片，请更换文件后重试')})
 }
@@ -215,7 +217,9 @@ export async function encode(p,images,progress,signal){
     const isMP4=codec.startsWith('avc')
     const config={codec,width,height,bitrate:5000000,framerate:fps,latencyMode:'realtime',...(isMP4?{avc:{format:'avc'}}:{})}
     if(!(await VideoEncoder.isConfigSupported(config)).supported)continue
-    const lib=isMP4?mp4:webm,target=new lib.ArrayBufferTarget()
+    const lib=isMP4?await import('./vendor/mp4-muxer.mjs'):await import('./vendor/webm-muxer.mjs')
+    signal.throwIfAborted()
+    const target=new lib.ArrayBufferTarget()
     const mux=new lib.Muxer({target,video:{codec:isMP4?'avc':codec==='vp8'?'V_VP8':'V_VP9',width,height,frameRate:fps},...(isMP4?{fastStart:'in-memory'}:{})})
     let err,n=0
     const enc=new VideoEncoder({output:(chunk,meta)=>{

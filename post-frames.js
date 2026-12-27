@@ -253,7 +253,7 @@ export function placement(frame,frames,im,entry={},mode='cover'){
 const surround=document.createElement('canvas')
 surround.width=surround.height=192
 const detail=document.createElement('canvas')
-function paintWithEdges(ctx,im,w,h,x,y,dw,dh,mono){
+function paintWithEdges(ctx,im,w,h,x,y,dw,dh,mono,printScale){
   const bg=surround.getContext('2d',{willReadFrequently:true}),n=surround.width
   // The portion beyond the print keeps the blur opaque right to the mask.
   const span=Math.max(w,h)*1.3,k=n/span
@@ -278,6 +278,7 @@ function paintWithEdges(ctx,im,w,h,x,y,dw,dh,mono){
   if(detail.width!==pw||detail.height!==ph){detail.width=pw;detail.height=ph}
   const fg=detail.getContext('2d',{willReadFrequently:true})
   fg.save()
+  if(printScale>1)fg.imageSmoothingQuality='high'
   fg.scale(pw/w,ph/h)
   fg.clearRect(0,0,w,h)
   const l=w/2-x*dw,t=h/2-y*dh
@@ -297,16 +298,17 @@ function paintWithEdges(ctx,im,w,h,x,y,dw,dh,mono){
   fg.restore()
   ctx.filter=mono
   ctx.drawImage(detail,-w/2,-h/2,w,h)
+  if(printScale>1)detail.width=detail.height=1
 }
 
-export function paintFrame(ctx,frame,frames,p,images){
+export function paintFrame(ctx,frame,frames,p,images,printScale=1){
   const {index,w,h,transform,rect,path,border,bw}=frame
   const tile=images[index],im=tile.source||tile
   const iw=tile.source?im.naturalWidth/3:im.naturalWidth,ih=tile.source?im.naturalHeight/2:im.naturalHeight
   const ox=tile.source?iw*(tile.n%3):0,oy=tile.source?ih*Math.floor(tile.n/3):0
   ctx.save()
   if(border){
-    ctx.shadowColor='rgba(20,10,5,.28)';ctx.shadowBlur=11;ctx.shadowOffsetY=5
+    ctx.shadowColor='rgba(20,10,5,.28)';ctx.shadowBlur=11*printScale;ctx.shadowOffsetY=5*printScale
     ctx.fillStyle='#fff9ed';ctx.fill(border);ctx.shadowColor='transparent'
   }
   ctx.clip(rect)
@@ -325,7 +327,7 @@ export function paintFrame(ctx,frame,frames,p,images){
   }else{
     const {x,y,dw,dh}=placement(frame,frames,im,p.framing?.[index],p.fit)
     if(Math.min(x,1-x)*dw<w/2-.01||Math.min(y,1-y)*dh<h/2-.01){
-      paintWithEdges(ctx,im,w,h,x,y,dw,dh,mono)
+      paintWithEdges(ctx,im,w,h,x,y,dw,dh,mono,printScale)
     }else{
       ctx.filter=mono
       ctx.drawImage(im,-x*dw,-y*dh,dw,dh)

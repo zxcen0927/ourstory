@@ -125,13 +125,14 @@ async function readerPaper(post){
   }
 }
 
-export async function readDirect(hash){
+export async function readDirect(hash,onCover){
   const {p,images}=await unpack(hash).catch(()=>{throw Error('invalid')})
   // Start downloading the envelope alongside the paper. Slow fonts must not
   // prevent reading the message over a mobile connection.
   const envelope='./'+envURL(p.envelope)
   const cover=loadImage(envelope).catch(()=>null)
-  const fonts=Promise.race([preparePostFonts(p.font,isWedding(p.post)),new Promise(r=>setTimeout(r,2800))])
+  if(typeof onCover==='function')cover.then(img=>{if(img)onCover(img)})
+  const fonts=Promise.race([preparePostFonts(p.font,isWedding(p.post)).catch(()=>{}),new Promise(r=>setTimeout(r,1500))])
   const [paper,,complete]=await Promise.all([readerPaper(p.post),fonts,readerCutouts(p.stickers)])
   if(!complete)p.stickers=p.stickers.filter(([id])=>id<vintage)
   const canvas=document.createElement('canvas')
@@ -139,5 +140,5 @@ export async function readDirect(hash){
   if(!printPost(canvas,p,{paper,images}))throw Error('layout')
   const image=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))
   if(!image)throw Error('image')
-  return {card:URL.createObjectURL(image),envelope,cover,format:'png',missingStickers:!complete}
+  return {card:URL.createObjectURL(image),envelope,cover,format:'png',missingStickers:!complete,compressedPhotos:images.length>0}
 }

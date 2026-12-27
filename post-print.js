@@ -211,8 +211,10 @@ function write(ctx,p){
 }
 export function printPost(canvas,p,{paper,images}){
   const ctx=canvas.getContext('2d'),i=p.post
+  const printScale=Math.max(1,canvas.width/960)
   const [,caption,ink,heading]=papers[i]
   ctx.save()
+  if(printScale>1)ctx.imageSmoothingQuality='high'
   ctx.scale(canvas.width/560,canvas.height/700)
   ctx.drawImage(paper,0,0,560,700)
   ctx.textAlign='center'
@@ -222,7 +224,7 @@ export function printPost(canvas,p,{paper,images}){
     fitText(ctx,caption,x,y,w)
   }
   const {frames,captions}=photoLayout(i,images.length)
-  for(const frame of frames)paintFrame(ctx,frame,frames,p,images)
+  for(const frame of frames)paintFrame(ctx,frame,frames,p,images,printScale)
   for(const caption of captions)script(...caption)
   if(i===16)calendar(ctx,p.postDate||today())
   if(heading)script(i===0?303:i===8?307:280,heading,i===2||i===3?58:63,i===0?302:425,i===2?'#ffcfb5':ink)
@@ -236,7 +238,7 @@ export function printPost(canvas,p,{paper,images}){
   }
   if(i===17||i===28){
     ctx.shadowColor='rgba(24,7,4,.97)'
-    ctx.shadowBlur=5
+    ctx.shadowBlur=5*printScale
   }
   const ok=write(ctx,p)
   paintStickers(ctx,p.stickers)

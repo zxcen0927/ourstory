@@ -363,3 +363,11 @@ dialog.sheet.stickers{padding:18px 16px 22px;width:min(94%,410px);background:#ff
 @media(min-width:760px){
   .classic-paper .paper-stage{width:min(43svh,390px)}
 }
+
+.post-delivery .print-share,.post-compact .direct-choice{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px}
+.post-delivery .print-share{font-weight:600}
+.post-compact{margin-top:9px;border-top:1px solid #ded5e9}
+.post-compact .direct-choice{margin:5px auto 0;font-weight:500}
+.post-compact p{font-size:.75rem;color:#796981;margin:0;line-height:1.5}
+.post-qr img{-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+.sheet.share .direct-choice{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;min-height:42px;color:#654b86;font-size:.84rem}

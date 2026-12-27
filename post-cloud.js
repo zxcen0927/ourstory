@@ -33,13 +33,13 @@ async function relayRequest(path,body){
 }
 
 export async function sendLetter(p){
-  const {content,key}=await packLetter(p)
+  const {content,key,width,height}=await packLetter(p)
   const text=await relayRequest('',content)
   let result
   try{result=JSON.parse(text)}catch{throw Error('response')}
   const {id,secret,expiresAt}=result||{}
   if(!letterPattern.test(id)||!gistPattern.test(secret)||expiresAt!==Number(id.slice(0,13)))throw Error('response')
-  return {id,secret,expiresAt,key}
+  return {id,secret,expiresAt,key,width,height}
 }
 
 export async function revokeLetter(info){
@@ -59,7 +59,12 @@ function encode(bytes){
   for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192))
   return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
 }
-const decode=str=>Uint8Array.from(atob(str.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))
+function decode(str){
+  const binary=atob(str.replace(/-/g,'+').replace(/_/g,'/'))
+  const data=new Uint8Array(binary.length)
+  for(let i=0;i<data.length;i++)data[i]=binary.charCodeAt(i)
+  return data
+}
 
 const bytesOf=blob=>typeof blob.arrayBuffer==='function'?blob.arrayBuffer():new Promise((resolve,reject)=>{
   const reader=new FileReader()
@@ -90,27 +95,48 @@ async function jpegBytes(canvas,quality){
   return decode(data.split(',')[1])
 }
 
+// The relay accepts 950000 ASCII bytes, including the prefix and Base64.
+// Allow for the envelope byte, 12-byte nonce and 16-byte GCM tag before sealing.
+const maxJpeg=Math.floor((950000-prefix.length)/4)*3-1-12-16
+async function encodePrint(output){
+  const img=await finishedImage(output)
+  const width=img.naturalWidth,height=img.naturalHeight
+  if(!width||!height)throw Error('image')
+  const canvas=document.createElement('canvas')
+  const ctx=canvas.getContext('2d')
+  try{
+    // Always resample from the original finished print. Never enlarge older
+    // prints or feed a lossy intermediate back to the encoder.
+    let scale=Math.min(1,1680/width,2100/height)
+    const floor=Math.min(1,960/width,1200/height)
+    for(let pass=0;pass<3;pass++){
+      canvas.width=Math.max(1,Math.round(width*scale))
+      canvas.height=Math.max(1,Math.round(height*scale))
+      ctx.imageSmoothingEnabled=true
+      ctx.imageSmoothingQuality='high'
+      ctx.drawImage(img,0,0,canvas.width,canvas.height)
+      let jpeg
+      for(const quality of (pass===0?[.96,.92,.88,.83]:pass===1?[.90,.84]:[.88,.80,.70,.60])){
+        jpeg=await jpegBytes(canvas,quality)
+        if(jpeg.length>0&&jpeg.length<=maxJpeg)
+          return {jpeg,width:canvas.width,height:canvas.height}
+      }
+      scale=Math.max(floor,scale*Math.min(.88,.96*Math.sqrt(maxJpeg/jpeg.length)))
+    }
+    throw Error('image')
+  }finally{canvas.width=canvas.height=1}
+}
+
 export async function packLetter(p){
   if(!globalThis.crypto?.subtle)throw Error('crypto')
   if(!Number.isInteger(p.envelope)||p.envelope<0||p.envelope>15)throw Error('image')
-  const c=document.createElement('canvas')
-  c.width=960;c.height=1200
-  let jpeg
-  try{
-    const img=await finishedImage(p.output)
-    c.getContext('2d').drawImage(img,0,0,960,1200)
-    for(const q of [.90,.80,.68,.55]){
-      jpeg=await jpegBytes(c,q)
-      if(jpeg.length<=420000)break
-    }
-  }catch{throw Error('image')}
-  finally{c.width=c.height=1}
-  if(!jpeg?.length||jpeg.length>690000)throw Error('image')
+  const {jpeg,width,height}=await encodePrint(p.output).catch(()=>{throw Error('image')})
   const plain=new Uint8Array(jpeg.length+1)
   plain[0]=p.envelope
   plain.set(jpeg,1)
   const {content,key}=await sealBytes(plain)
-  return {content:prefix+content,key}
+  if(prefix.length+content.length>950000)throw Error('image')
+  return {content:prefix+content,key,width,height}
 }
 
 export async function sealBytes(plain){
@@ -159,10 +185,10 @@ export async function fetchLetter(id,owner=''){
   throw Error(missing===sources.length?'expired':'unavailable')
 }
 
-export async function readLetter(hash){
+export async function readLetter(hash,onCover){
   if(hash==='#demo')return {card:'./assets/letter-demo.jpg',envelope:'./assets/post-env-12.png'}
   if(!globalThis.crypto?.subtle)throw Error('crypto')
-  if(hash.startsWith('#d1.'))return (await import('./post-direct.js')).readDirect(hash)
+  if(hash.startsWith('#d1.'))return (await import('./post-direct.js')).readDirect(hash,onCover)
   const current=hash.match(/^#(v2)\.(\d{13}-[a-f0-9]{32})\.([A-Za-z0-9_-]{43})$/)
   const match=current||hash.match(/^#(?:([a-zA-Z0-9-]{1,39})\.)?([0-9a-f]{32})\.([A-Za-z0-9_-]{43})$/)
   if(!match)throw Error('invalid')

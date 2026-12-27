@@ -14,7 +14,8 @@ import {prepareCutouts} from './post-stickers.js'
 import {templateById,previewGroup,cardCount,thumbnail,renderPrint} from './library.js'
 
 import {beforeRender,afterRender,sheetIn} from './motion.js'
-if('serviceWorker' in navigator && location.protocol!=='file:' && !document.querySelector('meta[name="ourstory-host"]')){
+const hosted=!!document.querySelector('meta[name="ourstory-host"]')
+if('serviceWorker' in navigator && location.protocol!=='file:' && !hosted){
   navigator.serviceWorker.register('./sw.js').catch(()=>console.warn('当前浏览器未启用离线缓存'))
 }
 const $=sel=>document.querySelector(sel)
@@ -23,7 +24,8 @@ let p,t,job,popup,cardImage,replaceAt,toastTimer,renderId=0
 // Reflow fixed-height artwork on text-only zoom as well as narrow screens.
 const fontSizeChanged=()=>document.documentElement.classList.toggle('largeType',$('#typeMeasure').offsetWidth>=19)
 fontSizeChanged()
-new ResizeObserver(fontSizeChanged).observe($('#typeMeasure'))
+if(window.ResizeObserver)new ResizeObserver(fontSizeChanged).observe($('#typeMeasure'))
+else window.addEventListener('resize',fontSizeChanged)
 const unsaved=s.unsaved
 function busy(active,label=''){
   app.inert=active
@@ -38,7 +40,9 @@ function notify(message){
   toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3000)
 }
 function close(){
-  modal.close();modal.innerHTML=''
+  if(modal.close)modal.close()
+  else modal.removeAttribute('open')
+  modal.innerHTML=''
   popup?.destroy?.()
   popup=null
 }
@@ -48,7 +52,8 @@ function sheet(title,html,actions={},kind='note',illustration=''){
   modal.innerHTML=sheetMarkup(title,html,kind,illustration)
   modal.scrollTop=0
   popup=actions
-  modal.showModal()
+  if(modal.showModal)modal.showModal()
+  else modal.setAttribute('open','')
   sheetIn(modal)
 }
 modal.oncancel=e=>{e.preventDefault();close()}
@@ -644,13 +649,20 @@ document.addEventListener('click',e=>{
     console.error(e);notify('操作没有完成，请重试')
   })
 })
-try{
-  const [data]=await Promise.all([readAll(),uiType])
+async function startApp(){
+  // Cards and film exports still await prepareType. The public home screen
+  // can paint and respond immediately with the system font stack.
+  const data=await readAll()
+  if(!hosted)await Promise.race([uiType,new Promise(resolve=>setTimeout(resolve,200))])
   Object.assign(prefs,data.find(x=>x.id==='settings'))
   s.items=data.filter(x=>x.id!=='settings').sort((a,b)=>b.time-a.time)
   if(!location.hash)history.replaceState(null,'','#/home')
   route()
-}catch(e){
-  app.innerHTML='<section class="wrap"><h2>无法打开本机资料</h2><p>请允许站点存储后刷新。</p></section>'
-  console.error(e)
 }
+startApp().catch(e=>{
+  console.error(e)
+  if($('#bootNote')){
+    $('#bootStatus').textContent='无法打开本机资料，请允许站点存储后重试，或在手机浏览器中打开。'
+    $('#bootNote').className='failed'
+  }else notify('暂时无法打开，请刷新后重试。')
+})
