@@ -1,7 +1,7 @@
 // Keep only the bundled app files here. Photos, messages and drafts stay in IndexedDB.
 const isPages=self.location.hostname.endsWith('.github.io')
 const namespace=isPages?'ourstory-pages-'+self.registration.scope:'ourstory-shell-'
-const cacheName=namespace+'v36'
+const cacheName=namespace+'v39'
 const files=[
   'post-words.js','post-stickers.js','post-decorate.js','assets/type-Labels-v1.mjs','assets/romance.png',
   ...['Joy','Brush','Long','Butter'].map(name=>'assets/type-'+name+'-v1.mjs'),
@@ -22,6 +22,8 @@ const files=[
       'yi1','yi2','yi3','yi4','yi5','yi6'].map(name=>'assets/'+name+'.png')
 ]
 const urls=new Set(files.map(file=>new URL(file,self.registration.scope).href))
+// Save individual cutouts on first use, never fetch the entire collection on install.
+for(let i=32;i<215;i++)urls.add(new URL('assets/post-cut-'+i+'.webp',self.registration.scope).href)
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   // Keep offline caching local. Pages uses native browser HTTP caching.
   if(!isPages){

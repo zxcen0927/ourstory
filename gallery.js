@@ -234,6 +234,13 @@ export function settleDeck(step,offset,t){
 }
 
 // Lock the axis after a small dead zone. Ordinary vertical page scrolling stays native.
+export function centerLibraryFilter(app){
+  const selected=app.querySelector('.library .chips .solid')
+  if(!selected)return
+  const rail=selected.parentElement
+  if(rail.scrollWidth<=rail.clientWidth)return
+  rail.scrollLeft+=selected.getBoundingClientRect().left-rail.getBoundingClientRect().left-(rail.clientWidth-selected.offsetWidth)/2
+}
 export function bindGallery(app,action){
   let drag,swiped=false
   app.addEventListener('pointerdown',e=>{

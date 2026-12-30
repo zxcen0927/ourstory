@@ -25,12 +25,12 @@ export function remotePanel(p){
   const legacy=url&&!letterPattern.test(info.id)
   const active=url&&(legacy||info.expiresAt>Date.now())
   if(p.photos?.length){
-    const hd=active?existingLink(info,url,legacy):`<p>${url?'上次的链接已到期。<br>':''}仅加密上传贺卡成品，原照片留在本机。<br>收信码 7 天有效，可提前撤销。</p>
+    const hd=active?existingLink(info,url,legacy):`<p class="share-info"><b>${url?'上次的链接已到期':'让对方扫码拆信'}</b>仅加密上传贺卡，原照片留在本机。<br>收信码 7 天有效，可提前撤销。</p>
       ${btn('postRemote',icon('Mail',18)+'生成高清收信码','primary post-next')}`
     return `${hd}
       ${btn('share:'+p.id,icon('Share2',16)+'直接分享贺卡原图','remote-lan print-share')}
       <div class="post-compact">${directButton(false,true)}
-        <p>照片清晰度较低。收信码不过期，无法撤销。</p>
+        <p>适合快速预览，不过期，无法撤销。</p>
       </div>`
   }
   const cloud=active?existingLink(info,url,legacy):`<p>${url?'上次的链接已到期。':''}成品会加密暂存 7 天，可以提前撤销。<br>${wechat?'需要连接邮局，部分网络可能无法使用。':'寄件人和收信人都无需登录。'}</p>

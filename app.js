@@ -1,6 +1,6 @@
 import {prefs,project,designs,kinds,put,remove,readAll,uid,question,captions} from './store.js'
 import {view,s,examples,featured} from './views.js'
-import {mountGallery,bindGallery,turnReel,flipBook,jumpTo,toggleChapters,settleDeck} from './gallery.js'
+import {centerLibraryFilter,mountGallery,bindGallery,turnReel,flipBook,jumpTo,toggleChapters,settleDeck} from './gallery.js'
 import {source,dispose,icon,btn,pill,ib,esc,field,photo,results,navigation,phrases} from './views.js'
 import {classicWords} from './post-words.js'
 import {sheetMarkup,choiceRow,toolRow as row,snapshot,goodbye,threePrints,recipientGrid,notes} from './sheets.js'
@@ -172,10 +172,7 @@ function render(top=false,swap=null){
     }
   }).catch(()=>notify('照片读取失败，请换一张照片。'))
   if(s.page!=='templates'&&$('.chips.scroll'))$('.chips.scroll .solid')?.scrollIntoView({block:'nearest',inline:'center'})
-  if(s.page==='templates'){
-    const selected=$('.chips.scroll .solid'),rail=$('.chips.scroll')
-    if(selected)rail.scrollLeft+=selected.getBoundingClientRect().left-rail.getBoundingClientRect().left-(rail.clientWidth-selected.offsetWidth)/2
-  }
+  if(s.page==='templates')centerLibraryFilter(app)
   afterRender(previous,s.page,swap)
 }
 function showLatestQuestion(){
@@ -188,6 +185,7 @@ function paint(){
   const ok=drawCard($('#card'),p,cardImage)
   const ta=$('[data-input="text"]')
   ta.setAttribute('aria-describedby','warning')
+  if(!p.text.trim()&&ta.getAttribute('aria-invalid')==='true'&&$('#warning').textContent.startsWith('请先写'))return false
   ta.setAttribute('aria-invalid',String(!ok))
   $('#warning').textContent=ok?'':'换行过多，减少换行后即可导出。'
   return ok
@@ -472,12 +470,70 @@ function switchTemplate(id,offset){
   settleDeck(step,offset,t)
   if(t.kind==='card')showPrint()
 }
+// Carry unsent words back to this sheet if the user dismisses it accidentally.
+let memoryDraft=''
+function startMemory(){
+  const openers=['还记得那天，','一直想对你说，','下次，我们再']
+  const suggestions=openers.map((phrase,i)=>pill('lead'+i,phrase)).join('')
+  const callbacks={}
+  openers.forEach((phrase,i)=>{
+    callbacks['lead'+i]=()=>{
+      const el=modal.querySelector('textarea')
+      const value=el.value
+      if(!value.trim()||openers.includes(value))el.value=phrase
+      else if(value.length+phrase.length<=el.maxLength)el.setRangeText(phrase,el.selectionStart,el.selectionEnd,'end')
+      else{el.focus();return notify('这句话最多写 36 个字')}
+      el.dispatchEvent(new Event('input',{bubbles:true}))
+      el.focus()
+      el.setSelectionRange(el.value.length,el.value.length)
+    }
+  })
+  callbacks.memorySkip=()=>{
+    if(memoryDraft.trim())return callbacks.remember()
+    close()
+    return go('photos',project(0))
+  }
+  callbacks.remember=()=>{
+    const el=modal.querySelector('textarea')
+    const line=el.value.trim().replace(/\s*\n\s*/g,' ')
+    if(!line){el.focus();return notify('写下一句话，或先选照片')}
+    const item=project(0)
+    item.answers[0]={draft:line}
+    item.name=Array.from(line).slice(0,14).join('')+(Array.from(line).length>14?'…':'')
+    memoryDraft=''
+    close()
+    save(item)
+    go('photos',item)
+  }
+  sheet('那天的故事',`<p>先给短片的第一幕写句话。选好照片后，还能接着改。</p>
+    ${field('memoryLine','你最想留下哪句话？',memoryDraft,36,'那天，我们坐错了车……',true)}
+    <div class="inspire" role="group" aria-label="可选的开头">${suggestions}</div>
+    ${btn('remember','写好了，去选照片'+icon('ArrowUpRight',18),'primary')}
+    ${btn('memorySkip','先选照片，稍后再写','noWords','',memoryDraft.trim()?'hidden':'')}`,callbacks,'firstWords','<img class="sheetYi" src="assets/yi5.png" alt="">')
+}
+function privacyDetails(){
+  return `<div class="briefGuide">
+    <p><strong>照片和草稿留在本机</strong>作品保存在当前浏览器，换设备不会同步。清除网站数据前，请先保存成品。</p>
+    <p><strong>高清收信码 · 适合有照片的贺卡</strong>只加密上传贺卡成品，7 天内可拆信。可在原浏览器的「作品」里提前撤销。</p>
+    <p><strong>免上传码 · 只带缩略图</strong>文字和压缩后的照片直接放进二维码，没有到期时间，发出后无法撤销。</p>
+    ${hosted?'':'<p><strong>局域网链接</strong>需要连接同一网络，24 小时后或本机服务关闭时失效。</p>'}
+    <p class="privateNote">拿到完整链接或二维码的人都能拆信。撤销不能删除对方已保存的副本，清除网站数据也会丢失撤销凭据。</p>
+  </div>`+btn('close','知道了','primary')
+}
+function helpDetails(){
+  return `<div class="briefGuide">
+    <p><strong>一张照片也能做短片吗？</strong>可以。选 1–3 张照片，配上三幕字幕，就是一支 12 秒的短片。想先写故事，可以点「聊回忆」。</p>
+    <p><strong>怎么调整贺卡里的照片？</strong>拖动照片调整位置，双指缩放。多张照片可以在「排序与位置」里换序。点「贴纸」选好图案后，点它就能调整大小和角度。</p>
+    <p><strong>朋友看不清照片怎么办？</strong>从「作品」打开原贺卡，生成高清收信码。免上传码只带缩略图，放大也无法恢复细节。</p>
+    <p><strong>一直取不到信怎么办？</strong>换个网络，用系统浏览器打开完整链接。仍然打不开，可以请寄件人直接分享贺卡原图。</p>
+  </div>`+btn('info','复制版本信息','primary')
+}
 function settings(){
   sheet('创作设置',row('default','默认照片显示',prefs.fit==='cover'?'铺满画面':'显示完整')+
     row('record','记录浏览历史',prefs.record?'开启':'关闭')+
     row('clear','清空浏览记录')+'<p>新设置只影响之后创建的作品。所有短片默认静音。</p>',{
     default(){prefs.fit=prefs.fit==='cover'?'contain':'cover';persist(prefs);render();settings()},
-    record(){prefs.record=!prefs.record;persist(prefs);settings()},
+    record(){prefs.record=!prefs.record;persist(prefs);if(s.page==='history')render();settings()},
     clear(){confirmAction('清空浏览记录？','收藏、草稿和作品都会保留。',()=>{prefs.history=[];persist(prefs);render()},'清空','clear')}
   },'tools')
 }
@@ -497,8 +553,8 @@ async function action(key,offset=0){
     case 'find':go('templates');return $('#search').focus()
     case 'tips':return sheet('小忆的来信','<img class="letter" alt="小忆递出一封信" src="assets/mail17.webp"><p>一张照片就能开场。你说一句，我帮你放进分镜。不想回答的地方，留给画面就好。</p>'+btn('chatstart','选张照片聊聊','primary'),{},'letterSheet')
     case 'scene':go('templates');s.filter=v;return render()
-    case 'filter':s.filter=v;if(v==='贺卡')s.format='全部';return render()
-    case 'format':s.format=v;if(s.filter==='贺卡')s.filter='推荐';return render()
+    case 'filter':s.filter=v;if(['贺卡','短片','全部'].includes(v))s.format='全部';return render()
+    case 'format':s.format=v;if(['贺卡','短片'].includes(s.filter))s.filter='推荐';return render()
     case 'formats':return sheet('筛选形式',Object.entries({'全部':'全部',...kinds}).map(([k,val])=>choiceRow('format:'+k,val,s.format===k)).join(''),{},'format')
     case 'reset':reset();return render()
     case 'fav':prefs.favs=prefs.favs.includes(n)?prefs.favs.filter(id=>id!==n):[n,...prefs.favs];persist(prefs);return render()
@@ -517,7 +573,8 @@ async function action(key,offset=0){
     case 'apply':if(p.name===designs[p.template].name)p.name=t.name
       p.template=t.id;save();return go(p.step,p,null,true)
     case 'demo':case 'sample':return demo(a==='sample')
-    case 'use':case 'start':case 'chatstart':{
+    case 'chatstart':return startMemory()
+    case 'use':case 'start':{
       const design=a==='use'?t:templateById(n||0)
       if(design.post==null)return go('photos',project(design.id))
       if(a==='start')track(design)
@@ -580,8 +637,10 @@ async function action(key,offset=0){
     }
     case 'profile':case 'names':return names(a==='profile')
     case 'finishcard':{
-      if(!await finishFraming(busy))return
       if(!p.text.trim()){const ta=$('textarea');ta.setAttribute('aria-invalid','true');$('#warning').textContent='请先写一句祝福，也可以点「换一句」。';return ta.focus()}
+      // A validation error must leave the editor responsive even if face detection is pending.
+      if(cardImage&&!paint()){$('textarea').focus();return notify('请减少换行，再生成贺卡')}
+      if(!await finishFraming(busy))return
       if(!paint()){$('textarea').focus();return notify(cardImage?'请减少换行，再生成贺卡':'照片正在加载，请稍后重试')}
       const target=p
       try{
@@ -608,9 +667,9 @@ async function action(key,offset=0){
     case 'download':return download(x)
     case 'share':return share(x)
     case 'settings':return settings()
-    case 'local':return sheet('照片与隐私','<p>原照片和草稿留在当前浏览器。微信收信码在本机生成，包含卡面文字和压缩后的照片，不上传到邮局。收信码不会自动过期，也无法撤销。</p><p>选择 7 天链接时，设备会加密成品图和信封编号，再上传到小忆邮局。可在原浏览器的作品页提前撤销。撤销不会删除已保存的副本，也不影响单独生成的微信收信码。</p><p>拿到完整链接或二维码的人都能拆信，请只发给收信人。清除站点数据会丢失作品和撤销凭据，请先保存成品。</p><p>本机版的局域网链接在 24 小时后或服务关闭时失效。</p>'+btn('close','知道了','primary'),{},'privacy')
-    case 'help':return sheet('帮助与反馈','<p>用 1–3 张照片制作 12 秒短片，或写一张贺卡。带相框的款式可放 1–6 张照片，免照片款可直接写字。</p><p>贺卡会在本机自动取景。直接拖动卡面上的照片，双指缩放。多图可点「排序与位置」拖动缩略图换序。</p><p>点卡面右边的「贴纸」挑选图案。拖到喜欢的位置，点一下可以调整大小、旋转或删除。</p><p>微信好友取信失败时，可从「作品」里找到贺卡，点「生成微信收信码」或直接分享贺卡原图。收信码不会过期，无法撤销。</p>'+btn('info','复制版本信息','primary'),{},'guide')
-    case 'info':await navigator.clipboard.writeText('OurStory 本地版 1.0 / '+navigator.userAgent);return notify('已复制版本信息')
+    case 'local':return sheet('照片与隐私',privacyDetails(),{},'privacy')
+    case 'help':return sheet('帮助与反馈',helpDetails(),{},'guide')
+    case 'info':await navigator.clipboard.writeText('OurStory 小忆邮箱 / '+(hosted?'网页版':'本机版')+' / '+navigator.userAgent);return notify('已复制版本信息')
   }
 }
 
@@ -618,11 +677,12 @@ document.addEventListener('input',e=>{
   const el=e.target
   if(el.id==='search'){s.query=el.value
     el.closest('.library')?.classList.toggle('browsing',Boolean(s.query.trim())||s.format!=='全部'||s.filter!=='推荐')
-    $('#results').innerHTML=results();return}
+    $('#results').innerHTML=results();centerLibraryFilter(app);return}
   const k=el.dataset.input
   if(!k)return
   const count=$('[data-count="'+k+'"]')
   if(count)count.textContent=el.value.length+' / '+el.maxLength
+  if(k==='memoryLine'){memoryDraft=el.value;$('.noWords').hidden=!!memoryDraft.trim();return}
   if(modal.open)return
   if(k==='answer')return setAnswer('draft',el.value)
   if(p){p[k]=el.value;save();if(k==='postDate'||k.startsWith('wedding'))return repaintPost();if(k==='text'){el.removeAttribute('aria-invalid');if(p.post!=null)repaintPost();else paint()}}

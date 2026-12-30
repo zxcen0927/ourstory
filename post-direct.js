@@ -4,7 +4,7 @@ import {readURL,finishedImage,sealBytes,openBytes} from './post-cloud.js'
 import {papers,limitFor,isWedding,printPost,paperURL,envURL,loadImage,envelopes} from './post-print.js'
 import {preparePostFonts,postFonts} from './post-fonts.js'
 import {photoLayout} from './post-frames.js'
-import {validStickers,readerCutouts,vintage} from './post-stickers.js'
+import {validStickers,readerCutouts,cutoutReady} from './post-stickers.js'
 
 const maxLength=1850
 const grid=n=>Math.ceil(Math.sqrt(n))
@@ -134,7 +134,7 @@ export async function readDirect(hash,onCover){
   if(typeof onCover==='function')cover.then(img=>{if(img)onCover(img)})
   const fonts=Promise.race([preparePostFonts(p.font,isWedding(p.post)).catch(()=>{}),new Promise(r=>setTimeout(r,1500))])
   const [paper,,complete]=await Promise.all([readerPaper(p.post),fonts,readerCutouts(p.stickers)])
-  if(!complete)p.stickers=p.stickers.filter(([id])=>id<vintage)
+  if(!complete)p.stickers=p.stickers.filter(([id])=>cutoutReady(id))
   const canvas=document.createElement('canvas')
   canvas.width=960;canvas.height=1200
   if(!printPost(canvas,p,{paper,images}))throw Error('layout')

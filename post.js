@@ -25,7 +25,7 @@ function art(i,large=false,personal=false){
   return `<canvas width="${large?960:400}" height="${large?1200:500}" data-post-art="${i}" aria-label="${papers[i][0]}贺卡" style="background-image:url('${paperURL(i)}')"></canvas>`
 }
 const next=(a,t)=>btn(a,t+icon('ArrowRight',19),'primary post-next')
-const step=n=>`<ol class="post-progress" aria-label="制作进度">${['选用途','挑模板','写心意','装信封'].map((label,i)=>`<li ${n===i?'aria-current="step"':''}>${label}</li>`).join('')}</ol>`
+const step=n=>`<ol class="post-progress" aria-label="制作进度">${['选用途','挑模板','写心意','装信封'].map((label,i)=>`<li ${n===i?'aria-current="step"':i<n?'data-done':''}>${label}</li>`).join('')}</ol>`
 const face=(i,preview=false)=>`<img ${preview?'loading="lazy" fetchpriority="low"':'fetchpriority="high"'} src="${envURL(i)}" alt="${envelopes[i]}">`
 const badge=n=>'<span class="post-badge">'+icon('Check',n)+'</span>'
 export const isStationery=(page,p)=>['occasions','catalog','papers','write','envelopes'].includes(page)||(page==='finished'&&p?.post!=null)
@@ -100,21 +100,21 @@ function weddingFields(p){
 }
 function editor(p){
   const limit=photoLimit(p),wedding=isWedding(p.post),canZoom=!limit||p.photos.length>0
-  const add=btn('pick',icon('ImagePlus',19)+(p.photos.length?'添加':'添加照片'),'post-add')
+  const add=btn('pick',icon('ImagePlus',19)+'添加','post-add')
   const slots=p.photos.map((_,i)=>`<span class="post-slot">${btn('pick:'+i,photo(p,i),'','替换照片 '+(i+1))}${ib('delphoto:'+i,'X','移除照片 '+(i+1),'post-remove',13)}</span>`).join('')
   return `${header(wedding?'写婚礼请柬':'写下祝福',btn('save','存草稿'),'postChange')}${step(2)}
     <div class="post-desk">
       <div class="post-proof">
-        ${board(btn(canZoom?'postZoom':'pick',art(p.post,true),'post-live',p.photos.length?'拖动照片、双指缩放，点按预览':canZoom?'放大查看':'选择照片'),groupFor(p.post))}
+        ${board(btn(canZoom?'postZoom':'pick',art(p.post,true),'post-live',p.photos.length?'拖动照片、双指缩放，点按预览':canZoom?'放大查看':'选择照片'),groupFor(p.post),p.post)}
         <div class="post-meta">
-          ${p.photos.length?btn('postArrange',icon('Frame',16)+(p.photos.length>1?'拖动照片 · 排序':'拖动照片 · 缩放'),'post-adjust'):''}
-          <span data-focus-status role="status">${canZoom?'点击放大':'示例照片'}</span>
-          ${btn('postChange',papers[p.post][0]+' '+icon('Replace',14),'','换模板')}
+          ${p.photos.length?btn('postArrange',icon('Frame',15)+'<span data-focus-status role="status">'+(p.photos.length>1?'取景排序':'调整照片')+'</span>','post-adjust','调整照片取景和顺序'):'<span data-focus-status role="status">'+(canZoom?papers[p.post][0]:'示例照片 · 待替换')+'</span>'}
+          ${canZoom?btn('postInspect',icon('Eye',16)+'预览'):''}
+          ${btn('postChange',icon('Replace',14)+'换模板')}
         </div>
       </div>
       <div class="post-tools">
-        <div class="post-toolbar">${slots}${p.photos.length<limit?add:''}
-          ${p.photos.length?btn('fit:'+(p.fit==='cover'?'contain':'cover'),icon('Frame',15)+(p.fit==='cover'?'显示完整':'铺满相框'),'post-fit'):'<small>'+capacity(p.post)+'</small>'}
+        <div class="post-toolbar">${slots}${canZoom&&p.photos.length<limit?add:''}
+          ${p.photos.length?btn('fit:'+(p.fit==='cover'?'contain':'cover'),icon('Frame',15)+(p.fit==='cover'?'显示完整':'铺满相框'),'post-fit'):'<small>'+(limit?'需添加 ':'')+capacity(p.post)+'</small>'}
           ${btn('names',icon('PenLine',15)+'称呼与署名','post-sign')}</div>
         ${p.post===16?`<label class="post-date">纪念日期<input data-input="postDate" type="date" min="1000-01-01" max="9999-12-31" required value="${esc(p.postDate??today())}"></label>`:''}
         ${wedding?weddingFields(p):''}
@@ -124,18 +124,19 @@ function editor(p){
         </div>
         ${fontChoices(p)}
         <small id="post-error" role="alert"></small>
-        <div class="post-bottom">${next('postProof','挑选信封')}</div>
+        <div class="post-bottom">${canZoom?next('postProof','挑选信封'):btn('postProof',icon('ImagePlus',19)+'添加照片','primary post-next')}</div>
       </div>
     </div>`
 }
 function packaging(p){
   return `${header('挑选信封',btn('save','存草稿'),'postResume')}${step(3)}
-    <div class="post-package">${letterHTML(source(p.proof),envURL(p.envelope))}<div class="post-swatch">${face(p.envelope)}</div></div>
+    <div class="post-package">${letterHTML(source(p.proof),envURL(p.envelope))}<div class="post-swatch">${face(p.envelope)}</div>
+      ${btn('postReadProof',icon('Eye',16)+'查看贺卡','post-read-proof')}</div>
     <div class="post-packing">
       <div class="post-collections" aria-label="信封系列">${['经典款','新款'].map((title,index)=>
         choice('postCollection:'+index,title+' · 8','',index===Number(p.envelope>=8),title)).join('')}</div>
       <div class="post-envs">${envelopes.map((name,i)=>choice('postEnv:'+i,face(i,true)+name+badge(13),'post-env',p.envelope===i,name)).join('')}</div>
-      <div class="post-bottom">${btn('postSeal',icon('Mail')+'折好，装入信封','primary post-next')}</div>
+      <div class="post-bottom">${btn('postSeal',icon('Mail')+'<span data-seal-label aria-live="polite">装入「'+envelopes[p.envelope]+'」</span>','primary post-next')}</div>
     </div><div class="post-folding" role="status">正在折好你的心意…</div>`
 }
 const activeLink=p=>p.delivery&&p.delivery.expiresAt>Date.now()?p.delivery:null
@@ -270,6 +271,13 @@ export function mountPost(p,notify,save,render){
     const y=history.state?.shelfY
     if(y)requestAnimationFrame(()=>{if(s.page==='catalog')window.scrollTo(0,y)})
   }
+  if(s.page==='write'){
+    const font=$('.post-font[aria-pressed=true]')
+    if(font){
+      const row=font.parentElement
+      row.scrollLeft=font.getBoundingClientRect().left-row.getBoundingClientRect().left-(row.clientWidth-font.offsetWidth)/2
+    }
+  }
   if(s.page==='envelopes')showCollection(Number(p.envelope>=8))
   const stage=$('.post-display')
   if(stage){
@@ -292,7 +300,7 @@ export function mountPost(p,notify,save,render){
       if(!canvas.isConnected)return
       if(editor)startFraming(canvas,art,p,save)
       else printPost(canvas,model,art)
-    }).catch(()=>{if(canvas.isConnected)notify('纸张或照片未能载入，请刷新后重试')})
+    }).catch(()=>{if(canvas.isConnected)notify('纸张、照片或贴纸未能载入，请刷新后重试')})
   }
 }
 function showCollection(index){
@@ -352,7 +360,7 @@ export async function postAction(a,n,p,api){
       if(p.text.trim()&&idx<0)return confirmAction('替换祝福语？','你写的文字会被新句子替换。',use,'换一句')
       return use()
     }
-    case 'postStickers':return showStickers(sheet)
+    case 'postStickers':return showStickers(sheet,p)
     case 'postPaste':
       if(!current?.canvas.isConnected||current.project!==p)return notify('正在准备卡面，请稍候再贴')
       return current.paste(n,notify)
@@ -373,12 +381,12 @@ export async function postAction(a,n,p,api){
     case 'postArrange':
       if(!current||!current.canvas.isConnected)return notify('正在准备照片，请稍候')
       return arrangePhotos(current,api)
-    case 'postProof':case 'postZoom':{
+    case 'postProof':case 'postInspect':case 'postZoom':{
+      if(photoLimit(p)&&!p.photos.length)return pick()
       const text=$('[data-input=text]')
       const date=$('[data-input=postDate]')
       if(date&&!date.reportValidity())return
       for(const el of document.querySelectorAll('.post-invite input'))if(!el.reportValidity())return
-      if(photoLimit(p)&&!p.photos.length){notify('先添加自己的照片');return pick()}
       if(!p.text.trim()){text.focus();return notify('请写下祝福，或点「换一句」')}
       if(!current)return notify('正在准备纸张，请稍候')
       if(!await finishFraming(busy))return
@@ -388,12 +396,13 @@ export async function postAction(a,n,p,api){
       try{
         const {proof,width,height}=await makeProof(current)
         if(!c.isConnected)return
-        if(a==='postZoom')return sheet('贺卡预览','<img class="post-zoom" src="'+source(proof)+'" alt="贺卡预览">'+btn('close','继续编辑','primary'),{},'viewer')
+        if(a==='postZoom'||a==='postInspect')return sheet('贺卡预览','<img class="post-zoom" src="'+source(proof)+'" alt="贺卡预览">'+btn('close','继续编辑','primary'),{},'viewer')
         p.proof=proof;p.printWidth=width;p.printHeight=height
         go('envelopes',p)
       }finally{busy(false)}
       return
     }
+    case 'postReadProof':return sheet('贺卡预览','<img class="post-zoom" src="'+source(p.proof)+'" alt="贺卡预览">'+btn('close','继续选信封','primary'),{},'viewer')
     case 'postCollection':return showCollection(n)
     case 'postEnv':{
       if(p.envelope===n)return
@@ -401,6 +410,7 @@ export async function postAction(a,n,p,api){
       const root=$('.post-package')
       for(const img of root.querySelectorAll('.pl-lining,.pl-front,.pl-outside,.pl-complete'))img.src=envURL(n)
       root.querySelector('.post-swatch').innerHTML=face(n)
+      $('[data-seal-label]').textContent='装入「'+envelopes[n]+'」'
       document.querySelectorAll('.post-env').forEach((el,i)=>el.setAttribute('aria-pressed',i===n))
       return
     }

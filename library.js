@@ -26,12 +26,15 @@ export const cardCount=t=>t.post==null?'1 张照片':countLabel(t.post)
 export const specs=t=>t.kind==='film'?'纪念短片 · 12 秒':cardType(t)+' · '+cardCount(t)
 export function matches(t,{filter,format,query}){
   if(format!=='全部'&&t.kind!==format)return false
-  if(filter==='贺卡'?t.kind!=='card':filter!=='推荐'&&t.scene!==filter)return false
+  if(!['推荐','全部',t.scene,t.kind==='card'?'贺卡':'短片'].includes(filter))return false
   const terms=[t.name,t.scene,t.en,kinds[t.kind],styles[t.style],specs(t)]
+  if(t.kind==='film')terms.push('视频 祝福短片')
+  else terms.push('卡片',cardType(t)==='婚礼请柬'?'请帖 喜帖':'')
   if(t.post!=null){
-    terms.push(...occasions[t.group].slice(0,2),limitFor(t.post)>1?'多图拼贴':limitFor(t.post)?'单张照片':'免照片')
+    terms.push(...occasions[t.group].slice(0,2),limitFor(t.post)>1?'多图拼贴':limitFor(t.post)?'单张照片':'免照片 无图')
   }
-  return terms.join(' ').toLowerCase().includes(query.trim().toLowerCase())
+  const text=terms.join(' ').toLowerCase()
+  return query.trim().toLowerCase().split(/\s+/).every(word=>text.includes(word))
 }
 
 // The same 4:5 proofs are used for thumbnails, the active print and zoom.

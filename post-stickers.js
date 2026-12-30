@@ -3,10 +3,53 @@
 export const stickers=['缎带结','樱桃','信鸽','爱心邮票','雏菊','奶油蛋糕','格纹胶带','小猫','蝴蝶','金色星光','贝壳','粉色情书','双人举杯','冬青','小草莓','红玫瑰']
 export const vintage=stickers.length
 stickers.push('粉缎带','双鹿','云朵花心','丝带天鹅','香水瓶','樱花枝','雾蓝蝴蝶结','湖畔来信','郁金香','白草莓','垂耳兔','马卡龙','桃心纽扣','格纹纽扣','金钥匙','珍珠贝壳')
+const themed=stickers.length
+stickers.push(
+  '樱桃蛋糕','草莓杯糕','彩色气球','派对小熊','奶油蛋卷','缎带礼物','粉糖拐杖','软糖星星',
+  '星顶松树','冬青礼盒','姜饼人','缎带金铃','姜饼小屋','拐杖糖','金绣月亮','星光香槟',
+  '星芒心坠','双心相匣','红丝绒结','樱桃红结','蔷薇情书','玫瑰火漆','红宝石心','丝带猫咪',
+  '银色对戒','丝绸戒枕','香槟对杯','牡丹捧花','丝带花束','金色烛灯','蔷薇烛台','双鸽花结',
+  '复古相机','学士帽','缎带学帽','毕业礼','旧行李箱','热气球','星光黑胶','留声机',
+  '双翼飞机','珊瑚海星','粉贝壳','花纹海螺','小蓝鲸','糖果水母','靛蓝兰花','雾蓝花枝',
+  '水彩蓝花','白玉兰','睡莲','小野花','橘子猫','月亮先生','浅紫蝶','凤尾蝶',
+  '朱红格纹','粉格胶带','蓝格胶带','橄榄和纸','酒红格纹','幸福票根','天鹅邮票','蓝蝶邮票',
+  '玫瑰绣心','莓果绒心','桃粉绒心','蕾丝蝶','蓝边绣蝶','薄荷星猫','粉格布星','星月布章',
+  '水银星群','银色星轨','蜜桃果冻','粉晶星球','莓红琉璃','镜银缎带','液态银结','珍珠蝶翼'
+)
+stickers.push('星夜双兔','花间小猫','相拥小熊','花花兔','荷叶小蛙','树莓心','花花海豚','衔枝白鸽','红萝卜','小番茄','香蕉方印','海星方印','蓝心飞鸟','泡泡海螺','粉粉小鱼','红耳兔','红色旋涡','抱花小兔','红果树') // 童话印记
+stickers.push('天使女孩','购物女孩','幸运女孩','音乐女孩','蛋糕女孩','冠军女孩') // 波点女孩
+stickers.push('粉发波点','熊猫发髻','星星头巾','草莓头巾','薄荷双辫','小花耳机') // 手绘女孩
+stickers.push('双兔邮票','初次见面','天鹅之爱','送给你','小花致谢','生日蛋糕','双猫印章','生日花云','小猪礼物','金色谢谢','彗星票根','蝶舞生日','小象生日','恭喜你','最近好吗','花朵谢谢','猫咪邮戳','刺猬邮戳','羊驼礼物','动物票根','小熊你好','快乐太阳','爱心印章','苹果再见','幸运小象','瓢虫邮票','猫咪徽章','小鸟邮票') // 祝福印章
+stickers.push('慌张脸','疑问泡泡','开心大笑','蓝色坐猫','粉色狗狗','魔法星星','心事泡泡','摊摊手','俏皮吐舌','天使翅膀','嗷呜一声','星星眼','爱心花链','肌肉兔兔','招手猫咪','亲亲泡泡','星屑泡泡','委屈哭哭','花花猫脸','喵喵叫','得意一笑','闭眼微笑','捏捏脸','掀桌啦','举手欢呼','紫星花边') // 颜文字
+stickers.push('乐队小票','幸运发夹','笑脸白猫','蝴蝶结猫','金色双星','草莓糖串','苜蓿琉璃','玩伴合照','金色星芒','幸运邮票','双猫邮票','四叶幸运','雾蓝丝带','粉星纽扣','绣线苜蓿','猫咪邮票','牛仔猫咪','橙星纽扣') // 幸运拼贴
 export const stickerLimit=8
 const cache=new Map()
 let sheet,loading
-export function loadCutouts(){
+// Request only the visible motifs. The original 16 vintage stickers share one atlas.
+const pending=new Map()
+function loadOne(id){
+  if(cache.has(id))return Promise.resolve()
+  if(!pending.has(id)){
+    const job=new Promise((resolve,reject)=>{
+      const image=new Image()
+      const finish=ok=>{
+        clearTimeout(timer)
+        image.onload=image.onerror=null
+        if(!ok)return reject(Error('sticker '+id))
+        cache.set(id,image)
+        resolve()
+      }
+      const timer=setTimeout(()=>finish(false),11000)
+      image.onload=()=>finish(true)
+      image.onerror=()=>finish(false)
+      image.src='assets/post-cut-'+id+'.webp'
+    })
+    pending.set(id,job.finally(()=>pending.delete(id)))
+  }
+  return pending.get(id)
+}
+export function loadCutouts(id=vintage){
+  if(id>=themed)return loadOne(id)
   if(sheet)return Promise.resolve()
   if(!loading)loading=new Promise((resolve,reject)=>{
     const image=new Image()
@@ -20,11 +63,26 @@ export function loadCutouts(){
   })
   return loading
 }
-export const prepareCutouts=list=>list?.some(([id])=>id>=vintage)?loadCutouts():Promise.resolve()
+const needed=list=>[...new Set((list||[]).map(([id])=>id).filter(id=>id>=vintage))]
+export const prepareCutouts=list=>Promise.all(needed(list).map(loadCutouts))
+export const cutoutReady=id=>id<vintage||(id<themed?!!sheet:cache.has(id))
+
+export async function readerCutouts(list){
+  const ids=needed(list)
+  if(!ids.length)return true
+  const jobs=ids.filter(id=>id>=themed).map(loadOne)
+  if(ids.some(id=>id<themed))jobs.push(readVintage())
+  let timer
+  const limit=new Promise(resolve=>{timer=setTimeout(resolve,5500)})
+  try{
+    // A missing sticker must not suppress any of the others.
+    await Promise.race([Promise.all(jobs.map(job=>job.catch(()=>false))),limit])
+    return ids.every(cutoutReady)
+  }finally{clearTimeout(timer)}
+}
 // Readers only. Keep slow sticker downloads from holding up the letter.
 // An editor always waits for full resolution before it can export a card.
-export async function readerCutouts(list){
-  if(!list.some(([id])=>id>=vintage))return true
+async function readVintage(){
   let delay,deadline
   const mini=new Promise(resolve=>{
     delay=setTimeout(()=>{
@@ -52,6 +110,7 @@ function vintageTile(index){
 const cream='#fff8e8',ink='#693d3c',ruby='#b42a40',pink='#ef99a9',leaf='#62815e',gold='#efbb56',blue='#93bfd5'
 function tile(id){
   if(cache.has(id))return cache.get(id)
+  if(id>=themed)throw Error('Sticker is not loaded')
   if(id>=vintage)return vintageTile(id-vintage)
   const c=document.createElement('canvas')
   c.width=c.height=340
@@ -90,17 +149,31 @@ function tile(id){
       add('M84 54Q71 54 73 43Q86 43 84 54M86 58Q95 51 91 43Q82 47 86 58',leaf)
       dot(68,39,1.7,ink);dot(72,25,10,pink);line('M65 25Q69 15 77 23Q80 30 71 30Q65 28 72 25')
       break
-    case 3:
-      for(let i=0;i<8;i++){
-        dot(19+i*9,14,5.9,ruby,ruby);dot(19+i*9,86,5.9,ruby,ruby)
-        dot(18,18+i*9,5.9,ruby,ruby);dot(82,18+i*9,5.9,ruby,ruby)
+    case 3:{
+      // Letterpress heart, with actual perforations instead of a sticker halo.
+      const edge=new Path2D()
+      edge.rect(13,8,74,84)
+      for(let i=0;i<9;i++)for(const y of [8,92]){
+        const x=17+i*8.25
+        edge.moveTo(x+2.2,y);edge.arc(x,y,2.2,0,Math.PI*2)
       }
-      add('M18 14H82V86H18Z',ruby,ruby)
-      add('M21 17H79V83H21Z',cream)
-      add('M50 70C-3 30 37 16 50 36C65 12 101 34 50 70Z',pink,ruby,2)
-      line('M29 75H71M29 22H71M34 42Q34 35 41 35',ruby,2)
-      star(50,46,9,cream)
+      for(let i=0;i<10;i++)for(const x of [13,87]){
+        const y=12+i*8.44
+        edge.moveTo(x+2.2,y);edge.arc(x,y,2.2,0,Math.PI*2)
+      }
+      g.beginPath();g.rect(13,8,74,84);g.clip()
+      g.clip(edge,'evenodd')
+      add('M13 8H87V92H13Z',cream,null)
+      add('M19 14H81V86H19Z','#ffdae1','#be5263',1.2)
+      line('M22 17H78V83H22Z','#c36573',.6)
+      add('M50 70C43 63 27 56 27 42C27 30 43 26 50 38C57 26 73 30 73 42C73 55 57 63 50 70Z','#ca3752','#97223d',1)
+      line('M32 43Q32 36 39 36',cream,2.6)
+      star(52,48,9,cream)
+      star(31,25,4,'#c44961');star(69,25,4,'#c44961')
+      line('M31 76H43M57 76H69',ruby,1)
+      star(50,76,3,ruby)
       break
+    }
     case 4:
       for(let i=0;i<10;i++){
         const a=i*Math.PI/5
@@ -122,11 +195,14 @@ function tile(id){
       }
       line('M9 82Q47 96 91 82',ink,2.2)
       break
-    case 6:
-      add('M8 31H92L89 38L93 43L89 49L92 56L89 61L92 69H8L11 62L7 56L11 49L8 42L11 37Z',cream,'#b36375')
-      for(let x=16;x<90;x+=14)line('M'+x+' 32v36','#cf4c6d83',7)
-      for(let y=36;y<70;y+=13)line('M11 '+y+'h78','#cf4c6d83',7)
+    case 6:{
+      const tape=new Path2D('M5 33H95L92 38L95 43L92 49L95 55L92 61L95 67H5L8 62L5 56L8 49L5 42L8 37Z')
+      g.clip(tape)
+      add(tape,'#ffe8dc',null)
+      for(let x=9;x<98;x+=12)line('M'+x+' 29v42','#cf4c6d77',6)
+      for(let y=38;y<70;y+=12)line('M2 '+y+'h96','#cf4c6d77',6)
       break
+    }
     case 7:
       add('M18 37L20 10L39 26Q52 23 61 26L83 11L82 41Q93 79 51 80Q6 79 18 37Z',cream)
       add('M24 30L25 19L34 28M68 28L78 20L78 32',pink)
@@ -186,8 +262,8 @@ function tile(id){
       add('M46 15Q58 4 70 15Q89 7 85 30C99 49 76 66 62 57C41 67 23 49 33 35Q25 19 46 15Z',pink)
       line('M46 15C30 40 70 60 83 34M71 15C96 35 48 49 45 29C44 16 70 12 68 26Q64 38 53 28L60 25M33 32Q34 36 43 38M47 40Q39 54 61 57M74 42Q74 53 71 57',ink,1.8)
   }
-  // Shared die-cut border around the full silhouette.
-  for(const border of [true,false]){
+  // Stamp and washi have their own finished paper edges.
+  for(const border of id===3||id===6?[false]:[true,false]){
     for(const {path,fill,edge,lw} of parts){
       if(fill){g.fillStyle=border?cream:fill;g.fill(path)}
       if(edge||border){g.strokeStyle=border?cream:edge;g.lineWidth=border?lw+6:lw;g.stroke(path)}
@@ -204,7 +280,8 @@ export function paintStickers(ctx,list){
     ctx.save()
     ctx.translate(x,y)
     ctx.rotate(angle*Math.PI/180)
-    ctx.shadowColor='#41203142'
+    const flat=id===6||(id>=88&&id<=92)||(id>=143&&id<=170)
+    ctx.shadowColor=flat?'transparent':'#41203142'
     ctx.shadowBlur=3
     ctx.shadowOffsetY=2
     ctx.drawImage(tile(id),-width/2,-width/2,width,width)

@@ -17,7 +17,7 @@ const tileInfo=(title,detail='',action='')=>
 const play=()=>`<span class="circle cut play">${icon('Play',19)}</span>`
 const disk=()=>`<span class="tiny play">${icon('Play',13)}</span>`
 const heart=t=>btn('fav:'+t.id,icon('Heart',19),'heart '+(prefs.favs.includes(t.id)?'liked':''),'收藏'+t.name,'aria-pressed="'+prefs.favs.includes(t.id)+'"')
-const avatar=()=>`<span class="avatar">${prefs.name?esc(Array.from(prefs.name)[0]):pic(3)}</span>`
+const avatar=()=>`<span class="avatar">${prefs.name?esc(Array.from(prefs.name)[0]):yi(5)}</span>`
 export const pic=(i,c='')=>`<span class="pic atlas ${c}" style="--x:${i%3*50}%;--y:${Math.floor(i/3)*100}%"></span>`
 let urls=new Map()
 export function source(b){if(!urls.has(b))urls.set(b,URL.createObjectURL(b));return urls.get(b)}
@@ -44,7 +44,16 @@ export function navigation(){
 }
 const empty=(title,sub,act='go:create',cta='去创作')=>`<section class="empty">${s.page==='works'?pocket('waiting'):yi(4)}<h3>${title}</h3><p>${sub}</p>${act?pill(act,cta,'solid'):''}</section>`
 const drafts=()=>s.items.filter(x=>!x.output)
-const resume=x=>`<div class="recent">${photo(x)}<div><b>${esc(x.name)}</b><small>最近草稿 · ${kinds[x.kind]}</small></div>${pill('open:'+x.id,'继续创作 '+icon('ChevronRight',14))}</div>`
+function changed(x){
+  const d=new Date(x.time),now=new Date()
+  if(!Number.isFinite(+d))return ''
+  const two=v=>String(v).padStart(2,'0')
+  const date=d.toDateString()===now.toDateString()?'今天':(now.getFullYear()!==d.getFullYear()?d.getFullYear()+'/':'')+(d.getMonth()+1)+'/'+d.getDate()
+  return date+' '+two(d.getHours())+':'+two(d.getMinutes())
+}
+const draftCover=x=>x.photos.length?photo(x):'<span class="pic blankCover">'+icon(x.kind==='film'?'Clapperboard':'Mail',24)+'</span>'
+const progressText=x=>x.kind!=='film'?'贺卡':!x.photos.length?'待选照片':({photos:'已选 '+x.photos.length+' 张',chat:'第 '+(x.turn+1)+' 幕',summary:'回忆整理',board:'分镜预览'})[x.step]||'短片'
+const resume=x=>`<div class="recent">${draftCover(x)}<div><b>${esc(x.name)}</b><small>${progressText(x)} · ${changed(x)}</small></div>${pill('open:'+x.id,'继续创作 '+icon('ChevronRight',14))}</div>`
 export const examples=[
   {id:0,title:'幸好坐错了车',tag:'生日短片',cover:'scene4',from:'林小夏',to:'阿晴',photos:[1,2,0],
     lines:['那天下午，我们坐错了车。','赶上海边的日落，你说，幸好坐错了。','阿晴，生日快乐。下次还一起去看海。']},
@@ -75,7 +84,7 @@ function showcase(){
   <div id="chapters" aria-hidden="${!s.expanded}" ${s.expanded?'':'inert'}>
     <div class="clipInfo"></div>
   </div>
-  <button type="button" class="pull" data-act="pull" aria-controls="chapters" aria-expanded="${s.expanded}" aria-label="展开或收起样片分镜"><span></span></button>`
+  <button type="button" class="pull" data-act="pull" aria-controls="chapters" aria-expanded="${s.expanded}" aria-label="展开或收起样片分镜"><span></span><b class="seeShots">看分镜</b><b class="foldShots">收起分镜</b>${icon("ChevronRight",15)}</button>`
 }
 export function clipInfo(item){
   return `<div class="clipTitle"><b>${designs[item.id].name}</b> · 3 幕分镜 ${pill('imitate','做同款 '+icon('ArrowUpRight',15),'white')}</div>
@@ -88,7 +97,7 @@ const printOf=image=>'<span class="snapshot">'+image+'</span>'
 function pocket(kind,item){
   let contents
   if(item){
-    const cover=item.post!=null&&item.output?'<img class="pic" alt="" src="'+source(item.output)+'">':photo(item)
+    const cover=item.post!=null&&item.output?'<img class="pic" alt="" src="'+source(item.output)+'">':draftCover(item)
     contents=printOf(cover)+(item.kind==='film'?disc():mail())
   }else{
     switch(kind){
@@ -105,16 +114,17 @@ function home(){
   const d=drafts()[0]
   return `<div class="homegrid"><section class="top">
   <header class="brand"><div class="logodisk"><span aria-hidden="true">${logo(1)}</span></div><strong role="heading" aria-level="1">${wordmark}</strong>
-    ${ib('find','Search','搜索') }${ib('tips','MessageCircleHeart','小忆的来信','circle dot') }${btn('go:me',avatar(),'','我的资料')}</header>
+    ${ib('find','Search','搜索') }${ib('tips','MessageCircleHeart','小忆的来信','circle') }${btn('go:me',avatar(),'','我的资料')}</header>
   ${showcase()}
   </section><section class="bottom notch">
+  <div class="startLine"><h2>今天，想送点什么？</h2>${btn("go:templates","挑个模板"+icon("ChevronRight",15),"allLooks")}</div>
   <div class="quick">
     ${btn('start:0',disc()+fan([1,0])+tileInfo('做短片','1–3 张照片 · 12 秒'),'tile dark film')}
-    ${btn('go:occasions',mail()+tileInfo('写贺卡'),'tile pink')}
-    ${btn('chatstart','<span class="miniPaper"></span>'+yi(5)+tileInfo('聊回忆'),'tile lilac chatTile','聊回忆')}
+    ${btn('go:occasions',mail()+tileInfo('写贺卡','选纸寄信'),'tile pink')}
+    ${btn('chatstart','<span class="miniPaper"></span>'+yi(5)+tileInfo('聊回忆','先写一句'),'tile lilac chatTile','聊回忆')}
   </div>
   <div class="chips">${scenes.slice(0,5).map(n=>pill('scene:'+n,n)).join('')}</div>
-  ${d?resume(d):`<div class="recent">${cardMini(designs[2])}<div><b>许个愿吧</b><small>推荐模板 · 生日贺卡</small></div>${pill('preview:2','看看模板 '+icon('ChevronRight',14))}</div>`}
+  ${d?resume(d):`<div class="recent suggested">${cardMini(designs[2])}<div><b>许个愿吧</b><small>推荐模板 · 生日贺卡</small></div>${pill('preview:2','试试看 '+icon('ChevronRight',14))}</div>`}
   </section></div>`
 }
 function create(){
@@ -123,7 +133,9 @@ function create(){
     ${btn('start:0',disc()+fan()+tileInfo('纪念短片','1–3 张照片 · 12 秒','选择照片'),'tile lilac createfilm')}
   </section><section class="bottom notch">
     ${btn('go:occasions','<span class="print">'+pic(4)+'</span>'+mail()+tileInfo('电子贺卡','选张卡片，寄出心意','挑选用途'),'tile pink createcard')}
-  </section></div>`
+  </section>
+    ${btn('chatstart',yi(5)+'<span><b>聊回忆</b><small>先记下一句话，再配上照片</small></span>'+icon('ArrowUpRight',20),'chatStart')}
+  </div>`
 }
 export const featured=[0,1,2,1029,3,1040,1017,6,1038,5,1002].map(templateById)
 const curated=()=>s.page==='templates'&&s.filter==='推荐'&&s.format==='全部'&&!s.query.trim()
@@ -181,34 +193,51 @@ function libraryHead(){
 }
 function templates(){
   const catalog=s.page==='templates'
-  const search=`<div class="search">${icon('Search',19)}<input type="search" id="search" placeholder="搜索模板或风格" aria-label="搜索模板或风格" value="${esc(s.query)}">${ib('formats','SlidersHorizontal','筛选形式','flat')}</div>`
-  const controls=`<div class="chips scroll">${['推荐','贺卡',...scenes,'表白'].map(n=>pill('filter:'+n,n,n===s.filter?'solid':'')).join('')}</div>
-    <div id="results" aria-live="polite" aria-atomic="false">${results()}</div>`
-  if(!catalog)return `<section class="wrap library">${header(s.page==='favorites'?'我的收藏':'浏览记录')}${search}${controls}</section>`
+  const available=catalog||(s.page==='favorites'?prefs.favs:prefs.history).some(templateById)
+  const search=`<div class="search">${icon('Search',19)}<input type="search" id="search" placeholder="搜索模板或风格" aria-label="搜索模板或风格" value="${esc(s.query)}">${btn('formats',icon('SlidersHorizontal',18)+'筛选','flat','筛选形式','aria-haspopup="dialog"')}</div>`
+  const controls=`${available?search:''}<div id="results">${results()}</div>`
+  if(!catalog){
+    const paused=s.page==='history'&&available&&!prefs.record?btn('settings','浏览记录已关闭'+icon('ChevronRight',16),'pausedHistory','浏览记录已关闭，去设置开启'):''
+    return `<section class="wrap library">${header(s.page==='favorites'?'我的收藏':'浏览记录')}${paused}${controls}</section>`
+  }
   return `<section class="wrap library ${curated()?'':'browsing'}">
     <div class="bookScene"><div class="albumInner">${libraryHead()}${lookbook()}</div></div>
-    <div class="shelf"><div class="shelfBar"><h2>模板列表</h2>${search}</div>${controls}</div>
+    <div class="shelf">${controls}</div>
   </section>`
 }
 function templateRow(t){
   const desc=(cardType(t)==='婚礼请柬'?'':t.scene+' · ')+specs(t)
-  const preview=btn('preview:'+t.id,`<span class="miniPrint">${t.kind==='card'?cardMini(t):pic(t.pic)}</span><span><b>${t.name}</b><small>${desc}</small></span>`,'rowPreview','预览'+t.name+'，'+desc)
-  return `<article class="tpl libraryRow">${preview}${heart(t)}${ib('start:'+t.id,'Plus','使用'+t.name,'quickUse',18)}</article>`
+  const label=t.kind==='film'?t.scene+'短片 · 12 秒':(cardType(t)==='婚礼请柬'?'婚礼请柬':t.scene+'贺卡')+' · '+cardCount(t)
+  const preview=btn('preview:'+t.id,`<span class="miniPrint">${t.kind==='card'?cardMini(t):pic(t.pic)}</span><span><b>${t.name}</b><small>${label}</small></span>`,'rowPreview','预览'+t.name+'，'+desc)
+  return `<article class="tpl libraryRow">${preview}${heart(t)}${btn('start:'+t.id,'使用','quickUse','使用'+t.name)}</article>`
 }
 export function results(){
   const saved=s.page==='history'?prefs.history:s.page==='favorites'?prefs.favs:null
   const list=saved?saved.map(templateById).filter(Boolean):curated()?recommended:library
   const filtered=list.filter(t=>matches(t,s))
-  const active=s.format!=='全部'?pill('format:全部',kinds[s.format]+' ×'):''
-  if(!list.length)return empty(s.page==='favorites'?'还没有收藏':'还没有浏览记录','喜欢的模板，随时都能回来看看。','go:templates','逛逛模板库')
-  if(filtered.length&&(s.page==='templates'||filtered.some(t=>t.kind==='card')))return active+`<div class="libraryRows${curated()?' classics':''}">${filtered.map(templateRow).join('')}</div>`
-  return active+(filtered.length?`<div class="catalog">${filtered.map((t,i)=>{
-    const tag=t.kind==='film'?'12 秒':'贺卡',qty=t.kind==='film'?'1–3 张':'1 张'
-    const large=i===0, tall=i===1&&filtered.length>2
-    return `<article class="tpl ${large?'heroTpl':tall?'tall':''}">${btn('preview:'+t.id,
-      `${large?play():tiny()}${large||tall?pic(t.pic):'<span class="print">'+pic(t.pic)+'</span>'}<b>${t.name}</b><span class="tags"><em>${tag}</em><em>${qty}<span class="photoUnit">照片</span></em></span>`,
-      'tile '+(large||tall?'dark':i%2?'lilac':'pink'),'预览'+t.name+'，'+kinds[t.kind]+'，'+qty+'照片'+(t.kind==='film'?'，12 秒':''))}${heart(t)}</article>`
-  }).join('')}</div>`:empty('没有找到匹配的模板','试试其他关键词或分类。','reset','清除筛选'))
+  if(!list.length){
+    if(s.page==='favorites')return empty('还没有收藏','点一下模板旁的爱心，就能在这里找到它。','go:templates','逛逛模板库')
+    if(!prefs.record)return empty('浏览记录已关闭','在创作设置里打开「记录浏览历史」。','settings','去开启记录')
+    return empty('还没有浏览记录','预览过的模板会按时间保存在这里。','go:templates','逛逛模板库')
+  }
+  const searching=Boolean(s.query.trim()),format=s.format!=='全部'
+  const canRecommend=!saved&&!searching&&!format
+  const selected=!canRecommend&&s.filter==='推荐'?'全部':s.filter
+  const filters=[...(canRecommend?['推荐']:[]),'全部','贺卡','短片',...scenes,'表白']
+  const chips=`<div class="chips scroll" role="group" aria-label="模板分类">${filters.map(n=>pill('filter:'+n,n,n===selected?'solid':'')).join('')}</div>`
+  const active=format?btn('format:全部',kinds[s.format]+icon('X',14),'pill','移除'+kinds[s.format]+'筛选'):''
+  const limited=format||!['推荐','全部'].includes(selected)
+  const total=`<span role="status">${searching?'找到':'共'} ${filtered.length} 款模板</span>`
+  const canReset=searching||limited||(!saved&&selected==='全部')
+  const clear=canReset&&(filtered.length||limited&&searching)?btn('reset',saved?'清除筛选':'返回推荐','resetList'):''
+  const summary=curated()?'':`<div class="resultCount">${active}${total}${clear}</div>`
+  if(!filtered.length){
+    const hint=limited?'换个分类，或清除筛选后再试。':saved?'试试其他关键词，或回到模板库看看。':'试试「生日」或「无需照片」。'
+    return chips+summary+(limited&&searching
+      ?empty('当前分类没有匹配的模板','保留关键词，换个分类再找找。','filter:全部','仅按关键词搜索')
+      :empty('没有匹配的模板',hint,'reset','清除筛选'))
+  }
+  return chips+summary+`<div class="libraryRows${curated()?' classics':''}">${filtered.map(templateRow).join('')}</div>`
 }
 function preview(t,p){
   const list=previewGroup(t),card=t.kind==='card'
@@ -230,7 +259,7 @@ function preview(t,p){
     <div class="preview"><h2 aria-live="polite">${t.name}</h2><p class="specs">${card?cardType(t)+'　 /　 <span>'+cardCount(t)+'</span>':'12 秒　 /　 静音　 /　 <span>1–3 张照片</span>'}</p>
     <div class="deck${card?' cardDeck':''}" id="deck" role="group" aria-label="左右滑动切换模板" data-turn="${j}">
     ${list.map((_,i)=>print(i-Math.floor(list.length/2))).join('')}
-    ${[-1,1].map(n=>btn('slide:'+n,'','deckSide '+(n===1?'right':'left'),n===1?'下一个模板':'上一个模板')).join('')}
+    ${[-1,1].map(n=>btn('slide:'+n,icon(n===1?'ChevronRight':'ChevronLeft',18),'deckSide '+(n===1?'right':'left'),n===1?'下一个模板':'上一个模板')).join('')}
     </div><div class="dots">${list.map(d=>btn('choose:'+d.id,'',d.id===t.id?'current':'',d.name,d.id===t.id?'aria-current="true"':'')).join('')}</div>
     <p>左右滑动换模板，${card?'点击卡面放大':'点击画面预览'}</p></div>
     ${foot(btn(p?'apply':'use',p?'换成这个模板':card?(cardType(t)==='婚礼请柬'?'用这款做请柬':'用这款做贺卡'):'用这款做短片','primary rose'))}</section>`
@@ -242,20 +271,25 @@ export function field(k,label,val,max,placeholder='',area=false){
 const save=()=>btn('save','存草稿')
 function photos(p){
   const film=p.kind==='film',n=p.photos.length,max=film?3:1
+  const opening=film&&!p.returnBoard&&p.turn===0&&p.answers[0]?.draft?.trim()
+  const hint=n>1?'点箭头调整顺序，点照片替换':n&&film?'一张就够，三幕可以用同一张照片':'JPG / PNG / WebP · 每张不超过 15 MB'
+  const add=btn('pick','<span class="addPrint">'+icon('ImagePlus',25)+'</span><small>再加照片</small>','addSlot')
+  const first=btn('pick',yi(2)+'<span><b>'+ (film?'一张照片就能开场':'选一张喜欢的照片')+'</b><small>'+(film?'选 1 至 3 张，做成三幕短片':'再加一句祝福，送给对方')+'</small></span>'+icon('Plus',22),'firstPhoto','添加照片')
   return `<section class="wrap">${header('选择照片',save())}
     <div class="split">
-    <div class="tray dark ${p.fit}"><div class="line"><h2 aria-live="polite">已选 ${n} / ${max} 张</h2>${btn('switch',designs[p.template].name+' ›')}</div>
-    <div class="slots">${Array.from({length:max},(_,i)=>i<n?`<div class="slot" data-index="${i}" draggable="true">
-    ${btn('pick:'+i,photo(p,i)+`<small><span>0${i+1} · </span>替换</small>`,'print','替换照片 '+(i+1))}
-    <div>${i>0?ib('left:'+i,'ChevronLeft','前移照片 '+(i+1),'',19):''}${ib('delphoto:'+i,'Trash2','移除照片 '+(i+1),'',16)}${i<n-1?ib('right:'+i,'ChevronRight','后移照片 '+(i+1),'',19):''}</div></div>`:btn('pick','<span class="addPrint">'+icon('ImagePlus',25)+'</span><small>添加照片</small>','addSlot')).join('')}</div>
-    <small>${film&&n>1?'拖动或点箭头调整顺序':'JPG / PNG / WebP · 每张不超过 15 MB'}</small></div>
-    <div class="settings"><div class="giftPanel"><div class="line"><h3>${icon(film?'Clapperboard':'Mail',20)}${kinds[p.kind]}</h3>${pill('pick',icon('ImagePlus',17)+(n===max?'更换照片':'从相册选择'))}</div>
-    <div class="pair">${field('to','送给',p.to,12,'称呼（可选）')}${field('from','署名',p.from,12,'名字（可选）')}</div>
-    <div class="line detail"><b>${icon('Gift',17)}${designs[p.template].scene}礼物</b>${btn('relationship',(esc(p.relation)||'选择关系（可选）')+icon('ChevronRight',16))}</div>
+    <div class="tray dark ${p.fit}"><div class="line"><h2 aria-live="polite">${n?'已选 '+n+' / '+max+' 张':kinds[p.kind]}</h2>${btn('switch',designs[p.template].name+icon('ChevronRight',16),'','更换模板，当前为'+designs[p.template].name)}</div>
+    ${!n?first:`<div class="slots">${p.photos.map((_,i)=>`<div class="slot" data-index="${i}" draggable="true">
+    ${btn('pick:'+i,photo(p,i)+`<small>0${i+1} · 替换</small>`,'print','替换照片 '+(i+1))}
+    ${ib('delphoto:'+i,'X','移除照片 '+(i+1),'removePhoto',16)}
+    ${n>1?`<div>${i>0?ib('left:'+i,'ChevronLeft','前移照片 '+(i+1),'',20):''}${i<n-1?ib('right:'+i,'ChevronRight','后移照片 '+(i+1),'',20):''}</div>`:''}</div>`).join('')}${n<max?add:''}</div>`}
+    <small>${hint}</small></div>
+    <div class="settings">
+    ${opening?`<div class="firstSentence"><b>第一幕</b><small>下一步可修改</small><p>${esc(opening)}</p></div>`:''}
+    <div class="giftPanel"><div class="line detail"><h3>${icon('Gift',18)}送给谁</h3>${btn('relationship',(esc(p.relation)||'选择关系（可选）')+icon('ChevronRight',16))}</div>
+    <div class="pair">${field('to','称呼',p.to,12,'对方（可选）')}${field('from','署名',p.from,12,'自己（可选）')}</div>
     ${fitChoice(p)}</div>
-    <div class="tip">${yi(2)}<p>${film?'每一幕配一句话。一张照片也可以做成三幕短片。':'选好照片后，就可以写下祝福，做成一张贺卡。'}</p></div>
     </div></div>
-    ${foot(btn('next',!n?'从相册选择照片':film?p.returnBoard?'返回分镜　→':'跟小忆聊聊　→':'写祝福　→','primary'))}</section>`
+    ${foot(btn('next',!n?'从相册选择照片':(film?p.returnBoard?'返回分镜':'跟小忆聊聊':'写祝福')+icon('ArrowRight',19),'primary'))}</section>`
 }
 function fitChoice(p){
   return `<div class="line fitChoice"><b>${icon('Frame',17)}照片显示</b><div class="chips">${['cover','contain'].map((f,i)=>pill('fit:'+f,i?'显示完整':'铺满画面',p.fit===f?'solid':'')).join('')}</div></div>`
@@ -304,8 +338,8 @@ function chat(p){
         </div>
       </section>
       <div class="chattools">
-        <div class="line">${btn('save',icon('Pencil',14)+' 存草稿','draftChat')}<small data-count="answer">${draft.length} / 36</small></div>
-        <div class="composer"><textarea data-input="answer" rows="2" maxlength="36" aria-label="自己说" placeholder="和小忆说说，那天的故事…">${esc(draft)}</textarea>${ib('send','ArrowUp','发送','circle rose')}</div>
+        <div class="line">${btn('save',icon('Pencil',14)+' 存草稿','draftChat')}<small id="answer-count" data-count="answer">${draft.length} / 36</small></div>
+        <div class="composer"><textarea data-input="answer" rows="2" maxlength="36" aria-label="自己说" aria-describedby="answer-count" placeholder="写一句，放进这幕短片…">${esc(draft)}</textarea>${ib('send','ArrowUp','发送','circle rose')}</div>
       </div>
     </div>
   </div></section>`
@@ -313,27 +347,27 @@ function chat(p){
 function summary(p){
   const scenes=captions(p),active=scenes.filter(c=>c.text).length
   return `<section class="wrap">${header('选择字幕',btn('turn:0','再聊聊'))}
-    <div class="storyIntro">${orbit}<h2>想留下哪几句话？</h2><p class="countInfo" role="status">已选 ${active} / 3 句，未选的画面只放照片。</p>${yi(3)}</div>
+    <div class="storyIntro">${orbit}<h2>想留下哪几句话？</h2><p class="countInfo" role="status">已选 ${active} / 3 句 · 未选只放照片</p>${yi(3)}</div>
     <div class="list">${scenes.map(({i,photo:n})=>{
       const a=p.answers[i],custom=p.edits[i]?.text,shown=custom??(a?.keep?a.value:''),selected=!!shown&&!p.edits[i]?.hidden
-      const status=custom!=null?(selected?'已修改':'已留白'):selected?'已选':'只放照片'
+      const status=selected?(custom!=null?'已修改':'已选'):'已留白'
       const mark='<span class="captionPrint" aria-hidden="true">'+photo(p,n)+'<span class="choiceMark">'+(selected?icon('Check',16):'')+'</span></span>'
-      const label='<span><b>第 '+(p.order.indexOf(i)+1)+' 幕</b><small>'+status+'</small><span class="sentence">'+esc(shown||a?.value||'这幕只放照片')+'</span></span>'
+      const label='<span><b>第 '+(p.order.indexOf(i)+1)+' 幕</b><small>'+status+'</small><span class="sentence">'+esc(shown||a?.value||'点右侧的笔，补一句话')+'</span></span>'
       return `<div class="panel summary">${a?.value||custom?btn('keep:'+i,mark+label,'captionChoice','','aria-pressed="'+selected+'"'):'<div class="captionChoice"><span class="captionPrint" aria-hidden="true">'+photo(p,n)+'</span>'+label+'</div>'}
       ${ib('turn:'+i,'Pencil','修改第 '+(p.order.indexOf(i)+1)+' 幕的回答')}</div>`
     }).join('')}</div>
-    ${foot(btn('board','查看分镜','primary'))}</section>`
+    ${foot(btn('board','查看分镜'+icon('ArrowRight',19),'primary'))}</section>`
 }
 function storyboard(p){
   return `<section class="wrap">${header('确认分镜',save())}
-    <div class="storyIntro"><div class="line"><h2>三幕故事，十二秒</h2>${pill('switch',designs[p.template].name+icon('ChevronRight',15))}</div>
-    <p>点照片换画面，点文字改字幕。</p></div>
+    <div class="storyIntro"><div class="line"><h2>三幕，共 12 秒</h2>${pill('switch',designs[p.template].name+icon('ChevronRight',15))}</div>
+    <p>点照片替换，点文字改字幕。</p></div>
     <div class="list shots ${p.fit}">${captions(p).map(({i,text,photo:n},j)=>`<article class="panel shot">
     ${btn('assign:'+i,photo(p,n),'thumb','第 '+(j+1)+' 幕换照片')}
-    ${btn('edit:'+i,`<b>0${j+1}　 /　 00:0${4*j}　${icon('Pencil',14)}</b><p class="${text?'':'isBlank'}">${esc(text||'留白 · 点击添加字幕')}</p>`,'copy')}
-    <div>${j?ib('up:'+j,'ChevronUp','上移分镜'):''}${j<2?ib('down:'+j,'ChevronDown','下移分镜'):''}</div></article>`).join('')}</div>
+    ${btn('edit:'+i,`<b>第 ${j+1} 幕 · 00:0${4*j} ${icon('Pencil',14)}</b><p class="${text?'':'isBlank'}">${esc(text||'留白 · 点击添加字幕')}</p>`,'copy')}
+    <div>${j?ib('up:'+j,'ChevronUp','上移第 '+(j+1)+' 幕'):''}${j<2?ib('down:'+j,'ChevronDown','下移第 '+(j+1)+' 幕'):''}</div></article>`).join('')}</div>
     <div class="chips storyActions">${pill('rephoto',icon('Images',17)+'换照片') }${pill('review',icon('MessageCircleHeart',17)+'修改回答') }${pill('demo',icon('Play',17)+'预览分镜')}</div>
-    ${foot(btn('generate','确认，生成短片','primary'))}</section>`
+    ${foot(btn('generate','生成短片','primary'))}</section>`
 }
 function generating(p){
   return `<section class="wrap">${header('正在生成',btn('cancel','停止'),'cancel')}
@@ -372,14 +406,14 @@ export function details(x){
 function works(){
  const list=s.items.filter(x=>s.work==='全部'||(x.output?'已完成':'草稿')===s.work)
  return `<section class="wrap">${head('我的作品',pill('local','本机保存'))}
-  <div class="chips">${['全部','草稿','已完成'].map((n,i)=>pill('work:'+n,n+' '+[s.items.length,drafts().length,s.items.length-drafts().length][i],n===s.work?'solid':'')).join('')}</div>
+  ${s.items.length?`<div class="chips">${['全部','草稿','已完成'].map((n,i)=>pill('work:'+n,n+' '+[s.items.length,drafts().length,s.items.length-drafts().length][i],n===s.work?'solid':'')).join('')}</div>`:''}
   ${list.length?`<div class="workFolders">${['草稿','已完成'].map((n,i)=>{
     const group=list.filter(x=>Boolean(x.output)===Boolean(i))
-    return group.length?`<section class="workFolder" aria-labelledby="folder-${i}"><div class="line sectionTitle"><h3 id="folder-${i}">${n}</h3><small>${i?'选择作品，预览或下载':'从上次停下的地方继续'}</small></div>
+    return group.length?`<section class="workFolder" aria-labelledby="folder-${i}"><div class="line sectionTitle"><h3 id="folder-${i}">${i?'已完成':'最近编辑'}</h3><small>${i?'预览或保存':'草稿仅保存在当前浏览器'}</small></div>
     <div class="projectList">${group.map((x,j)=>`<article class="project ${i?j%2?'light':'dark':'lilac'}">
-    ${btn('open:'+x.id,pocket(x.kind==='film'?'film':'letter',x)+`<span><b>${esc(x.name)}</b><small>${details(x)}</small><strong>${i?'预览作品':'继续创作'}　↗</strong></span>`,'open') }
+    ${btn('open:'+x.id,pocket(x.kind==='film'?'film':'letter',x)+`<span><b>${esc(x.name)}</b><small>${i?details(x).replace(/ · [A-Z0-9]+$/,''):progressText(x)} · ${changed(x)}</small><strong>${i?'预览作品':'继续创作'}　↗</strong></span>`,'open') }
     ${ib('more:'+x.id,'Ellipsis',x.name+'，更多操作','circle')}</article>`).join('')}</div></section>`:''
-  }).join('')}</div>`:empty(s.work==='草稿'?'还没有草稿':s.work==='已完成'?'还没有完成的作品':'这里还没有作品','做一张贺卡，或留下一段短片。')}
+  }).join('')}</div>`:empty(s.work==='草稿'?'还没有草稿':s.work==='已完成'?'还没有完成的作品':'这里还没有作品',s.items.length?'还有其他作品可以看看。':'做一张贺卡，或留下一段短片。',s.items.length?'work:全部':'go:create',s.items.length?'查看全部作品':'去创作')}
  </section>`
 }
 export const row=(a,label,val='')=>btn(a,`<b>${label}</b><span>${esc(val)}${icon('ChevronRight',17)}</span>`,'row')
@@ -391,7 +425,7 @@ function me(){
   const group=(name,tools)=>`<section class="toolGroup"><h2>${name}</h2><div class="toolGrid">${tools.join('')}</div></section>`
   const latest=pending[0]
   const banner=latest
-    ?btn('open:'+latest.id,photo(latest)+'<span><b>'+esc(latest.name)+'</b><small>最近草稿 · '+kinds[latest.kind]+'</small></span><strong>继续创作</strong>','accountBanner')
+    ?btn('open:'+latest.id,draftCover(latest)+'<span><b>'+esc(latest.name)+'</b><small>最近草稿 · '+progressText(latest)+'</small></span><strong>继续创作</strong>','accountBanner')
     :btn('go:create',icon('Gift',28)+'<span><b>把回忆做成礼物</b><small>从一张照片开始</small></span><strong>去创作</strong>','accountBanner')
   return `<div class="megrid account">
     <section class="top">

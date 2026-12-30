@@ -365,3 +365,176 @@
   .frostLip::before,.quick .tileInfo::before,.creategrid .tileInfo::before{display:none}
   .pocket .frostLip,.tileInfo,.toolGroup,.accountCard,.libraryRow,.project{border:1px solid CanvasText}
 }
+
+/* Personal identity, project context and affordances */
+#app .avatar:has(img){background:radial-gradient(at 28% 18%,#fffaff 0%,#e1deff 60%,#c1bbf6)}
+#app .avatar{overflow:hidden;color:#2a264e}
+#app .avatar>.yi{position:static;display:block;width:96%;height:96%;margin:6% auto 0;object-fit:contain}
+#app .brand .circle,#app .brand .avatar{min-width:40px;min-height:40px}
+#app .brand .logodisk{margin-right:3px}
+#app .brand strong{min-width:0}
+#app nav button:not([aria-current]){color:#555777}
+#app nav button[aria-current]{color:#25254b;font-weight:750}
+#app nav button{font-size:.85rem}
+#app.home .pull{display:flex;align-items:center;justify-content:center;gap:4px;position:relative;inset:auto;width:max-content;min-width:116px;padding:0 10px;min-height:40px;margin:1px auto 0;color:#fff;cursor:pointer;border-radius:22px}
+#app.home .pull b{font-size:.88rem;font-weight:600;letter-spacing:.06em}
+#app.home .pull span{display:none}
+#app.home .pull[aria-expanded=true] .seeShots,#app.home .pull[aria-expanded=false] .foldShots{display:none}
+#app.home .pull svg{transform:rotate(90deg);color:#ffc0da;stroke-width:2.6}
+#app.home .pull[aria-expanded=true] svg{transform:rotate(-90deg)}
+#app.home .pull:active{background:#ffffff15}
+/* The original curved cutout also acts as the grip for the scene strip. */
+@media(max-width:759px){
+  #app.home .notch::before{pointer-events:none}
+  #app.home .pull span{display:block;width:32px;position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 4px)}
+  #app.home .pull::after{content:"";position:absolute;inset:100% 16px auto;height:17px}
+}
+#app .startLine{display:flex;justify-content:space-between;align-items:center;gap:5px;margin-bottom:3px}
+.startLine h2{font-size:clamp(1.16rem,4.9vw,1.5rem);color:#29294f;margin:0;letter-spacing:-.02em;line-height:1.4;font-weight:750}
+.startLine .allLooks{display:flex;justify-content:center;align-items:center;min-height:42px;font-weight:550;font-size:.9rem;color:#58469a}
+#app.home .quick .tile:not(.film) .tileInfo{--band:48px;padding-inline:10px 8px}
+#app.home .quick .tile:not(.film) .tileInfo small{font-size:.8rem;font-weight:500;line-height:1.18;color:#564d76;margin-top:2px}
+#app.home .quick .film .tileInfo b{font-size:clamp(1.34rem,5.5vw,1.85rem);color:#2a2655}
+#app.home .quick .film .tileInfo .tiny{color:white;background:linear-gradient(140deg,#454374,#252747);box-shadow:0 3px 7px #453b7733}
+#app.home .quick .pink{--mist:#fddcea}
+#app.home .quick .chatTile{--mist:#dad7ff}
+#app.home .quick .tile:not(.film) .tileInfo b{color:#2d284f}
+#app.home .bottom>.chips{margin:11px 0}
+#app.home .bottom>.chips .pill{background:#fff9;border:1px solid #5146831c;min-height:38px;font-size:.9rem;color:#373762}
+#app .recent .pill{min-height:39px;color:#40357d;font-weight:650}
+#app .recent small{color:#585574}
+#app .recent{background:#ffffffce;padding-block:9px}
+#app .recent .pic.blankCover,#app .blankCover{display:grid;place-items:center;background:linear-gradient(125deg,#f0eafa,#d9d1fb);color:#453d79}
+#app.works .project .circle{width:42px;height:42px;top:6px;right:6px}
+#app.works .project .open>span:last-child{padding-right:12px}
+#app.works .empty{padding-top:clamp(60px,14svh,148px)}
+#app.works .empty h3{font-size:1.35rem;margin:18px 0 4px}
+#app.works .empty .pill{min-height:46px;padding-inline:30px}
+#app.works .chips .pill,#app.works .mainhead .pill{min-height:40px}
+#app.me .accountBanner{background:linear-gradient(105deg,#eeeaff,#eee8fa 52%,#ffe8f0)}
+#app.me .accountBanner strong{background:#383460;display:inline-flex;align-items:center;min-height:36px}
+#app.me .account .stats .metric b{font-size:1.42rem;font-variant-numeric:tabular-nums}
+#app.me .account .stats .metric span{font-size:.87rem;color:#45426a}
+#app.me .account .toolGroup h2{color:#302a54}
+#app.me .account .accountTool{color:#383360}
+#app.create .chatStart{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:92%;max-width:520px;text-align:left;border:1px solid #ffffff50;border-radius:23px;color:#fff;background:linear-gradient(117deg,#ffffff20,#c8bafa16);padding:8px 18px;margin:18px auto;box-shadow:inset 0 1px 0 #ffffff21}
+#app.create .chatStart img{width:54px;height:54px;object-fit:contain;position:static}
+.chatStart span{flex:1}
+.chatStart b{font-size:1.13rem}
+.chatStart small{display:block;font-size:.85rem;color:#f5edff;margin-top:3px}
+.chatStart svg{color:#ffb4d8;flex:none}
+#modal.firstWords .paperHead h2{font-size:clamp(1.3rem,5.6vw,1.7rem)}
+#modal.firstWords .paperBody>p{margin-top:0}
+#modal.firstWords .field{display:block;position:relative;margin:15px 0 9px}
+#modal.firstWords .field b{color:#2e2853;font-size:1rem}
+#modal.firstWords textarea{display:block;margin-top:9px;width:100%;height:106px;padding:12px 14px 26px;font-size:max(16px,1rem);line-height:1.5;resize:none;border-radius:16px}
+#modal.firstWords .field small{position:absolute;right:12px;bottom:8px;color:#564e74}
+#modal.firstWords .inspire{display:flex;flex-wrap:wrap;gap:6px}
+#modal.firstWords .inspire .pill{min-height:38px;height:auto;padding:5px 10px;font-size:.85rem;color:#554291;background:#eee8fc}
+#modal.firstWords .noWords{display:block;margin:6px auto 0;color:#514970;min-height:40px;font-weight:550}
+#modal .briefGuide{color:#514866;text-align:left;font-size:.94rem;line-height:1.65}
+#modal .briefGuide p{background:none;box-shadow:none;padding:0;margin:0}
+#modal .briefGuide p+p{margin-top:1.7em}
+#modal .briefGuide strong{display:block;margin-bottom:3px;color:#2d2852;font-size:1rem}
+#modal .briefGuide p.privateNote{font-size:.88rem;color:#5e3b59;background:#fff1f6;padding:10px 14px;border-radius:14px}
+@media(max-width:759px){
+  #app.home .top{padding-bottom:0}
+  #app.home .bottom{padding-top:9px;border-radius:30px 30px 0 0}
+  #app.home .pull{margin-bottom:2px}
+  #app.home .quick{aspect-ratio:1.56}
+  html:not(.largeType) #app.create .createfilm{aspect-ratio:1.32}
+  html:not(.largeType) #app.create .createcard{aspect-ratio:1.62}
+  html:not(.largeType) #app.create .bottom{padding-top:6px;padding-bottom:0}
+}
+@media(min-width:760px) and (orientation:landscape){
+  #app.create .chatStart{grid-column:1/-1;margin:0 auto}
+  #app.home .pull{margin-top:10px;background:#ffffff12}
+  #app.home .bottom{padding-top:15px}
+  #app.home .startLine{margin-block:3px 14px}
+  #app.home .quick .tile:not(.film) .tileInfo{--band:60px;padding-inline:7%}
+}
+@media(max-width:355px),(max-height:730px) and (max-width:759px){
+  #app.home .quick{aspect-ratio:1.6}
+  #app.home .quick .tile:not(.film) .tileInfo small{display:none}
+  #app.home .quick .tile:not(.film) .tileInfo{--band:32px}
+  #app.home .bottom>.chips{margin-block:7px}
+  #app.home .bottom>.chips .pill{font-size:.83rem}
+  #app.create .chatStart{margin:10px auto;padding-block:6px}
+  #app.create .chatStart img{width:44px;height:44px}
+  #app .brand .circle,#app .brand .avatar{min-width:36px;min-height:36px}
+  #app.me .account .stats .metric span{font-size:.8rem}
+}
+.largeType #app .startLine{flex-wrap:wrap}
+.largeType #app.home .quick .tile:not(.film) .tileInfo{--band:4rem}
+.largeType #app.create .chatStart{padding-inline:10px}
+.largeType #app.create .chatStart img{display:none}
+@media(forced-colors:active){
+  #app .startLine button,#app.create .chatStart,#app.home .pull{border:1px solid ButtonText}
+}
+
+#modal.firstWords .noWords[hidden]{display:block;visibility:hidden;height:40px}
+#modal.firstWords .inspire .pill{font-size:.8rem;padding-inline:6px}
+#modal.firstWords .inspire{gap:4px}
+#modal.firstWords .paperBody{padding-bottom:16px}
+#app.works .project .open small{white-space:normal;line-height:1.5;text-wrap:pretty}
+#app.home .quick .chatTile>.yi{height:81%;top:0;object-position:50% 0%}
+#app.home .quick .pink .mail{top:14%}
+#app.home .startLine .allLooks{color:#483679}
+#app.home .reelDot:before{background:#ffffffc2}
+#app.home .reelDot[aria-current=true]:before{background:white}
+@media(max-width:759px){
+  html:not(.largeType) #app.home .homegrid{margin-bottom:10px}
+  #app.home .startLine{margin-bottom:0}
+  #app.home .pull{min-height:38px;margin-block:0}
+  #app.home .bottom>.chips{margin-block:8px}
+  #app.home .bottom{padding-top:12px}
+  #app.home .bottom .recent{padding-block:6px}
+  #app.home .quick .tile:not(.film) .tileInfo{--band:46px}
+  #app.home .quick .pink .mail{top:15%}
+}
+@media(max-width:759px) and (max-height:795px),(min-width:420px) and (max-width:759px) and (max-height:879px){
+  html:not(.largeType) #app.home .recent.suggested{display:none}
+  #app.home .bottom{padding-top:10px}
+  #app.home .homegrid .top{padding-top:max(4px,env(safe-area-inset-top))}
+  #app.home .bottom>.chips{margin-bottom:4px}
+  #app.home .homegrid .top .hero{aspect-ratio:1.88}
+  html:not(.largeType) #app.home .quick{aspect-ratio:1.68}
+}
+@media(max-width:759px) and (max-height:700px){
+  #app.home .startLine h2{font-size:1.13rem}
+  #app.home .pull{height:36px;min-height:36px}
+  html:not(.largeType) #app.home .homegrid .top .hero{aspect-ratio:1.99}
+  #app.home .bottom>.chips{margin-block:6px 0}
+  html:not(.largeType) #app.home .quick .tile:not(.film) .tileInfo{--band:34px}
+  html:not(.largeType) #app.create .createcard{aspect-ratio:1.87}
+  html:not(.largeType) #app.create .createfilm{aspect-ratio:1.42}
+  #app.create .creategrid{margin-bottom:4px}
+  #app.create .chatStart{min-height:57px;margin:9px auto}
+}
+@media(max-width:759px){
+  html:not(.largeType) #app:is(.home,.create,.me) nav{position:static;box-shadow:0 4px 20px #30245717,inset 0 1px 1px #fff}
+  #app:is(.home,.create,.me) :is(button,a){scroll-margin-bottom:96px}
+}
+
+.largeType #app.home .homegrid .bottom>.chips{display:flex;flex-wrap:wrap;gap:8px;overflow:visible}
+.largeType #app.home .homegrid .bottom>.chips button.pill{flex:1 0 auto;min-width:4rem;min-height:48px;padding:6px 10px}
+.largeType #app.home .homegrid .bottom>.startLine{gap:0 10px}
+.largeType #app.home .startLine h2{font-size:1.05rem}
+.largeType #app.home .startLine .allLooks{min-height:48px}
+.largeType #app.home .quick .tile:not(.film) .tileInfo small{display:block}
+@media(max-width:759px) and (max-height:700px){
+  html:not(.largeType) #app.home .bottom:has(.recent:not(.suggested))>.chips{display:none}
+  #app.home .recent{margin-top:9px}
+  #app.home .recent b{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+}
+
+.largeType #app.home .homegrid .quick{aspect-ratio:auto;height:auto;grid-auto-rows:auto;max-height:none}
+.largeType #app.home .homegrid .quick .tile{height:10rem;max-height:none}
+.largeType #app.home .homegrid .quick .film{height:12rem}
+
+@media(min-width:760px) and (orientation:portrait){
+  #app.create .chatStart{grid-column:1/-1;margin-block:0 6px}
+}
+@media(max-width:759px) and (max-height:740px){
+  #app.home .quick .chatTile>.yi{height:90%}
+}

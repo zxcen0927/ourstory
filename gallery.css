@@ -79,9 +79,18 @@
 .deck .printLabel i{display:block;font-family:var(--face-stamp);font-weight:400}
 .deck .listen{position:relative;isolation:isolate;display:grid;place-items:center;flex:none;width:13cqw;aspect-ratio:1}
 .deck .print .listen svg{width:35%;height:35%;fill:#fff;stroke:#fff;translate:5% 0}
-.deckSide{position:absolute;height:86%;width:11%;top:7%;border-radius:18px;z-index:55;touch-action:pan-y pinch-zoom}
+.deckSide{position:absolute;height:86%;width:11%;top:7%;border-radius:18px;z-index:55;touch-action:pan-y pinch-zoom;display:grid;place-items:center}
+.deckSide svg{
+  pointer-events:none;border-radius:50%;stroke-width:2.5;
+  width:clamp(26px,8.5cqw,34px);height:auto;aspect-ratio:1;padding:17%;
+  background:#fbfaffed;color:var(--ink);box-shadow:0 1px 6px #1b174858
+}
+.deckSide:active svg{background:var(--pink)}
 .deckSide.left{left:0}.deckSide.right{right:0}
 .deck.dragging .deckSide{cursor:grabbing}
+#app.preview .sub .heart{width:40px;height:40px}
+/* Reserve space for the title, playback controls and main action on short screens. */
+dialog.sheet.player .movie:not(.zoomPrint){max-height:min(60svh,max(160px,calc(90dvh - 242px)))}
 @media(max-width:759px){
   #app .wrap>.preview{align-self:stretch;width:auto;max-width:none;margin-inline:-4.7cqw;padding-inline:0}
 }
